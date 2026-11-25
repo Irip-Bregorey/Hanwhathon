@@ -6,6 +6,17 @@
 
 HANWHA UNIVERSE의 층별 작업 경계, 공통 공간 규격, 테스트 및 Codex 요청문은 [층별 병렬 개발 가이드](docs/parallel-development.md)에 있습니다.
 
+## HANWHA UNIVERSE 층별 개발
+
+```powershell
+npm --prefix ai-expo ci
+npm --prefix ai-expo run dev
+```
+
+실행 로그의 주소를 열면 1F에서 시작합니다. 개발 중에는 주소 끝에 `?floor=3f`처럼 붙여 해당 층을 바로 열 수 있습니다. WASD 또는 방향키로 이동하고, 엘리베이터와 부스 앞에서 E를 누릅니다. 이전 데모는 `/legacy.html`에서 실행됩니다.
+
+Codex에는 “난 3층 담당이야. A·B·C 회사 부스를 만들고 각 부스에서 아래 내용을 보여줘”처럼 요청하면 됩니다. 층별 부스 데이터와 개발 규칙은 [AGENTS.md](AGENTS.md)에 있습니다.
+
 ## 사용 방법
 
 1. 이 문서를 GitHub 저장소의 루트에 `README.md`로 둡니다.

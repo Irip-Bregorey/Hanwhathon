@@ -1,0 +1,24 @@
+﻿<!doctype html>
+<html lang="ko">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HANWHA UNIVERSE 층별 개발</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/src/style.css">
+<main>
+  <canvas id="view" tabindex="-1" aria-label="3D 전시 공간"></canvas>
+  <header id="hud">
+    <div><span class="demo-label">HANWHA UNIVERSE</span><strong id="location"></strong></div>
+    <nav aria-label="시설 이용">
+      <button id="lift" disabled>엘리베이터</button>
+      <button id="booth" hidden>부스 보기</button>
+    </nav>
+    <small id="hint" role="status">공간을 불러오는 중…</small>
+  </header>
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="panel-top"><h2 id="panel-title"></h2><button id="close">닫기</button></div>
+    <div id="panel-body"></div>
+  </dialog>
+</main>
+<script type="module" src="/src/shell.js"></script>
+</html>
