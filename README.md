@@ -4,6 +4,8 @@
 
 다섯 명이 각자 개발 환경과 GPT 계정으로 작업하는 방법은 [팀 협업 가이드](CONTRIBUTING.md)를 참고하세요.
 
+HANWHA UNIVERSE의 층별 작업 경계, 공통 공간 규격, 테스트 및 Codex 요청문은 [층별 병렬 개발 가이드](docs/parallel-development.md)에 있습니다.
+
 ## 사용 방법
 
 1. 이 문서를 GitHub 저장소의 루트에 `README.md`로 둡니다.
