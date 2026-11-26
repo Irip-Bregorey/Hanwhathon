@@ -87,26 +87,33 @@ function cameraDisplay(group, { x, z }) {
 export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKioskInteraction }) {
   lobby(group, block);
   playground(group, block);
-  const [reception, photo] = booths;
+  const [reception, photo, time, dream] = booths;
   Object.assign(reception, receptionPosition);
   Object.assign(photo, photoPosition);
+  Object.assign(time, { x: 30, z: 6 });
+  Object.assign(dream, { x: 36, z: 6 });
 
   for (const booth of booths) {
     const { x, z } = booth;
     const isReception = booth === reception;
-    const accent = isReception ? gold : blue;
+    const isPhoto = booth === photo;
+    const accent = isReception ? gold : booth.id === 'time-travel' ? orange : blue;
     const firstMesh = group.children.length;
     block(x, .55, z, kioskSize.width, 1.1, kioskSize.depth, navy);
     box(x, 1.08, z, kioskSize.width, .13, kioskSize.depth, ivory, group);
     box(x, .14, z, kioskSize.width + .06, .085, kioskSize.depth + .06, accent, group);
-    describeExhibit(group, booth, isReception ? '방문 유형 · 입장권' : '아바타 · 기념 사원증', accent);
+    describeExhibit(group, booth, isReception ? '방문 유형 · 입장권' : isPhoto ? '아바타 · 기념 사원증' : booth.activity.slide.chapter, accent);
     if (isReception) ticketDisplay(group, booth);
-    else cameraDisplay(group, booth);
+    else if (isPhoto) cameraDisplay(group, booth);
+    else {
+      const screen = box(x, 1.52, z - .44, 1.75, .76, .15, navy, group);
+      sign(group, booth.activity.slide.chapter, x, screen.position.y, z - .35, 1.68, .64, accent, navy, ivory);
+    }
     if (addKioskInteraction) {
       addKioskInteraction(group, booth, kioskSize, accent, firstMesh);
     } else {
       // Keep the common slide deck discoverable on main while the integration PR is reviewed.
-      sign(group, isReception ? booth.name : '한화인 사원증 포토부스', x, 3.65, z + .5, 3.8, .65, accent, navy, ivory);
+      sign(group, isPhoto ? '한화인 사원증 포토부스' : booth.name, x, 3.65, z + .5, 3.8, .65, accent, navy, ivory);
     }
   }
   return addHistoryWall(group, block);
