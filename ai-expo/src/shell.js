@@ -4,6 +4,7 @@ import { contract } from './layout.js';
 import { createSharedRoom } from './shared-room.js';
 import { createWorld } from './world.js';
 import { createBoothPresentation } from './booth-presentation.js';
+import { getVisitorType, resolveVisitorSlides, setVisitorType, visitorTypes } from './visitor-ticket.js';
 
 const modules = import.meta.glob('./floors/*/index.js', { import: 'default' });
 const rooms = new Map();
@@ -14,9 +15,12 @@ const body = $('#panel-body');
 const hint = $('#hint');
 const lift = $('#lift');
 const boothButton = $('#booth');
+const ticketStatus = element('span', '', { className: 'visitor-ticket-status' });
+ticketStatus.setAttribute('role', 'status');
+$('#location').after(ticketStatus);
 const welcome = element('section', '', { className: 'booth-welcome', hidden: true });
 const welcomeMessage = element('p', '');
-const sit = button('착석하기', sitAtBooth);
+const sit = button('착석하기', () => sitAtBooth());
 const elevatorFade = element('div', '', { className: 'elevator-fade', hidden: true });
 elevatorFade.setAttribute('aria-hidden', 'true');
 welcome.append(welcomeMessage, sit);
@@ -30,6 +34,21 @@ let dismissedBooth;
 let seating = false;
 let moving = false;
 const boothRevealDelay = 1000;
+
+function updateTicketStatus() {
+  ticketStatus.textContent = `입장권 · ${visitorTypes[getVisitorType()] ?? '미발급'}`;
+}
+
+const visitorTicket = {
+  types: visitorTypes,
+  getType: getVisitorType,
+  issue(id) {
+    setVisitorType(id);
+    updateTicketStatus();
+    const label = body.querySelector('.presentation-visitor');
+    if (label) label.textContent = `방문 유형 · ${visitorTypes[id]}`;
+  },
+};
 
 async function loadFloor(id) {
   if (!rooms.has(id)) {
@@ -46,6 +65,7 @@ function installFloor(floor, arriving) {
   world.setRoom(floor.room, arriving);
   const { label } = contract.floors.find(item => item.id === floor.id);
   $('#location').textContent = `${label} · ${floor.name}`;
+  updateTicketStatus();
 }
 
 function setPortal(booth) {
@@ -154,9 +174,8 @@ async function moveFloor(id) {
   if (failure) openLift(failure);
 }
 
-function sitAtBooth() {
-  if (!portalBooth || seating || panel.open) return;
-  const booth = portalBooth;
+function sitAtBooth(booth = portalBooth) {
+  if (!booth?.interaction || seating || moving || panel.open || welcome.hidden) return;
   seating = true;
   dismissedBooth = booth;
   setPortal(null);
@@ -172,28 +191,50 @@ function sitAtBooth() {
 function openBooth(booth = nearbyBooth) {
   if (!booth || panel.open || seating || moving) return;
   dismissedBooth = booth;
-  const { slides, content, luckyDraw } = booth;
-  openPanel(booth.name, Boolean(slides?.length || booth.interaction));
-  if (booth.interaction) {
-    const overview = [{ chapter: '부스 소개', title: booth.name, summary: content, points: [] }];
-    body.append(createBoothPresentation(slides ?? overview, { luckyDraw }));
-    return;
-  }
-  if (slides?.length) {
-    body.append(createBoothPresentation(slides));
+  const { slides, content, activity } = booth;
+  const type = getVisitorType();
+  const presentation = Boolean(slides?.length || booth.interaction || activity);
+  openPanel(booth.name, presentation);
+  const selectedSlides = resolveVisitorSlides(booth, type);
+  if (presentation) {
+    body.append(boothPresentation(booth, type, selectedSlides));
     return;
   }
   const description = element('p', content || '전시 자료를 준비하고 있습니다.');
   description.style.whiteSpace = 'pre-wrap';
   body.append(description);
+  if (selectedSlides[0]?.note) body.append(element('p', selectedSlides[0].note));
+}
+
+function boothPresentation(booth, type, slides, initialChapter) {
+  return createBoothPresentation(slides, {
+    luckyDraw: booth.luckyDraw,
+    activity: booth.activity,
+    activityContext: { visitorTicket, closeBooth: () => panel.close() },
+    visitorLabel: booth.slidesByVisitorType?.[type]?.length ? visitorTypes[type] : '',
+    initialChapter,
+    refreshForChapter(chapter) {
+      const updated = getVisitorType();
+      if (updated === type) return false;
+      body.replaceChildren(boothPresentation(booth, updated, resolveVisitorSlides(booth, updated), chapter));
+      panel.scrollTo(0, 0);
+      body.querySelector('.presentation-contents [aria-current=step]')?.focus();
+      return true;
+    },
+  });
+}
+
+function enterNearbyBooth() {
+  if (!nearbyBooth?.interaction) openBooth();
+  else if (portalBooth === nearbyBooth) sitAtBooth(nearbyBooth);
 }
 
 lift.addEventListener('click', () => openLift());
-boothButton.addEventListener('click', () => openBooth());
+boothButton.addEventListener('click', enterNearbyBooth);
 addEventListener('keydown', event => {
   if (event.code !== 'KeyE' || event.repeat || event.altKey || event.ctrlKey || event.metaKey || panel.open || moving) return;
   if (!lift.disabled) openLift();
-  else openBooth();
+  else enterNearbyBooth();
 });
 
 async function start() {
