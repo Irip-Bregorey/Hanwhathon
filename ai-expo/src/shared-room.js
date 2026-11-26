@@ -30,8 +30,9 @@ export function createSharedRoom(id, floor) {
   box(elevator.x, .015, -1, .14, .03, 15, '#ff6a13', group);
 
   const booths = placeBooths(id, floor.booths);
+  let decoration;
   if (floor.decorate) {
-    floor.decorate({ group, booths, block, kioskSize, addKioskInteraction });
+    decoration = floor.decorate({ group, booths, block, kioskSize, addKioskInteraction });
   } else {
     for (const booth of booths) {
       block(booth.x, .55, booth.z, kioskSize.width, 1.1, kioskSize.depth, '#49454b');
@@ -42,11 +43,16 @@ export function createSharedRoom(id, floor) {
   const [entryX, , entryZ] = contract.firstFloor.entry;
   return {
     group, colliders, booths,
+    seats: decoration?.seats,
+    update: decoration?.update,
+    view: decoration?.view,
+    leave: decoration?.leave,
     canWalk: (x, z, radius) => canWalk(areas, x, z, radius),
     footOffset: contract.avatarFootOffset,
     elevator,
     arrival: { x: arrivalX, z: arrivalZ },
     arrivalYaw: floor.arrivalYaw ?? Math.PI,
+    arrivalPitch: floor.arrivalPitch,
     spawn: id === '1f' ? { x: entryX, z: entryZ } : { x: arrivalX, z: arrivalZ },
   };
 }
