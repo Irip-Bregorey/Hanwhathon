@@ -1,0 +1,89 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #dadfda;
+  color: #182422;
+  font: 1rem/1.55 system-ui, "Malgun Gothic", sans-serif;
+}
+
+main {
+  max-width: 48rem;
+  margin: clamp(1rem, 5vw, 4rem) auto;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  background: #fff;
+  border-top: .4rem solid #e65e1d;
+  box-shadow: 0 1rem 3rem #14272422;
+}
+
+h1, h2 { line-height: 1.2; margin: .4rem 0; }
+h1 { font-size: clamp(1.65rem, 5vw, 2.7rem); }
+header p { color: #a23712; margin: .1rem 0 .6rem; font-weight: 800; }
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: 1rem 0;
+}
+
+button {
+  min-height: 44px;
+  padding: .65rem .9rem;
+  border: 1px solid #667d77;
+  border-radius: .35rem;
+  background: #fff;
+  color: #182422;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover, button[aria-pressed="true"], button.primary {
+  background: #f77d3f;
+  color: #23150c;
+  border-color: #9b411b;
+}
+
+button:focus-visible { outline: 3px solid #076761; outline-offset: 2px; }
+button:disabled { opacity: .52; cursor: default; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .5rem;
+  margin: 1rem 0;
+}
+
+.grid button { min-height: 4rem; }
+
+.water {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  max-width: 30rem;
+  padding: 3px;
+  background: #18485c;
+}
+
+.water span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: #dceef2;
+  color: #16333e;
+  font-weight: 700;
+}
+
+.water .boat { background: #ffbc8f; }
+.water .buoy { background: #b5dbce; }
+.water .dock { background: #d5c6a5; }
+
+.result {
+  padding: .75rem 1rem;
+  border-left: .25rem solid #f77d3f;
+  background: #f7f4f0;
+}
+
+.sequence { display: grid; gap: .4rem; }
+.sequence li { padding: .3rem; }
+.sequence li.done { background: #e6f2eb; }
