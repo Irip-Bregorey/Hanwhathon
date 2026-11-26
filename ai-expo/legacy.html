@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한화 계열사 소개 데모</title><link rel='icon' href='data:,'>
+<link rel="stylesheet" href="/src/style.css">
+<main>
+  <canvas id="view" tabindex="-1" aria-label="3D 박람회 공간"></canvas>
+  <section id="welcome">
+    <div class="intro">
+      <p class="demo-label">한화 계열사 소개 데모</p><h1>AI 박람회</h1>
+      <p>방문 목적에 맞는 전시 안내를 받아보세요.</p>
+      <form id="entry">
+        <label>만 나이 <input name="age" type="number" min="0" max="130" step="1" required></label>
+        <label>방문 목적 <select name="purpose" required><option value="">선택해 주세요</option><option>고객</option><option>채용</option><option>신규입사자</option><option>일반</option></select></label>
+        <button>1층 로비 입장</button>
+        <p id="entry-status" role="status"></p>
+      </form>
+    </div>
+  </section>
+  <header id="hud" hidden>
+    <div><span class="demo-label">한화 계열사 소개 데모</span><strong id="location"></strong><span id="profile"></span></div>
+    <nav aria-label="시설 이용">
+      <button id="guide" disabled>안내</button><button id="lift" disabled>엘리베이터</button><button id="launch" hidden disabled>누리호 발사 시연</button>
+    </nav>
+    <small id="hint">WASD · 방향키 이동 / 드래그 시점 회전</small>
+    <small id="timing" role="status"></small><small id="launch-status" role="status" hidden></small>
+  </header>
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="panel-top"><h2 id="panel-title"></h2><button id="close" aria-label="닫기">닫기</button></div>
+    <div id="panel-body"></div>
+  </dialog>
+</main>
+<script type="module" src="/src/main.js"></script>
+</html>

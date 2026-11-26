@@ -1,0 +1,215 @@
+import { button, element } from './exhibit.js';
+import { box } from './floors/room.js';
+import { contract } from './layout.js';
+import { createSharedRoom } from './shared-room.js';
+import { createWorld } from './world.js';
+import { createBoothPresentation } from './booth-presentation.js';
+
+const modules = import.meta.glob('./floors/*/index.js', { import: 'default' });
+const rooms = new Map();
+const $ = selector => document.querySelector(selector);
+const canvas = $('#view');
+const panel = $('#panel');
+const body = $('#panel-body');
+const hint = $('#hint');
+const lift = $('#lift');
+const boothButton = $('#booth');
+const welcome = element('section', '', { className: 'booth-welcome', hidden: true });
+const welcomeMessage = element('p', '');
+const sit = button('착석하기', sitAtBooth);
+const elevatorFade = element('div', '', { className: 'elevator-fade', hidden: true });
+elevatorFade.setAttribute('aria-hidden', 'true');
+welcome.append(welcomeMessage, sit);
+document.querySelector('main').append(welcome, elevatorFade);
+let world;
+let current;
+let nearbyBooth;
+let portalBooth;
+let welcomeTimer;
+let dismissedBooth;
+let seating = false;
+let moving = false;
+const boothRevealDelay = 1000;
+
+async function loadFloor(id) {
+  if (!rooms.has(id)) {
+    const floor = await modules[`./floors/${id}/index.js`]();
+    rooms.set(id, { id, name: floor.name, room: createSharedRoom(id, floor) });
+  }
+  return rooms.get(id);
+}
+
+function installFloor(floor, arriving) {
+  setPortal(null);
+  dismissedBooth = null;
+  current = floor;
+  world.setRoom(floor.room, arriving);
+  const { label } = contract.floors.find(item => item.id === floor.id);
+  $('#location').textContent = `${label} · ${floor.name}`;
+}
+
+function setPortal(booth) {
+  if (portalBooth === booth) return;
+  clearTimeout(welcomeTimer);
+  welcome.hidden = true;
+  portalBooth?.interaction.setNearby(false);
+  portalBooth = booth;
+  if (!booth) return;
+  booth.interaction.setNearby(true);
+  welcomeMessage.textContent = `${booth.name} 부스에 오신 걸 환영합니다.`;
+  welcomeTimer = setTimeout(() => { welcome.hidden = false; }, boothRevealDelay);
+}
+
+function updatePosition(position, walking) {
+  const near = (point, radius) => Math.hypot(position.x - point.x, position.z - point.z) <= radius;
+  lift.disabled = !near(current.room.elevator, 2.55);
+  nearbyBooth = current.room.booths.find(booth => {
+    if (!booth.interaction) return near({ x: booth.x, z: booth.z + 1.45 }, 1.5);
+    const { min, max } = booth.interaction.bounds;
+    const dx = Math.max(min.x - position.x, position.x - max.x, 0);
+    const dz = Math.max(min.z - position.z, position.z - max.z, 0);
+    return Math.hypot(dx, dz) <= 1.05;
+  });
+  if (nearbyBooth !== dismissedBooth) dismissedBooth = null;
+  setPortal(!walking && !panel.open && !seating && nearbyBooth?.interaction && nearbyBooth !== dismissedBooth ? nearbyBooth : null);
+  boothButton.hidden = !nearbyBooth;
+  const controls = '바닥 클릭 이동 · 드래그 회전 · 휠 확대/축소';
+  const message = !lift.disabled ? `E · 엘리베이터 열기 | ${controls}` :
+    nearbyBooth ? `E · ${nearbyBooth.name} 보기 | ${controls}` : controls;
+  if (hint.textContent !== message) hint.textContent = message;
+}
+
+function openPanel(title, presentation = false) {
+  setPortal(null);
+  $('#panel-title').textContent = title;
+  panel.classList.toggle('presentation-dialog', presentation);
+  body.replaceChildren();
+  world.setActive(false);
+  panel.showModal();
+}
+
+panel.addEventListener('close', () => {
+  if (moving || panel.open) return;
+  body.replaceChildren();
+  world.setSeated(null);
+  world.setActive(true);
+  canvas.focus();
+});
+panel.addEventListener('cancel', event => { if (moving) event.preventDefault(); });
+$('#close').addEventListener('click', () => { if (!moving) panel.close(); });
+
+function openLift(message = '') {
+  if (lift.disabled || panel.open || seating || moving) return;
+  openPanel('엘리베이터');
+  const choices = element('div', '', { className: 'lift-grid' });
+  const status = element('p', message);
+  status.setAttribute('role', 'status');
+  for (const { id, label } of contract.floors) {
+    const choice = button(id === current.id ? `${label} · 현재 층` : label,
+      () => moveFloor(id), { disabled: id === current.id });
+    choice.dataset.floor = id;
+    choices.append(choice);
+  }
+  body.append(choices, status);
+}
+
+async function fadeElevator(from, to, duration) {
+  elevatorFade.hidden = false;
+  elevatorFade.style.opacity = String(to);
+  if (duration > 0) {
+    await elevatorFade.animate([{ opacity: from }, { opacity: to }], { duration, easing: 'ease-in-out' }).finished;
+  }
+}
+
+async function moveFloor(id) {
+  if (moving || id === current.id) return;
+  moving = true;
+  const source = current;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let boarding = false;
+  let failure = '';
+  panel.close();
+  lift.disabled = true;
+  boothButton.hidden = true;
+  hint.textContent = '엘리베이터 탑승을 준비하는 중…';
+  try {
+    const floor = await loadFloor(id);
+    boarding = true;
+    hint.textContent = '도어맨의 안내에 따라 엘리베이터에 탑승합니다.';
+    await world.enterElevator(reducedMotion);
+    await fadeElevator(0, 1, reducedMotion ? 0 : 380);
+    installFloor(floor, true);
+    await fadeElevator(1, 0, reducedMotion ? 0 : 420);
+  } catch (error) {
+    console.error(error);
+    if (boarding) installFloor(source, true);
+    lift.disabled = false;
+    failure = '층을 이동하지 못했습니다. 목적지를 다시 선택해 주세요.';
+  } finally {
+    elevatorFade.hidden = true;
+    moving = false;
+    world.setActive(true);
+    canvas.focus();
+  }
+  if (failure) openLift(failure);
+}
+
+function sitAtBooth() {
+  if (!portalBooth || seating || panel.open) return;
+  const booth = portalBooth;
+  seating = true;
+  dismissedBooth = booth;
+  setPortal(null);
+  world.setActive(false);
+  world.setSeated(booth, () => {
+    setTimeout(() => {
+      seating = false;
+      openBooth(booth);
+    }, boothRevealDelay);
+  });
+}
+
+function openBooth(booth = nearbyBooth) {
+  if (!booth || panel.open || seating || moving) return;
+  dismissedBooth = booth;
+  const { slides, content, luckyDraw } = booth;
+  openPanel(booth.name, Boolean(slides?.length || booth.interaction));
+  if (booth.interaction) {
+    const overview = [{ chapter: '부스 소개', title: booth.name, summary: content, points: [] }];
+    body.append(createBoothPresentation(slides ?? overview, { luckyDraw }));
+    return;
+  }
+  if (slides?.length) {
+    body.append(createBoothPresentation(slides));
+    return;
+  }
+  const description = element('p', content || '전시 자료를 준비하고 있습니다.');
+  description.style.whiteSpace = 'pre-wrap';
+  body.append(description);
+}
+
+lift.addEventListener('click', () => openLift());
+boothButton.addEventListener('click', () => openBooth());
+addEventListener('keydown', event => {
+  if (event.code !== 'KeyE' || event.repeat || event.altKey || event.ctrlKey || event.metaKey || panel.open || moving) return;
+  if (!lift.disabled) openLift();
+  else openBooth();
+});
+
+async function start() {
+  const requested = import.meta.env.DEV && new URLSearchParams(location.search).get('floor');
+  const id = contract.floors.some(floor => floor.id === requested) ? requested : '1f';
+  try {
+    const floor = await loadFloor(id);
+    world = createWorld(canvas, box, updatePosition, booth => {
+      if (dismissedBooth === booth) dismissedBooth = null;
+    });
+    installFloor(floor, id !== '1f');
+    world.setActive(true);
+  } catch (error) {
+    console.error(error);
+    hint.textContent = '공간을 열지 못했습니다. WebGL 2 지원과 개발 콘솔을 확인한 뒤 새로고침해 주세요.';
+  }
+}
+
+void start();

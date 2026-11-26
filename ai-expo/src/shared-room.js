@@ -1,0 +1,51 @@
+import * as THREE from 'three';
+import { box, sign } from './floors/room.js';
+import { createElevator } from './elevator.js';
+import { canWalk, contract, kioskSize, placeBooths, walkAreas } from './layout.js';
+
+export function createSharedRoom(id, floor) {
+  const group = new THREE.Group();
+  const colliders = [];
+  const areas = walkAreas(id);
+  const block = (x, y, z, width, height, depth, color) => {
+    const mesh = box(x, y, z, width, height, depth, color, group);
+    mesh.updateMatrixWorld();
+    colliders.push(new THREE.Box3().setFromObject(mesh));
+  };
+  const floorSurfaces = id === '1f' ? [areas[0], areas[2]] : areas;
+  for (const [left, right, near, far] of floorSurfaces) {
+    box((left + right) / 2, -.12, (near + far) / 2, right - left, .2, far - near,
+      '#eae2d8', group);
+  }
+  if (id === '1f') {
+    const [gateX, , gateZ] = contract.firstFloor.playgroundGate;
+    box(gateX, .01, gateZ, 2, .02, 3.6, '#f7bc8e', group);
+    sign(group, '커리어 플레이그라운드', gateX, 2.8, gateZ, 3.6, .65, '#ff6a13')
+      .rotation.y = -Math.PI / 2;
+  }
+  const label = contract.floors.find(floor => floor.id === id).label;
+  const [arrivalX, , arrivalZ] = contract.elevator.arrival;
+  const elevator = createElevator(group, colliders, label, contract.elevator);
+  box(elevator.x, .015, -1, .14, .03, 15, '#ff6a13', group);
+
+  const booths = placeBooths(id, floor.booths);
+  if (floor.decorate) {
+    floor.decorate({ group, booths, block, kioskSize });
+  } else {
+    for (const booth of booths) {
+      block(booth.x, .55, booth.z, kioskSize.width, 1.1, kioskSize.depth, '#49454b');
+      box(booth.x, 1.12, booth.z, kioskSize.width, .09, kioskSize.depth, '#ff6a13', group);
+      sign(group, booth.name, booth.x, 1.8, booth.z + 1.02, kioskSize.width, .8, '#ff6a13');
+    }
+  }
+  const [entryX, , entryZ] = contract.firstFloor.entry;
+  return {
+    group, colliders, booths,
+    canWalk: (x, z, radius) => canWalk(areas, x, z, radius),
+    footOffset: contract.avatarFootOffset,
+    elevator,
+    arrival: { x: arrivalX, z: arrivalZ },
+    arrivalYaw: floor.arrivalYaw ?? Math.PI,
+    spawn: id === '1f' ? { x: entryX, z: entryZ } : { x: arrivalX, z: arrivalZ },
+  };
+}

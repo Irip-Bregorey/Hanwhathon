@@ -1,0 +1,37 @@
+{
+  "unit": "meter",
+  "axes": { "x": "right", "y": "up", "z": "entrance" },
+  "walkingY": 0,
+  "avatarFootOffset": 0.02,
+  "minWalkwayWidth": 2.4,
+  "minPlazaWalkwayWidth": 3.5,
+  "floors": [
+    { "id": "roof", "label": "ROOF" },
+    { "id": "5f", "label": "5F" },
+    { "id": "4f", "label": "4F" },
+    { "id": "3f", "label": "3F" },
+    { "id": "2f", "label": "2F" },
+    { "id": "1f", "label": "1F" }
+  ],
+  "elevator": {
+    "anchor": [14, 0, -9],
+    "doorFaces": "+Z",
+    "arrival": [14, 0, -7],
+    "arrivalFaces": "+Z",
+    "hallSize": [12, 5, 9],
+    "doorWidth": 2.7,
+    "doorHeight": 3.1
+  },
+  "firstFloor": {
+    "zoneIds": ["lobby", "career-playground"],
+    "entry": [0, 0, 13],
+    "playgroundGate": [18.5, 0, 2],
+    "playgroundCenter": [29, 0, 0]
+  },
+  "booth": {
+    "referenceSize": [18, 5.8, 15],
+    "menuIds": ["intro", "tech-translator", "mission", "careers"],
+    "translatorTabs": ["WHAT", "WHY", "VALUE", "CAREER"],
+    "translatorLevels": ["beginner", "jobseeker", "expert"]
+  }
+}
