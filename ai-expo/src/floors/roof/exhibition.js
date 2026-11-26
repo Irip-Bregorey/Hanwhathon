@@ -7,6 +7,42 @@ import { addNightSky } from './sky.js';
 const roseGold = '#d89d82';
 const apricot = '#ff9b62';
 
+function exhibitModel(id, x, z, accent) {
+  const model = new THREE.Group();
+  model.position.set(x, 1.3, z);
+  const material = new THREE.MeshStandardMaterial({ color: accent, metalness: .24, roughness: .32 });
+  if (id === 'fireworks') {
+    const positions = [];
+    for (let i = 0; i < 48; i++) {
+      const y = 1 - (i + .5) * 2 / 48;
+      const radius = Math.sqrt(1 - y * y);
+      const angle = i * 2.399963;
+      const direction = new THREE.Vector3(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+      positions.push(...direction.clone().multiplyScalar(.36).toArray());
+      positions.push(...direction.multiplyScalar(.63 + .14 * (i % 2)).toArray());
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    const bloom = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: accent }));
+    bloom.position.y = .78;
+    model.add(bloom);
+    const spark = new THREE.Mesh(new THREE.IcosahedronGeometry(.19, 1), material);
+    spark.position.y = .78;
+    model.add(spark);
+  } else {
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(.23, .26, .9, 24), material);
+    body.position.y = .52;
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(.23, .42, 24), material);
+    nose.position.y = 1.18;
+    const band = new THREE.Mesh(new THREE.TorusGeometry(.238, .024, 8, 24),
+      new THREE.MeshBasicMaterial({ color: apricot }));
+    band.rotation.x = Math.PI / 2;
+    band.position.y = .74;
+    model.add(body, nose, band);
+  }
+  return model;
+}
+
 function addTerrace(group, block) {
   box(0, -.017, 0, 33.98, .02, 23.98, '#5d485e', group);
   box(-.65, -.003, 0, 23.65, .015, 2.72, '#796077', group);
@@ -75,11 +111,29 @@ function addAudience(group, block) {
   return seats;
 }
 
-export function decorateRoof({ group, block }) {
+function addShowBooths({ group, booths, block, kioskSize, addKioskInteraction }) {
+  const positions = [[-1.8, 6.6], [4.6, 6.6]];
+  booths.forEach((booth, index) => {
+    const [x, z] = positions[index];
+    Object.assign(booth, { x, z });
+    const accent = booth.id === 'fireworks' ? '#ffa861' : '#d3c2fa';
+    const firstMesh = group.children.length;
+    block(x, .55, z, kioskSize.width, 1.1, kioskSize.depth, '#302844');
+    box(x, 1.13, z, kioskSize.width, .12, kioskSize.depth, '#f5dfd3', group);
+    const model = exhibitModel(booth.id, x, z, accent);
+    group.add(model);
+    addKioskInteraction(group, booth, kioskSize, accent, firstMesh, '#302844');
+    booth.interaction.meshes.push(...model.children);
+  });
+}
+
+export function decorateRoof(options) {
+  const { group, block } = options;
   addTerrace(group, block);
   const launch = createLaunchShow(addLaunchPad(group, block));
   const animate = [addNightSky(group), launch.update, addVikingShip(group, block)];
   const seats = addAudience(group, block);
+  addShowBooths(options);
   const reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   let start;
   return {
