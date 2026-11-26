@@ -96,7 +96,7 @@ export const photoActivity = {
     const choices = [];
     badgeChoices.forEach(({ key, title, options }) => {
       const select = element('select', '', { name: key, required: true });
-      select.append(element('option', '선택해 주세요', { value: '', disabled: true, selected: true }));
+      select.append(element('option', '선택해 주세요', { value: '', disabled: true, defaultSelected: true }));
       options.forEach((option, index) => select.append(element('option', option.label, { value: String(index) })));
       const label = element('label', title);
       label.append(select);
