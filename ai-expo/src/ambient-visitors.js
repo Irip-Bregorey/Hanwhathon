@@ -10,6 +10,8 @@ const outfits = [
   { kind: 'suit', coat: '#56505c', trousers: '#45404a', skin: '#f0c9a9', hair: '#332d2c' },
   { kind: 'casual', coat: '#d9bd83', trousers: '#3c5976', skin: '#c68a66', hair: '#45312a' },
 ];
+export const visitorCount = 12;
+export const roofAudienceLimit = 3;
 
 export function npcCanMove(room, x, z, radius = .3) {
   return room.canWalk(x, z, radius) && room.colliders.every(({ min, max }) => {
@@ -43,7 +45,7 @@ function character(style, index) {
   } else {
     box(0, 1.16, -.2, .22, .035, .018, '#f3e9da', avatar);
   }
-  avatar.scale.setScalar([.98, .94, 1.03, .96, 1][index]);
+  avatar.scale.setScalar([.98, .94, 1.03, .96, 1][index % 5]);
   return { avatar, limbs };
 }
 
@@ -63,7 +65,7 @@ export function createAmbientVisitors(room, floorId) {
   for (let x = -14; x <= 37; x += 3) for (let z = -10; z <= 11; z += 3) {
     if (canMove(x, z) && Math.hypot(x - arrival.x, z - arrival.z) > 2.6) points.push({ x, z });
   }
-  const seats = room.booths.flatMap(booth => {
+  const boothSeats = room.booths.flatMap(booth => {
     const { min, max } = booth.interaction?.bounds ?? {
       min: { x: booth.x - 1.75, z: booth.z - 1 }, max: { x: booth.x + 1.75, z: booth.z + 1 },
     };
@@ -73,6 +75,11 @@ export function createAmbientVisitors(room, floorId) {
     ].filter(point => canMove(point.x, point.z)).map(point => ({ ...point,
       yaw: Math.atan2(point.x - booth.x, point.z - booth.z), boothId: booth.id }));
   });
+  const audienceSeats = floorId === 'roof' ? (room.seats ?? []).filter(seat => canMove(seat.approach.x, seat.approach.z)).map(seat => ({
+    x: seat.approach.x, z: seat.approach.z, seatX: seat.x, seatZ: seat.z,
+    yaw: seat.yaw, audienceSeatId: seat.id,
+  })) : [];
+  const seats = [...audienceSeats, ...boothSeats];
   const visitors = [];
   const group = new THREE.Group();
   group.name = floorId + '-ambient-visitors';
@@ -80,27 +87,36 @@ export function createAmbientVisitors(room, floorId) {
   let previous;
   let liftOwner = null;
   let closing = 0;
+  let audienceCapacity = roofAudienceLimit;
+  let playerSeatId;
   let cursor = [...floorId].reduce((sum, character) => sum + character.charCodeAt(0), 0);
   const nearest = (target, candidates = points) => [...candidates].sort((a, b) =>
     Math.hypot(a.x - target.x, a.z - target.z) - Math.hypot(b.x - target.x, b.z - target.z))[0];
 
   function stand(visitor) {
+    if (visitor.phase === 'seated' && visitor.goal?.audienceSeatId) {
+      visitor.avatar.position.x = visitor.goal.x;
+      visitor.avatar.position.z = visitor.goal.z;
+    }
+    visitor.goal = null;
     visitor.chair.visible = false;
     visitor.avatar.position.y = room.footOffset ?? 0;
     for (const { leg, arm } of visitor.limbs) leg.rotation.x = arm.rotation.x = 0;
   }
   function sit(visitor, seat) {
+    visitor.goal = seat;
     visitor.phase = 'seated';
     visitor.wait = 12 + visitor.index * 3;
     visitor.avatar.rotation.y = seat.yaw;
-    visitor.avatar.position.set(seat.x, (room.footOffset ?? 0) - .29, seat.z);
+    visitor.avatar.position.set(seat.seatX ?? seat.x, (room.footOffset ?? 0) - .29, seat.seatZ ?? seat.z);
     visitor.chair.position.set(seat.x, 0, seat.z);
     visitor.chair.rotation.y = seat.yaw;
-    visitor.chair.visible = true;
+    visitor.chair.visible = !seat.audienceSeatId;
     for (const { leg, arm } of visitor.limbs) { leg.rotation.x = Math.PI / 2; arm.rotation.x = .25; }
   }
   function travel(visitor, target, purpose) {
-    const route = findWalkRoute(visitor.avatar.position, target, canMove);
+    const start = visitor.phase === 'seated' && visitor.goal?.audienceSeatId ? visitor.goal : visitor.avatar.position;
+    const route = findWalkRoute(start, target, canMove);
     if (!route.length) return false;
     stand(visitor);
     visitor.route = route;
@@ -117,7 +133,10 @@ export function createAmbientVisitors(room, floorId) {
     if (seats.length && (visitor.index % 3 === 0 || visitor.trip % 2 === 0)) {
       for (let attempt = 0; attempt < seats.length; attempt++) {
         const seat = seats[(cursor++ + visitor.index) % seats.length];
-        if (visitors.some(other => other !== visitor && other.goal?.boothId === seat.boothId && other.phase !== 'hidden')) continue;
+        if (seat.audienceSeatId) {
+          const reserved = visitors.filter(other => other !== visitor && other.goal?.audienceSeatId && ['walking', 'seated'].includes(other.phase));
+          if (seat.audienceSeatId === playerSeatId || reserved.length >= audienceCapacity || reserved.some(other => other.goal.audienceSeatId === seat.audienceSeatId)) continue;
+        } else if (visitors.some(other => other !== visitor && other.goal?.boothId === seat.boothId && other.phase !== 'hidden')) continue;
         if (travel(visitor, seat, 'booth')) return;
       }
     }
@@ -127,8 +146,10 @@ export function createAmbientVisitors(room, floorId) {
     visitor.phase = 'idle';
     visitor.wait = 4;
   }
-  const anchors = [{ x: -6, z: 4 }, { x: 2, z: 8 }, { x: 7, z: 1 }, { x: -3, z: -6 }, { x: 10, z: -4 }];
-  outfits.forEach((style, index) => {
+  const anchors = [{ x: -6, z: 4 }, { x: 2, z: 8 }, { x: 7, z: 1 }, { x: -3, z: -6 }, { x: 10, z: -4 },
+    { x: -12, z: 1 }, { x: -7, z: 9 }, { x: 8, z: 8 }, { x: -8, z: -9 },
+    { x: 0, z: -4 }, { x: 10, z: 3 }, { x: -2, z: 10 }];
+  Array.from({ length: visitorCount }, (_, index) => outfits[index % outfits.length]).forEach((style, index) => {
     const spawn = nearest(anchors[index], points.filter(point => visitors.every(other =>
       Math.hypot(other.avatar.position.x - point.x, other.avatar.position.z - point.z) > 1.3)));
     if (!spawn) return;
@@ -140,11 +161,21 @@ export function createAmbientVisitors(room, floorId) {
     visitors.push({ index, style: style.kind, avatar, limbs, chair, phase: 'idle',
       route: [], wait: 1 + index * 1.4, trip: 0, walkPhase: index, speed: .95 + index * .08, yieldTime: 0 });
   });
-  if (visitors[0] && seats[0]) { visitors[0].goal = seats[0]; sit(visitors[0], seats[0]); }
+  if (audienceSeats.length) {
+    for (let index = 0; index < Math.min(roofAudienceLimit, visitors.length, audienceSeats.length); index++) sit(visitors[index], audienceSeats[index * 2 % audienceSeats.length]);
+  } else if (visitors[0] && seats[0]) sit(visitors[0], seats[0]);
 
   function update(now, context = {}) {
     const dt = previous === undefined ? 0 : Math.max(0, Math.min((now - previous) / 1000, .05));
     previous = now;
+    playerSeatId = context.audienceSeatId;
+    audienceCapacity = roofAudienceLimit - (playerSeatId ? 1 : 0);
+    const reserved = visitors.filter(visitor => visitor.goal?.audienceSeatId && ['walking', 'seated'].includes(visitor.phase));
+    for (const visitor of reserved.filter(visitor => visitor.goal.audienceSeatId === playerSeatId)) {
+      stand(visitor); visitor.phase = 'idle'; visitor.wait = 3;
+    }
+    const remaining = visitors.filter(visitor => visitor.goal?.audienceSeatId && ['walking', 'seated'].includes(visitor.phase));
+    for (const visitor of remaining.slice(audienceCapacity)) { stand(visitor); visitor.phase = 'idle'; visitor.wait = 3; }
     if (context.elevatorRiding && liftOwner) {
       liftOwner.phase = 'hidden'; liftOwner.wait = 12; liftOwner.avatar.visible = false;
       liftOwner = null;

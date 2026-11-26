@@ -58,13 +58,40 @@ test('ambient door requests never close doors being used by the player', t => {
   for (const door of doors) assert.ok(Math.abs(Math.abs(door.position.x - room.elevator.x) - width / 4) < .0001);
 });
 
+test('roof spectators face the fireworks, reserve unique seats and share the three-person limit with the player', async t => {
+  canvasFixture(t);
+  const floor = (await import('../ai-expo/src/floors/roof/index.js')).default;
+  const room = createSharedRoom('roof', floor);
+  const seated = () => room.visitors.filter(visitor => visitor.phase === 'seated' && visitor.goal?.audienceSeatId);
+  assert.equal(seated().length, 3);
+  for (const visitor of seated()) {
+    const seat = room.seats.find(seat => seat.id === visitor.goal.audienceSeatId);
+    assert.equal(visitor.avatar.position.x, seat.x);
+    assert.equal(visitor.avatar.position.z, seat.z);
+    assert.equal(visitor.avatar.rotation.y, seat.yaw);
+    assert.equal(visitor.chair.visible, false, 'uses the existing chair');
+  }
+  const playerSeat = room.seats[0];
+  for (let now = 0; now <= 45000; now += 50) {
+    room.update(now, { active: true, audienceSeatId: playerSeat.id,
+      playerPosition: { x: playerSeat.x, z: playerSeat.z } });
+    assert.ok(seated().length + 1 <= 3);
+    const reserved = room.visitors.filter(visitor => visitor.goal?.audienceSeatId && ['walking', 'seated'].includes(visitor.phase));
+    assert.ok(reserved.length <= 2);
+    assert.equal(new Set(reserved.map(visitor => visitor.goal.audienceSeatId)).size, reserved.length);
+    assert.ok(reserved.every(visitor => visitor.goal.audienceSeatId !== playerSeat.id));
+  }
+  room.update(45050, { active: true });
+  assert.ok(seated().length <= 3);
+});
+
 for (const id of ['1f', '2f', '3f', '4f', '5f', 'roof']) {
-  test(id + ': five visitors keep to walkable space, sit, board, disappear and reappear', async t => {
+  test(id + ': twelve visitors keep to walkable space, sit, board, disappear and reappear', async t => {
     canvasFixture(t);
     const floor = (await import('../ai-expo/src/floors/' + id + '/index.js')).default;
     const room = createSharedRoom(id, floor);
-    assert.equal(room.visitors.length, 5);
-    assert.equal(room.visitors.filter(visitor => visitor.style === 'suit').length, 2);
+    assert.equal(room.visitors.length, 12);
+    assert.equal(room.visitors.filter(visitor => visitor.style === 'suit').length, 5);
     const phases = new Set();
     let sawHidden = false, sawReturn = false;
     const departing = room.visitors[4];
@@ -72,10 +99,11 @@ for (const id of ['1f', '2f', '3f', '4f', '5f', 'roof']) {
       room.update(now, { active: true, playerPosition: { x: 100, z: 100 }, reducedMotion: false });
       for (const visitor of room.visitors) {
         phases.add(visitor.phase);
-        if (visitor.avatar.visible && visitor.phase !== 'boarding') {
+        if (visitor.avatar.visible && visitor.phase !== 'boarding' && !(visitor.phase === 'seated' && visitor.goal?.audienceSeatId)) {
           assert.ok(npcCanMove(room, visitor.avatar.position.x, visitor.avatar.position.z), id + ':' + visitor.index + ':' + visitor.phase);
         }
       }
+      assert.ok(room.visitors.filter(visitor => visitor.phase === 'seated' && visitor.goal?.audienceSeatId).length <= 3);
       if (!departing.avatar.visible) sawHidden = true;
       else if (sawHidden) sawReturn = true;
     }

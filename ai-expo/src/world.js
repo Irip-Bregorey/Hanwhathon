@@ -384,6 +384,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
     updateSeating(dt);
     for (const booth of room.booths ?? []) booth.interaction?.update(now);
     room.update?.(now, { playerPosition: avatar.position, active,
+      audienceSeatId: audienceSeat?.id,
       elevatorRiding: Boolean(elevatorRide),
       reducedMotion: Boolean(motionPreference?.matches) });
     updateCamera();
