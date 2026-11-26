@@ -6,3 +6,5 @@
 .tech-grid [data-active=true] { background: #007285; }
 .tech-grid [data-blocked=true] { border-color: #ff9a57; }
 .tech-controls { display: flex; flex-wrap: wrap; gap: .35rem; }
+.tech-grid.tech-alignment,
+.tech-grid.tech-menu { grid-template-columns: repeat(3, minmax(0, 1fr)); }

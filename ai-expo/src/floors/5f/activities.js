@@ -1,7 +1,7 @@
 import { button, element } from '../../exhibit.js';
 if (import.meta.env) void import('./activity.css');
 
-function createActivity(onReturn, init) {
+export function createActivity(onReturn, init) {
   const root = element('section', '', { className: 'tech-activity' });
   function start() {
     root.replaceChildren();
