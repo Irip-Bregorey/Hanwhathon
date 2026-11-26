@@ -96,6 +96,12 @@ for (const id of ['1f', '2f', '3f', '4f', '5f', 'roof']) {
       assert.equal(room.visitors.filter(visitor => visitor.avatar.position.x > 20).length, 8);
       assert.equal(room.visitors.filter(visitor => visitor.avatar.position.x < 18).length, 22);
     }
+    if (['2f', '3f', '4f', '5f'].includes(id)) {
+      const initialListeners = room.visitors.filter(visitor => visitor.phase === 'seated' && visitor.goal?.boothId);
+      assert.equal(initialListeners.length, 8, 'eight listeners are seated on arrival');
+      assert.ok(new Set(initialListeners.map(visitor => visitor.goal.boothId)).size >= Math.min(room.booths.length, 8));
+      assert.ok(initialListeners.every(visitor => visitor.wait >= 30 && visitor.chair.visible));
+    }
     const phases = new Set();
     let sawHidden = false, sawReturn = false;
     const departing = room.visitors[4];
@@ -109,6 +115,12 @@ for (const id of ['1f', '2f', '3f', '4f', '5f', 'roof']) {
         }
       }
       assert.ok(room.visitors.filter(visitor => visitor.phase === 'seated' && visitor.goal?.audienceSeatId).length <= 3);
+      if (['2f', '3f', '4f', '5f'].includes(id)) {
+        const listeners = room.visitors.filter(visitor => visitor.goal?.boothId && ['walking', 'seated'].includes(visitor.phase));
+        assert.ok(listeners.length <= 8);
+        assert.equal(new Set(listeners.map(visitor => visitor.goal.boothSeatId)).size, listeners.length);
+        for (const booth of room.booths) assert.ok(listeners.filter(visitor => visitor.goal.boothId === booth.id).length <= 2);
+      }
       if (!departing.avatar.visible) sawHidden = true;
       else if (sawHidden) sawReturn = true;
     }

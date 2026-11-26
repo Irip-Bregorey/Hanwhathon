@@ -14,6 +14,7 @@ export const visitorCount = 12;
 export const lobbyVisitorCount = 30;
 export const visitorCountForFloor = floorId => floorId === '1f' ? lobbyVisitorCount : visitorCount;
 export const roofAudienceLimit = 3;
+const listeningFloors = new Set(['2f', '3f', '4f', '5f']);
 
 export function npcCanMove(room, x, z, radius = .3) {
   return room.canWalk(x, z, radius) && room.colliders.every(({ min, max }) => {
@@ -61,6 +62,7 @@ function visitorChair() {
 }
 
 export function createAmbientVisitors(room, floorId) {
+  const listeningHall = listeningFloors.has(floorId);
   const canMove = (x, z) => npcCanMove(room, x, z);
   const points = [];
   const { arrival } = room;
@@ -71,11 +73,16 @@ export function createAmbientVisitors(room, floorId) {
     const { min, max } = booth.interaction?.bounds ?? {
       min: { x: booth.x - 1.75, z: booth.z - 1 }, max: { x: booth.x + 1.75, z: booth.z + 1 },
     };
-    return [
+    const positions = listeningHall ? [
+      { x: booth.x - .72, z: max.z + .95 }, { x: booth.x + .72, z: max.z + .95 },
+      { x: min.x - .95, z: booth.z }, { x: max.x + .95, z: booth.z },
+    ] : [
       { x: booth.x, z: max.z + .95 }, { x: booth.x, z: min.z - .95 },
       { x: min.x - .95, z: booth.z }, { x: max.x + .95, z: booth.z },
-    ].filter(point => canMove(point.x, point.z)).map(point => ({ ...point,
-      yaw: Math.atan2(point.x - booth.x, point.z - booth.z), boothId: booth.id }));
+    ];
+    return positions.map((point, index) => ({ ...point, boothSeatId: booth.id + '-listener-' + index }))
+      .filter(point => canMove(point.x, point.z)).map(point => ({ ...point,
+        yaw: Math.atan2(point.x - booth.x, point.z - booth.z), boothId: booth.id }));
   });
   const audienceSeats = floorId === 'roof' ? (room.seats ?? []).filter(seat => canMove(seat.approach.x, seat.approach.z)).map(seat => ({
     x: seat.approach.x, z: seat.approach.z, seatX: seat.x, seatZ: seat.z,
@@ -108,7 +115,7 @@ export function createAmbientVisitors(room, floorId) {
   function sit(visitor, seat) {
     visitor.goal = seat;
     visitor.phase = 'seated';
-    visitor.wait = 12 + (visitor.index % 12) * 3;
+    visitor.wait = listeningHall ? 30 + (visitor.index % 6) * 4 : 12 + (visitor.index % 12) * 3;
     visitor.avatar.rotation.y = seat.yaw;
     visitor.avatar.position.set(seat.seatX ?? seat.x, (room.footOffset ?? 0) - .29, seat.seatZ ?? seat.z);
     visitor.chair.position.set(seat.x, 0, seat.z);
@@ -132,12 +139,17 @@ export function createAmbientVisitors(room, floorId) {
     if ((visitor.index === 4 || visitor.trip % 4 === 0) && !liftOwner) {
       if (travel(visitor, { x: arrival.x, z: arrival.z + .55 }, 'elevator')) return;
     }
-    if (seats.length && (visitor.index % 3 === 0 || visitor.trip % 2 === 0)) {
+    const listeners = visitors.filter(other => other !== visitor && other.goal?.boothId && ['walking', 'seated'].includes(other.phase));
+    const seekSeat = listeningHall ? listeners.length < 8 : visitor.index % 3 === 0 || visitor.trip % 2 === 0;
+    if (seats.length && seekSeat) {
       for (let attempt = 0; attempt < seats.length; attempt++) {
         const seat = seats[(cursor++ + visitor.index) % seats.length];
         if (seat.audienceSeatId) {
           const reserved = visitors.filter(other => other !== visitor && other.goal?.audienceSeatId && ['walking', 'seated'].includes(other.phase));
           if (seat.audienceSeatId === playerSeatId || reserved.length >= audienceCapacity || reserved.some(other => other.goal.audienceSeatId === seat.audienceSeatId)) continue;
+        } else if (listeningHall) {
+          const atBooth = listeners.filter(other => other.goal.boothId === seat.boothId);
+          if (atBooth.length >= 2 || atBooth.some(other => other.goal.boothSeatId === seat.boothSeatId)) continue;
         } else if (visitors.some(other => other !== visitor && other.goal?.boothId === seat.boothId && other.phase !== 'hidden')) continue;
         if (travel(visitor, seat, 'booth')) return;
       }
@@ -171,6 +183,15 @@ export function createAmbientVisitors(room, floorId) {
   });
   if (audienceSeats.length) {
     for (let index = 0; index < Math.min(roofAudienceLimit, visitors.length, audienceSeats.length); index++) sit(visitors[index], audienceSeats[index * 2 % audienceSeats.length]);
+  } else if (listeningHall) {
+    const initialSeats = [];
+    // First fill different booths, then add a second listener at smaller halls.
+    for (let round = 0; round < 2; round++) for (const booth of room.booths) {
+      const seat = boothSeats.filter(seat => seat.boothId === booth.id)[round];
+      if (seat) initialSeats.push(seat);
+    }
+    const listeners = visitors.filter(visitor => visitor.index !== 4).slice(0, 8);
+    listeners.forEach((visitor, index) => { if (initialSeats[index]) sit(visitor, initialSeats[index]); });
   } else if (visitors[0] && seats[0]) sit(visitors[0], seats[0]);
 
   function update(now, context = {}) {
