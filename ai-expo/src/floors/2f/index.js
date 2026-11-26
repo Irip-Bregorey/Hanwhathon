@@ -1,15 +1,13 @@
 import { decorateAerospaceHall } from './exhibition.js';
-import { commonSlides } from './slides.js';
-import data from '../../../public/floors/2f/companies.json' with { type: 'json' };
+import { placeDivisionBooths } from './divisions.js';
 
 export default {
   name: '우주항공·방산 존',
-  decorate: decorateAerospaceHall,
+  decorate(context) {
+    context.booths.push(...placeDivisionBooths());
+    decorateAerospaceHall(context);
+  },
   arrivalYaw: Math.PI / 2,
-  booths: data.companies.map(company => ({
-    id: company.id,
-    name: company.name,
-    content: company.common.intro,
-    slides: commonSlides(company),
-  })),
+  // The nine-stand custom plan is registered by decorate; no whitebox kiosks.
+  booths: [],
 };

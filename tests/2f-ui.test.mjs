@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import data from '../ai-expo/public/floors/2f/companies.json' with { type: 'json' };
+import allocation from '../ai-expo/public/floors/2f/divisions.json' with { type: 'json' };
 
 // A small DOM fixture tests the production event/review modules without pretending
 // to be a browser. CSS layout, WebGL and native keyboard/touch still require QA.
@@ -22,7 +23,7 @@ function fixture(t, search) {
   const saved = new Map(['document', 'location', 'window', 'matchMedia', 'fetch', 'addEventListener'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
   t.after(() => { for (const [key, descriptor] of saved) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key]; } });
   const document = { elements: {}, createElement(tag) { return new Node(tag, this); }, querySelector(selector) { return this.elements[selector]; } };
-  for (const id of ['event', 'company', 'disclosure', 'return', 'return-status', 'review', 'manuscript', 'type']) document.elements['#' + id] = new Node(id === 'type' || id === 'company' ? 'select' : 'section', document);
+  for (const id of ['event', 'company', 'division', 'disclosure', 'return', 'return-status', 'review', 'manuscript', 'type']) document.elements['#' + id] = new Node(id === 'type' || id === 'company' || id === 'division' ? 'select' : 'section', document);
   document.elements['#company'].value = data.companies[0].id;
   document.elements['#type'].value = '';
   const requests = [];
@@ -30,7 +31,7 @@ function fixture(t, search) {
   Object.assign(globalThis, {
     document, location: { search, reload() {} }, window: { close() { closed++; } },
     matchMedia: () => ({ matches: true }), addEventListener() {},
-    fetch: async url => { requests.push(url); return { ok: true, json: async () => data }; },
+    fetch: async url => { requests.push(url); return { ok: true, json: async () => url === './divisions.json' ? allocation : data }; },
   });
   return { document, requests, get closed() { return closed; } };
 }
@@ -107,7 +108,18 @@ test('review UI switches both companies across all four distinct manuscripts and
       }
     }
   }
-  assert.deepEqual(ui.requests, ['./companies.json']);
+  const divisionSelect = ui.document.elements['#division'];
+  for (const division of allocation.divisions) {
+    companySelect.value = division.companyId;
+    companySelect.listeners.change();
+    divisionSelect.value = division.id;
+    divisionSelect.listeners.change();
+    assert.ok(root.textContent.includes(division.topic));
+    assert.ok(root.textContent.includes(division.event.title));
+    const event = descendants(root).find(node => node.className === 'event-link');
+    assert.ok(event.href.includes('division=' + division.id));
+  }
+  assert.deepEqual(ui.requests, ['./companies.json', './divisions.json']);
 });
 
 test('unknown event company has a readable retry instead of the wrong company game', async t => {
@@ -115,4 +127,40 @@ test('unknown event company has a readable retry instead of the wrong company ga
   await import('../ai-expo/public/floors/2f/event.js?invalid-test');
   assert.match(ui.document.elements['#event'].textContent, /체험을 열지 못했습니다/);
   assert.ok(findButton(ui.document.elements['#event'], '다시 불러오기'));
+});
+
+test('each division opens its own production event and completes with its own explanation', async t => {
+  for (const division of allocation.divisions) {
+    await t.test(division.id, async t => {
+      const ui = fixture(t, '?company=' + division.companyId + '&division=' + division.id);
+      await import('../ai-expo/public/floors/2f/event.js?division=' + division.id);
+      const root = ui.document.elements['#event'];
+      assert.ok(root.textContent.includes(division.event.title));
+      findButton(root, '시작하기').click();
+      if (division.event.mode === 'sequence') {
+        for (const stage of division.event.stages) {
+          findButton(root, stage.choices[(stage.answer + 1) % stage.choices.length]).click();
+          assert.match(root.textContent, /다른 카드를/);
+          findButton(root, stage.choices[stage.answer]).click();
+        }
+      } else if (division.event.mode === 'rocket') {
+        for (const label of ['가상 장면 확인', '화면 경로 확인', '회수 화면 확인']) findButton(root, label).click();
+        findButton(root, '가상 발사').click();
+        await new Promise(resolve => setImmediate(resolve));
+        findButton(root, '회수 확인').click();
+      } else {
+        findButton(root, '구름').click();
+        assert.match(root.textContent, /SAR/);
+        findButton(root, '항구').click();
+        findButton(root, '하천').click();
+      }
+      assert.match(root.textContent, /체험 완료/);
+      assert.ok(root.textContent.includes(division.event.connection));
+      findButton(root, '다시 하기').click();
+      assert.ok(findButton(root, '시작하기'));
+      ui.document.elements['#return'].click();
+      assert.equal(ui.closed, 1);
+      assert.ok(ui.document.elements['#review'].href.includes('division=' + division.id));
+    });
+  }
 });

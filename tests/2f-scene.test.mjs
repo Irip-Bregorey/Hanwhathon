@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from '../ai-expo/node_modules/three/build/three.module.js';
 import floor from '../ai-expo/src/floors/2f/index.js';
-import { kioskSize, placeBooths, canWalk, walkAreas } from '../ai-expo/src/layout.js';
-import { box } from '../ai-expo/src/floors/room.js';
+import { canWalk, walkAreas } from '../ai-expo/src/layout.js';
+import { createSharedRoom } from '../ai-expo/src/shared-room.js';
 
-test('both 2F sculptures expose all approach sides and keep the elevator route open', t => {
+test('all nine 2F divisions expose four approach sides and keep the elevator route open', t => {
   const original = globalThis.document;
   t.after(() => { globalThis.document = original; });
   // Canvas text is not rasterized by this scene-geometry test.
@@ -16,17 +16,10 @@ test('both 2F sculptures expose all approach sides and keep the elevator route o
       fillRect() {}, fillText(text) { labels.push(text); },
     }) };
   } };
-  const group = new THREE.Group();
-  const blockers = [];
-  const block = (x, y, z, w, h, d, color) => {
-    const mesh = box(x, y, z, w, h, d, color, group);
-    mesh.updateMatrixWorld();
-    blockers.push(new THREE.Box3().setFromObject(mesh));
-  };
-  const booths = placeBooths('2f', floor.booths);
-  floor.decorate({ group, booths, block, kioskSize });
+  const { group, colliders: blockers, booths } = createSharedRoom('2f', floor);
   group.updateMatrixWorld(true);
-  assert.equal(blockers.length, 3, 'two kiosks plus perimeter wall');
+  assert.equal(booths.length, 9);
+  assert.equal(blockers.length, 11, 'nine kiosks, perimeter wall and shared elevator');
   for (const booth of booths) {
     assert.equal(labels.filter(label => label === booth.name).length, 8, 'desk and banner: four faces each');
     assert.doesNotThrow(() => booth.interaction.update(1000));
@@ -43,7 +36,7 @@ test('both 2F sculptures expose all approach sides and keep the elevator route o
       const ray = new THREE.Raycaster(origin, direction);
       assert.ok(ray.intersectObjects(booth.interaction.meshes, false).length > 0, booth.id + ': clickable face');
     }
-    const beam = group.children.find(mesh => mesh.position.x === booth.x && mesh.geometry?.type === 'CylinderGeometry' && mesh.geometry.parameters.height === 6.8);
+    const beam = group.children.find(mesh => mesh.position.x === booth.x && mesh.position.z === booth.z && mesh.geometry?.type === 'CylinderGeometry' && mesh.geometry.parameters.height === 6.8);
     assert.ok(beam);
     booth.interaction.setHovered(true);
     assert.equal(beam.visible, true);

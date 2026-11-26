@@ -1,4 +1,4 @@
-import { rocketState, rocketStep, observationState, observationStep, mapTiles } from './event-model.mjs';
+import { rocketState, rocketStep, observationState, observationStep, mapTiles, sequenceState, sequenceStep } from './event-model.mjs';
 import { resultExplanation } from './results.mjs';
 
 const root = document.querySelector('#event');
@@ -15,15 +15,23 @@ const params = new URLSearchParams(location.search);
 const companyId = params.get('company');
 let company;
 let state;
-const rocket = companyId === 'hanwha-aerospace';
+let division;
+let rocket = companyId === 'hanwha-aerospace';
+let sequence = false;
 const step = action => {
-  state = (rocket ? rocketStep : observationStep)(state, action);
+  state = sequence ? sequenceStep(state, action, division.event.stages) : (rocket ? rocketStep : observationStep)(state, action);
   render();
 };
 const sourceLinks = () => {
   const ids = rocket ? ['S06'] : ['S02', 'S03'];
   const links = el('nav', '', 'sources');
   links.setAttribute('aria-label', '체험의 공식 근거');
+  if (division) {
+    const link = el('a', division.source.title + ' · 공식 자료');
+    Object.assign(link, { href: division.source.url, target: '_blank', rel: 'noopener noreferrer' });
+    links.append(link);
+    return links;
+  }
   for (const id of ids) {
     const source = company.sources.find(item => item.id === id);
     const link = el('a', source.title + ' · 공식 자료');
@@ -45,6 +53,12 @@ function render() {
   if (state.phase === 'intro') {
     root.append(el('p', company.event.intro), el('p', company.event.duration + ' · 제한 시간 없음'),
       button('시작하기', () => step('start')));
+  } else if (sequence && state.phase === 'playing') {
+    const stage = division.event.stages[state.index];
+    root.append(el('p', (state.index + 1) + ' / ' + division.event.stages.length), el('h3', stage.question));
+    const choices = el('div', '', 'cards');
+    stage.choices.forEach((label, index) => choices.append(button(label, () => step('choose:' + index))));
+    root.append(choices);
   } else if (rocket) {
     if (state.phase === 'prepare') {
       root.append(el('h3', '발사 준비 · 점검 카드 3개'));
@@ -86,7 +100,7 @@ function render() {
       root.append(el('p', '가상 물로켓이 돌아왔습니다. 회수 결과를 확인하면 완료됩니다.'),
         button('회수 확인', () => step('recover')));
     }
-  } else if (state.phase === 'playing') {
+  } else if (!sequence && state.phase === 'playing') {
     root.append(el('p', '관측 목표: 항구 / 하천 · 구름 타일은 가려진 상태입니다.'),
       el('p', '마우스·터치로 선택하거나 Tab으로 이동하고 Enter 또는 Space로 선택하세요.'));
     const grid = el('div', '', 'map-grid');
@@ -128,11 +142,23 @@ try {
   const data = await response.json();
   company = data.companies.find(item => item.id === companyId);
   if (!company) throw Error('등록된 2층 회사를 선택해 주세요.');
+  const divisionId = params.get('division');
+  if (divisionId) {
+    const response = await fetch('./divisions.json');
+    if (!response.ok) throw Error('사업부 체험 자료를 가져오지 못했습니다.');
+    const allocation = await response.json();
+    division = allocation.divisions.find(item => item.id === divisionId && item.companyId === company.id);
+    if (!division) throw Error('회사와 사업부를 확인해 주세요.');
+    rocket = division.event.mode === 'rocket';
+    sequence = division.event.mode === 'sequence';
+    company = { ...company, name: company.name + ' · ' + division.name,
+      event: { ...division.event, duration: '약 30초', disclosure: '자체 제작 가상 체험입니다. 실제 설계·제작·정비·운용 절차를 재현하지 않습니다. ' + (division.event.mode === 'map' ? '가상 광학 지도이며 SAR의 관측 조건과 다릅니다.' : '') } };
+  }
   document.title = company.name + ' · ' + company.event.title;
   document.querySelector('#company').textContent = company.name;
   document.querySelector('#disclosure').textContent = company.event.disclosure;
-  document.querySelector('#review').href = './review.html?company=' + company.id;
-  state = rocket ? rocketState() : observationState();
+  document.querySelector('#review').href = './review.html?company=' + company.id + (division ? '&division=' + division.id : '');
+  state = sequence ? sequenceState() : rocket ? rocketState() : observationState();
   render();
 } catch (error) {
   root.replaceChildren(el('h2', '체험을 열지 못했습니다'), el('p', error.message),

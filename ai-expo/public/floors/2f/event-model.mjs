@@ -42,3 +42,17 @@ export function observationStep(state, action) {
   return { ...state, found, phase: found.length === targets.length ? 'complete' : 'playing',
     message: found.length === targets.length ? '체험 완료 · 항구와 하천을 모두 찾았습니다.' : '찾았습니다! 남은 목표도 찾아보세요.' };
 }
+
+export function sequenceState() { return { phase: 'intro', index: 0, message: '' }; }
+export function sequenceStep(state, action, stages) {
+  if (action === 'restart') return sequenceState();
+  if (action === 'start' && state.phase === 'intro') return { ...state, phase: 'playing' };
+  if (state.phase !== 'playing' || !/^choose:[0-9]+$/.test(action)) return state;
+  const choice = Number(action.slice(7));
+  const stage = stages[state.index];
+  if (!stage || choice >= stage.choices.length) return state;
+  if (choice !== stage.answer) return { ...state, message: '다른 카드를 골라 보세요. ' + stage.question };
+  const index = state.index + 1;
+  return { phase: index === stages.length ? 'complete' : 'playing', index,
+    message: stage.explanation + (index === stages.length ? ' · 체험 완료' : ' · 다음 질문으로 이어집니다.') };
+}

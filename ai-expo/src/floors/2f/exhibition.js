@@ -45,17 +45,81 @@ function satellite(group, x, z) {
   group.add(sensor);
 }
 
+function divisionExhibit(group, booth) {
+  const { x, z } = booth;
+  switch (booth.division.model) {
+    case 'engine': engine(group, x, z); break;
+    case 'satellite': satellite(group, x, z); break;
+    case 'engine-service':
+      engine(group, x, z);
+      for (let i = 0; i < 3; i++) box(x - .75 + i * .48, 1.3, z + .62, .32, .16, .2, colors.blue, group);
+      break;
+    case 'land':
+      box(x, 1.5, z, 1.85, .4, .72, '#8b9a91', group);
+      box(x - .15, 1.85, z, .8, .3, .6, colors.ivory, group);
+      for (const side of [-1, 1]) for (let i = 0; i < 5; i++) {
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, .12, 16), new THREE.MeshStandardMaterial({ color: colors.ink }));
+        wheel.rotation.x = Math.PI / 2;
+        wheel.position.set(x - .75 + i * .38, 1.31, z + side * .4);
+        group.add(wheel);
+      }
+      break;
+    case 'precision':
+      for (let i = 0; i < 3; i++) {
+        box(x - .8 + i * .8, 1.55 + i * .12, z, .46, .5, .48, [colors.metal, colors.blue, colors.orange][i], group);
+      }
+      {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(.52, .05, 12, 32), new THREE.MeshStandardMaterial({ color: colors.metal }));
+        ring.position.set(x, 1.85, z);
+        group.add(ring);
+      }
+      break;
+    case 'sensor':
+      box(x - .7, 1.7, z, .7, .9, .16, colors.blue, group);
+      box(x, 1.45, z, .4, .4, .4, colors.metal, group);
+      box(x + .75, 1.7, z, .75, .56, .15, colors.ink, group);
+      for (const dx of [-.35, .35]) box(x + dx, 1.4, z, .35, .045, .06, colors.orange, group);
+      break;
+    case 'avionics':
+      for (let i = 0; i < 3; i++) {
+        box(x - .85 + i * .85, 1.65, z, .7, .66, .16, colors.ink, group);
+        box(x - .85 + i * .85, 1.65, z + .09, .53, .43, .025, ['#4C94F2', '#67ac9e', '#ffb66d'][i], group);
+      }
+      break;
+    case 'ship':
+      {
+        const hull = new THREE.Mesh(new THREE.CapsuleGeometry(.3, 1.5, 4, 12), new THREE.MeshStandardMaterial({ color: '#829aaf' }));
+        hull.rotation.z = Math.PI / 2;
+        hull.position.set(x, 1.43, z);
+        group.add(hull);
+        box(x, 1.8, z, .65, .48, .45, colors.ivory, group);
+        box(x + .2, 2.15, z, .06, .45, .06, colors.metal, group);
+        box(x + .2, 2.35, z, .5, .08, .1, colors.blue, group);
+      }
+      break;
+    case 'support':
+      for (let i = 0; i < 3; i++) {
+        box(x - .8 + i * .8, 1.6, z, .55, .7, .4, [colors.ivory, colors.metal, colors.blue][i], group);
+        box(x - .8 + i * .8, 1.6, z + .21, .3, .06, .025, colors.orange, group);
+      }
+      box(x, 1.25, z, 2.4, .07, .08, colors.orange, group);
+      break;
+    default: throw Error('Unknown 2F exhibit: ' + booth.division.model);
+  }
+}
+
 export function decorateAerospaceHall({ group, booths, block, kioskSize }) {
   box(0, -.024, 0, 31.9, .016, 27.9, '#F0ECE8', group);
   // Perimeter-only dressing preserves the shared elevator and every approach side.
   block(-1, 1.9, -13.7, 28, 3.8, .22, colors.ivory);
   sign(group, '2F  우주항공 · 방산', -2, 2.6, -13.57, 11, 1.2, colors.orange, colors.ivory, colors.ink);
-  sign(group, '비행을 만드는 힘, 지구를 읽는 눈', -2, 1.35, -13.56, 11, .65, colors.blue, colors.ivory, colors.ink);
+  sign(group, '한화에어로스페이스 4개 · 한화시스템 5개 사업부', -2, 1.35, -13.56, 14, .65, colors.blue, colors.ivory, colors.ink);
+  for (const z of [-10.3, -3.5, 3.5, 10.3]) box(-3, .005, z, 22, .01, .04, colors.metal, group);
   for (const z of [-10, 0, 10]) box(-15.8, .01, z, .04, .02, 4, colors.metal, group);
   for (const booth of booths) {
     const start = group.children.length;
     const { x, z, name } = booth;
-    const accent = booth.id === 'hanwha-aerospace' ? colors.orange : colors.blue;
+    const accent = booth.companyId === 'hanwha-aerospace' ? colors.orange : colors.blue;
     box(x, .025, z, 4.4, .05, 2.9, colors.metal, group);
     block(x, .55, z, kioskSize.width, 1.1, kioskSize.depth, colors.ink);
     box(x, 1.13, z, 3.62, .16, 2.12, colors.ivory, group);
@@ -74,11 +138,10 @@ export function decorateAerospaceHall({ group, booths, block, kioskSize }) {
       label.rotation.y = angle;
       bannerFaces.push(label);
     }
-    const caption = booth.id === 'hanwha-aerospace' ? '엔진 · 발사체 | 개념 모형' : '위성 관측 | 개념 모형';
+    const caption = booth.division.caption;
     sign(group, caption, x, 2.65, z, 3.6, .46, accent, colors.ivory, colors.ink);
     sign(group, caption, x, 2.65, z - .015, 3.6, .46, accent, colors.ivory, colors.ink).rotation.y = Math.PI;
-    if (booth.id === 'hanwha-aerospace') engine(group, x, z);
-    else satellite(group, x, z);
+    divisionExhibit(group, booth);
 
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(2.23, 2.23, 6.8, 48, 1, true),
       new THREE.MeshBasicMaterial({ color: colors.orange, opacity: .13, transparent: true,

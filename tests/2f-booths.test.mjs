@@ -3,18 +3,26 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import data from '../ai-expo/public/floors/2f/companies.json' with { type: 'json' };
 import floor from '../ai-expo/src/floors/2f/index.js';
-import { commonSlides } from '../ai-expo/src/floors/2f/slides.js';
+import { divisions, divisionSlides, placeDivisionBooths } from '../ai-expo/src/floors/2f/divisions.js';
 import { rocketState, rocketStep, observationState, observationStep, mapTiles } from '../ai-expo/public/floors/2f/event-model.mjs';
 import { resultExplanation } from '../ai-expo/public/floors/2f/results.mjs';
 
-test('2F registers exactly the two assigned companies with their own final event link', () => {
-  assert.deepEqual(floor.booths.map(item => item.id), ['hanwha-aerospace', 'hanwha-systems']);
-  for (const company of data.companies) {
-    const slides = commonSlides(company);
+test('2F custom plan registers all nine divisions with their own final event links', () => {
+  assert.deepEqual(floor.booths, [], 'common whitebox slots are not used');
+  const booths = placeDivisionBooths();
+  assert.equal(booths.length, 9);
+  assert.equal(booths.filter(item => item.companyId === 'hanwha-aerospace').length, 4);
+  assert.equal(booths.filter(item => item.companyId === 'hanwha-systems').length, 5);
+  assert.equal(new Set(booths.map(item => item.id)).size, 9);
+  assert.equal(new Set(booths.map(item => item.x + ',' + item.z)).size, 9);
+  for (const division of divisions) {
+    const slides = divisionSlides(division);
     assert.equal(slides.length, 6);
-    assert.equal(slides.at(-1).title, company.event.title);
-    assert.equal(new URL(slides.at(-1).source.url, 'http://local').searchParams.get('company'), company.id);
-    assert.match(slides.at(-2).summary, /공통 소개/);
+    assert.equal(slides.at(-1).title, division.event.title);
+    const destination = new URL(slides.at(-1).source.url, 'http://local');
+    assert.equal(destination.searchParams.get('company'), division.companyId);
+    assert.equal(destination.searchParams.get('division'), division.id);
+    assert.ok(slides[0].title.includes(division.name));
     assert.ok(slides.every(slide => slide.title && slide.summary && Array.isArray(slide.points)));
   }
 });
