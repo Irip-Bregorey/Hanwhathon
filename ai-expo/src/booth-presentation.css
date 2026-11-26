@@ -7,7 +7,11 @@
 }
 .presentation-dialog .panel-top { border: 0; padding-bottom: .7rem; }
 .presentation-dialog .panel-top h2 { color: #172a43; }
+.visitor-ticket-status { display: block; margin-top: .3rem; color: #33485f; font-size: .82rem; }
 .booth-presentation { display: grid; gap: .85rem; }
+.presentation-visitor { margin: 0; color: #33485f; font-weight: 750; }
+.presentation-note { margin: 0; color: #ffe0b8; }
+.presentation-activity > button { min-height: 2.75rem; }
 .presentation-contents { display: flex; flex-wrap: wrap; gap: .35rem; }
 .presentation-contents button {
   min-height: 2.75rem;
@@ -99,4 +103,12 @@ canvas.booth-hover { cursor: pointer; }
   .presentation-slide { min-height: 0; }
   .presentation-contents button { flex: 1 1 6rem; }
   .presentation-dialog { max-height: 95dvh; }
+  .presentation-dialog .panel-top {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #f8f5ef;
+    padding-block: .15rem .55rem;
+  }
+  .presentation-dialog .panel-top button { min-height: 2.75rem; }
 }
