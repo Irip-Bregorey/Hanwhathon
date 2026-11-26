@@ -75,8 +75,7 @@ export function addLaunchPad(group, block) {
   const exhaustCore = cylinder(rocket, .14, .025, .8, -.41, '#fff0b7', true);
 
   sign(group, '우주 발사대', x + 2.63, 1.39, z, 3.62, .68, orange, '#2b203b', '#ffe1cd').rotation.y = Math.PI / 2;
-  return (now, calm) => {
-    const cycle = calm ? 4.75 : now % 13.5;
+  function updateVehicle(cycle, now, calm) {
     const flight = Math.max(0, (cycle - 3.4) / 4.5);
     rocket.visible = flight < 1;
     rocket.position.set(-1.9 * flight, .54 + 18 * flight ** 1.38, 0);
@@ -87,7 +86,8 @@ export function addLaunchPad(group, block) {
       exhaust.scale.y = pulse;
       exhaustCore.scale.y = 1.8 - pulse;
     }
-  };
+  }
+  return { x, z, updateVehicle };
 }
 
 function addHull(ship) {

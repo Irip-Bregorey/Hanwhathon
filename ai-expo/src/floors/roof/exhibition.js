@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { box, sign } from '../room.js';
 import { addLaunchPad, addVikingShip } from './attractions.js';
+import { createLaunchShow } from './launch-show.js';
 import { addNightSky } from './sky.js';
 
 const roseGold = '#d89d82';
@@ -76,12 +77,15 @@ function addAudience(group, block) {
 
 export function decorateRoof({ group, block }) {
   addTerrace(group, block);
-  const animate = [addNightSky(group), addLaunchPad(group, block), addVikingShip(group, block)];
+  const launch = createLaunchShow(addLaunchPad(group, block));
+  const animate = [addNightSky(group), launch.update, addVikingShip(group, block)];
   const seats = addAudience(group, block);
   const reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   let start;
   return {
     seats,
+    view: launch.view,
+    leave: launch.leave,
     update(now) {
       start ??= now;
       const elapsed = (now - start) / 1000;
