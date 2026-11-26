@@ -86,17 +86,22 @@ test('roof spectators face the fireworks, reserve unique seats and share the thr
 });
 
 for (const id of ['1f', '2f', '3f', '4f', '5f', 'roof']) {
-  test(id + ': twelve visitors keep to walkable space, sit, board, disappear and reappear', async t => {
+  test(id + ': floor-specific crowd keeps to walkable space, sits, boards and reappears', async t => {
     canvasFixture(t);
     const floor = (await import('../ai-expo/src/floors/' + id + '/index.js')).default;
     const room = createSharedRoom(id, floor);
-    assert.equal(room.visitors.length, 12);
-    assert.equal(room.visitors.filter(visitor => visitor.style === 'suit').length, 5);
+    assert.equal(room.visitors.length, id === '1f' ? 30 : 12);
+    assert.equal(room.visitors.filter(visitor => visitor.style === 'suit').length, id === '1f' ? 12 : 5);
+    if (id === '1f') {
+      assert.equal(room.visitors.filter(visitor => visitor.avatar.position.x > 20).length, 8);
+      assert.equal(room.visitors.filter(visitor => visitor.avatar.position.x < 18).length, 22);
+    }
     const phases = new Set();
     let sawHidden = false, sawReturn = false;
     const departing = room.visitors[4];
     for (let now = 0; now <= 65000; now += 50) {
       room.update(now, { active: true, playerPosition: { x: 100, z: 100 }, reducedMotion: false });
+      if (id === '1f' && now === 6000) assert.ok(room.visitors.filter(visitor => visitor.phase === 'walking').length >= 12, 'lobby activity starts within the first few seconds');
       for (const visitor of room.visitors) {
         phases.add(visitor.phase);
         if (visitor.avatar.visible && visitor.phase !== 'boarding' && !(visitor.phase === 'seated' && visitor.goal?.audienceSeatId)) {

@@ -11,6 +11,8 @@ const outfits = [
   { kind: 'casual', coat: '#d9bd83', trousers: '#3c5976', skin: '#c68a66', hair: '#45312a' },
 ];
 export const visitorCount = 12;
+export const lobbyVisitorCount = 30;
+export const visitorCountForFloor = floorId => floorId === '1f' ? lobbyVisitorCount : visitorCount;
 export const roofAudienceLimit = 3;
 
 export function npcCanMove(room, x, z, radius = .3) {
@@ -106,7 +108,7 @@ export function createAmbientVisitors(room, floorId) {
   function sit(visitor, seat) {
     visitor.goal = seat;
     visitor.phase = 'seated';
-    visitor.wait = 12 + visitor.index * 3;
+    visitor.wait = 12 + (visitor.index % 12) * 3;
     visitor.avatar.rotation.y = seat.yaw;
     visitor.avatar.position.set(seat.seatX ?? seat.x, (room.footOffset ?? 0) - .29, seat.seatZ ?? seat.z);
     visitor.chair.position.set(seat.x, 0, seat.z);
@@ -149,8 +151,13 @@ export function createAmbientVisitors(room, floorId) {
   const anchors = [{ x: -6, z: 4 }, { x: 2, z: 8 }, { x: 7, z: 1 }, { x: -3, z: -6 }, { x: 10, z: -4 },
     { x: -12, z: 1 }, { x: -7, z: 9 }, { x: 8, z: 8 }, { x: -8, z: -9 },
     { x: 0, z: -4 }, { x: 10, z: 3 }, { x: -2, z: 10 }];
-  Array.from({ length: visitorCount }, (_, index) => outfits[index % outfits.length]).forEach((style, index) => {
-    const spawn = nearest(anchors[index], points.filter(point => visitors.every(other =>
+  if (floorId === '1f') anchors.push(
+    ...[-10, -4, 2, 8, 14].flatMap(x => [{ x, z: -7 }, { x, z: 6 }]),
+    ...[23, 27, 31, 35].flatMap(x => [{ x, z: -5 }, { x, z: 6 }]),
+  );
+  Array.from({ length: visitorCountForFloor(floorId) }, (_, index) => outfits[index % outfits.length]).forEach((style, index) => {
+    const spawn = nearest(anchors[index], points.filter(point =>
+      (floorId !== '1f' || (anchors[index].x > 19 ? point.x > 20 : point.x < 18)) && visitors.every(other =>
       Math.hypot(other.avatar.position.x - point.x, other.avatar.position.z - point.z) > 1.3)));
     if (!spawn) return;
     const { avatar, limbs } = character(style, index);
@@ -159,7 +166,8 @@ export function createAmbientVisitors(room, floorId) {
     avatar.position.set(spawn.x, room.footOffset ?? 0, spawn.z);
     group.add(avatar, chair);
     visitors.push({ index, style: style.kind, avatar, limbs, chair, phase: 'idle',
-      route: [], wait: 1 + index * 1.4, trip: 0, walkPhase: index, speed: .95 + index * .08, yieldTime: 0 });
+      route: [], wait: floorId === '1f' ? 1 + (index % 8) * .6 : 1 + index * 1.4,
+      trip: 0, walkPhase: index, speed: .95 + (index % 12) * .08, yieldTime: 0 });
   });
   if (audienceSeats.length) {
     for (let index = 0; index < Math.min(roofAudienceLimit, visitors.length, audienceSeats.length); index++) sit(visitors[index], audienceSeats[index * 2 % audienceSeats.length]);
@@ -244,7 +252,7 @@ export function createAmbientVisitors(room, floorId) {
         else if (visitor.purpose === 'elevator' && !liftOwner && closing === 0 && !context.elevatorRiding &&
           (!player || Math.hypot(player.x - arrival.x, player.z - arrival.z) > 2.5)) {
           liftOwner = visitor; visitor.phase = 'boarding'; visitor.wait = 0;
-        } else { stand(visitor); visitor.phase = 'idle'; visitor.wait = 3 + visitor.index; }
+        } else { stand(visitor); visitor.phase = 'idle'; visitor.wait = 3 + (floorId === '1f' ? visitor.index % 6 : visitor.index); }
         continue;
       }
       const dx = goal.x - avatar.position.x, dz = goal.z - avatar.position.z;
