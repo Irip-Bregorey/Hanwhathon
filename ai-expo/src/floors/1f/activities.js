@@ -1,5 +1,5 @@
 import { button, element } from '../../exhibit.js';
-import { drawBadge, badgeChoices } from './badge.js';
+export { photoActivity } from './photo-activity.js';
 
 if (import.meta.env) void import('./activities.css');
 
@@ -70,76 +70,6 @@ export const ticketActivity = {
       submit.disabled = true;
       exit.focus();
     });
-    return area;
-  },
-};
-
-export const photoActivity = {
-  startLabel: '포토부스 체험 시작',
-  slide: {
-    chapter: '포토부스 체험',
-    title: '나만의 한화인 사원증 만들기',
-    summary: '가상 아바타와 배경, 오늘 기억할 한화의 가치를 선택하세요. 완성한 기념 카드를 기기에 내려받을 수 있습니다.',
-    points: [],
-  },
-  render({ returnToSlides, closeBooth }) {
-    const area = element('section', '', { className: 'lobby-activity photo-activity' });
-    const canvas = element('canvas', '', { width: 900, height: 560, className: 'badge-preview' });
-    canvas.setAttribute('role', 'img');
-    const form = element('form', '', { className: 'badge-form' });
-    const fields = element('div', '', { className: 'badge-fields' });
-    const status = element('p', '', { className: 'badge-status' });
-    status.setAttribute('role', 'status');
-    const actions = element('div', '', { className: 'lobby-actions' });
-    const finish = element('button', '기념 카드 완성', { type: 'submit', className: 'primary', disabled: true });
-    const back = returnButton(returnToSlides);
-    const choices = [];
-    badgeChoices.forEach(({ key, title, options }) => {
-      const select = element('select', '', { name: key, required: true });
-      select.append(element('option', '선택해 주세요', { value: '', disabled: true, defaultSelected: true }));
-      options.forEach((option, index) => select.append(element('option', option.label, { value: String(index) })));
-      const label = element('label', title);
-      label.append(select);
-      fields.append(label);
-      choices.push(select);
-    });
-
-    function updatePreview() {
-      const [avatar, background, value] = choices.map((choice, index) =>
-        badgeChoices[index].options[Number(choice.value)]);
-      drawBadge(canvas, avatar, background, value);
-      canvas.setAttribute('aria-label', `${avatar.label}, ${background.label}, ${value.label} 조합의 기념 카드`);
-      finish.disabled = choices.some(choice => choice.value === '');
-      return value;
-    }
-
-    function edit() {
-      for (const choice of choices) choice.disabled = false;
-      actions.replaceChildren(finish, back);
-      status.textContent = '세 항목을 선택하면 미리보기가 바뀝니다.';
-      updatePreview();
-    }
-
-    form.addEventListener('change', updatePreview);
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      if (finish.disabled || !form.reportValidity()) return;
-      const value = updatePreview();
-      for (const choice of choices) choice.disabled = true;
-      const download = element('a', 'PNG 내려받기', {
-        href: canvas.toDataURL('image/png'), download: 'hanwha-universe-souvenir.png', className: 'badge-download',
-      });
-      actions.replaceChildren(download, button('다시 만들기', () => {
-        form.reset();
-        edit();
-        choices[0].focus();
-      }), button('포토부스로 돌아가기', closeBooth), back);
-      status.textContent = `기념 카드 완성. ${value.description}`;
-      download.focus();
-    });
-    form.append(fields, status, actions);
-    area.append(canvas, form);
-    edit();
     return area;
   },
 };

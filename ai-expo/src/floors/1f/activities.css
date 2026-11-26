@@ -20,7 +20,17 @@
 .lobby-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .lobby-actions > * { min-height: 2.75rem; }
 .photo-activity { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
+.badge-preview-area, .badge-camera { display: grid; gap: .6rem; }
 .badge-preview { width: 100%; height: auto; border-radius: .6rem; cursor: auto; touch-action: auto; }
+.badge-camera-video {
+  width: min(100%, 13rem);
+  aspect-ratio: 238 / 283;
+  object-fit: cover;
+  border-radius: .6rem;
+  transform: scaleX(-1);
+}
+.badge-camera .badge-status:empty { display: none; }
+.badge-privacy { margin: 0; color: #e4efff; font-size: .88rem; }
 .badge-fields { display: grid; gap: .55rem; }
 .badge-fields label { font-size: .94rem; }
 .badge-status { margin: 0; color: #ffe0b8; }
