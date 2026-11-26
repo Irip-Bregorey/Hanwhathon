@@ -199,7 +199,7 @@ function openBooth(booth = nearbyBooth) {
       luckyDraw,
       activity,
       activityContext: { visitorTicket, closeBooth: () => panel.close() },
-      visitorLabel: booth.slidesByVisitorType?.[type] ? visitorTypes[type] : '',
+      visitorLabel: booth.slidesByVisitorType?.[type]?.length ? visitorTypes[type] : '',
     }));
     return;
   }

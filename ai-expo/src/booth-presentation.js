@@ -44,7 +44,7 @@ export function createBoothPresentation(introduction, {
         activityArea.querySelector('button')?.focus();
       },
     }));
-    activityArea.querySelector('input, button')?.focus();
+    activityArea.querySelector('input, select, button:not(:disabled)')?.focus();
   }
 
   function show(index) {
@@ -87,6 +87,7 @@ export function createBoothPresentation(introduction, {
     next.disabled = index === slides.length - 1;
     position.textContent = `${index + 1} / ${slides.length}`;
     position.setAttribute('aria-label', `${slides.length}장 중 ${index + 1}번째, ${data.chapter}`);
+    root.closest('dialog')?.scrollTo(0, 0);
   }
   show(0);
   return root;

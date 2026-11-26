@@ -32,7 +32,7 @@ export function setVisitorType(id) {
 }
 
 export function resolveVisitorSlides(booth, type) {
-  const common = booth.slides ?? [{
+  const common = booth.slides?.length ? booth.slides : [{
     chapter: '부스 소개', title: booth.name,
     summary: booth.content || '전시 자료를 준비하고 있습니다.', points: [],
   }];
