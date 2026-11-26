@@ -45,6 +45,8 @@ const visitorTicket = {
   issue(id) {
     setVisitorType(id);
     updateTicketStatus();
+    const label = body.querySelector('.presentation-visitor');
+    if (label) label.textContent = `방문 유형 · ${visitorTypes[id]}`;
   },
 };
 
@@ -189,24 +191,37 @@ function sitAtBooth(booth = portalBooth) {
 function openBooth(booth = nearbyBooth) {
   if (!booth || panel.open || seating || moving) return;
   dismissedBooth = booth;
-  const { slides, content, luckyDraw, activity } = booth;
+  const { slides, content, activity } = booth;
   const type = getVisitorType();
   const presentation = Boolean(slides?.length || booth.interaction || activity);
   openPanel(booth.name, presentation);
   const selectedSlides = resolveVisitorSlides(booth, type);
   if (presentation) {
-    body.append(createBoothPresentation(selectedSlides, {
-      luckyDraw,
-      activity,
-      activityContext: { visitorTicket, closeBooth: () => panel.close() },
-      visitorLabel: booth.slidesByVisitorType?.[type]?.length ? visitorTypes[type] : '',
-    }));
+    body.append(boothPresentation(booth, type, selectedSlides));
     return;
   }
   const description = element('p', content || '전시 자료를 준비하고 있습니다.');
   description.style.whiteSpace = 'pre-wrap';
   body.append(description);
   if (selectedSlides[0]?.note) body.append(element('p', selectedSlides[0].note));
+}
+
+function boothPresentation(booth, type, slides, initialChapter) {
+  return createBoothPresentation(slides, {
+    luckyDraw: booth.luckyDraw,
+    activity: booth.activity,
+    activityContext: { visitorTicket, closeBooth: () => panel.close() },
+    visitorLabel: booth.slidesByVisitorType?.[type]?.length ? visitorTypes[type] : '',
+    initialChapter,
+    refreshForChapter(chapter) {
+      const updated = getVisitorType();
+      if (updated === type) return false;
+      body.replaceChildren(boothPresentation(booth, updated, resolveVisitorSlides(booth, updated), chapter));
+      panel.scrollTo(0, 0);
+      body.querySelector('.presentation-contents [aria-current=step]')?.focus();
+      return true;
+    },
+  });
 }
 
 function enterNearbyBooth() {

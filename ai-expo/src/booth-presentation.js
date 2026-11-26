@@ -3,7 +3,7 @@ import './booth-presentation.css';
 import { createLuckyDrawForm, luckyDrawSlide } from './lucky-draw.js';
 
 export function createBoothPresentation(introduction, {
-  luckyDraw = false, activity, activityContext, visitorLabel,
+  luckyDraw = false, activity, activityContext, visitorLabel, initialChapter, refreshForChapter,
 } = {}) {
   const eventSlide = activity?.slide ?? (luckyDraw ? luckyDrawSlide : null);
   const slides = eventSlide ? [...introduction, eventSlide] : introduction;
@@ -47,10 +47,11 @@ export function createBoothPresentation(introduction, {
     activityArea.querySelector('input, select, button:not(:disabled)')?.focus();
   }
 
-  function show(index) {
+  function show(index, allowRefresh = true) {
     if (index < 0 || index >= slides.length) return;
-    current = index;
     const data = slides[index];
+    if (allowRefresh && refreshForChapter?.(data.chapter)) return;
+    current = index;
     heading.textContent = data.title;
     summary.textContent = data.summary;
     note.textContent = data.note ?? '';
@@ -89,6 +90,6 @@ export function createBoothPresentation(introduction, {
     position.setAttribute('aria-label', `${slides.length}장 중 ${index + 1}번째, ${data.chapter}`);
     root.closest('dialog')?.scrollTo(0, 0);
   }
-  show(0);
+  show(Math.max(0, slides.findIndex(slide => slide.chapter === initialChapter)), false);
   return root;
 }
