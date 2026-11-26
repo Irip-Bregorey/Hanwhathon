@@ -1,0 +1,42 @@
+.lobby-activity { display: grid; gap: .8rem; }
+.lobby-activity fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.lobby-activity legend { margin-bottom: .65rem; font-weight: 750; }
+.ticket-options { display: grid; gap: .5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ticket-option {
+  grid-template-columns: 1.15rem 1fr;
+  align-items: start;
+  gap: .65rem;
+  padding: .75rem .85rem;
+  background: #ffffff12;
+  border: 1px solid #ffffff54;
+  border-radius: .55rem;
+  cursor: pointer;
+}
+.ticket-option:has(input:checked) { border-color: #ffad73; background: #ffbc7c20; }
+.ticket-option input { width: 1.1rem; height: 1.1rem; margin: .15rem 0 0; accent-color: #ff883e; }
+.ticket-option small { display: block; margin-top: .25rem; color: #e4efff; font-weight: 500; }
+.ticket-result { display: flex; flex-wrap: wrap; align-items: center; gap: .38rem .9rem; color: #ffe0b8; }
+.ticket-result strong { padding: .4rem .75rem; color: #172a43; background: #ffdfbc; border-radius: .35rem; }
+.lobby-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.lobby-actions > * { min-height: 2.75rem; }
+.photo-activity { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
+.badge-preview { width: 100%; height: auto; border-radius: .6rem; cursor: auto; touch-action: auto; }
+.badge-fields { display: grid; gap: .55rem; }
+.badge-fields label { font-size: .94rem; }
+.badge-status { margin: 0; color: #ffe0b8; }
+.badge-download {
+  display: inline-flex;
+  align-items: center;
+  padding: .5rem .8rem;
+  color: #172a43;
+  background: #ffc898;
+  border-radius: .35rem;
+  font-weight: 750;
+}
+.lobby-activity :is(button, select, input, a):focus-visible { outline: 2px solid #ffdcac; outline-offset: 3px; }
+@media (max-width: 720px) {
+  .photo-activity { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 460px) {
+  .ticket-options { grid-template-columns: minmax(0, 1fr); }
+}
