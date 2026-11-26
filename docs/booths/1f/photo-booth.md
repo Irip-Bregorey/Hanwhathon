@@ -101,12 +101,16 @@
 
 ## 체험과 화면 경로
 
-카메라 켜기를 누르면 브라우저가 권한을 요청한다. 허용하면 앞면 카메라 미리보기를 보여주고, 사진을 찍거나 화면을 닫으면 카메라를 끈다. 권한이 없어도 아바타로 진행할 수 있다. 촬영본과 선택값은 화면을 만드는 동안 브라우저 메모리에서 처리되며, 사용자가 PNG 내려받기를 누르면 카드가 기기에 저장된다.
+카메라 켜기를 누르면 브라우저가 권한을 요청한다. 허용하면 앞면 카메라 미리보기를 보여주고, 사진을 찍거나 화면을 닫으면 카메라를 끈다. 원본 프레임은 4:5로 잘라 표시하며, 확대와 좌우·상하 위치를 조절할 수 있다. 아바타로도 진행할 수 있다.
+
+이름 또는 별명을 입력하며 영문 이름, 회사, 직무와 핵심가치는 선택 사항이다. 촬영본과 입력 정보는 제작 중 브라우저 메모리에서 처리된다. 미리보기와 PNG에 같은 카드 캔버스를 사용한다. 미리보기의 테이블과 그림자는 화면에서만 표현한다. PNG는 1080 × 1712 px이며 508 DPI 물리 해상도 정보를 포함한다. 실제 크기 인쇄는 54 × 85.6 mm 기준이다.
 
 희망 회사는 Guide의 산업 존에 배정된 9개 회사에서 선택한다. 희망 직무는 전시 탐색용 직무 분야다. 실제 모집 여부와 회사별 직무는 [한화그룹 공식 채용 안내](https://www.hanwha.co.kr/careers.do)에서 확인한다.
 
 ### 한화 CI
 
 포토부스는 `ai-expo/public/floors/1f/hanwha-ci.jpg`에 승인된 CI가 있으면 원본 비율로 카드에 표시한다. 파일이 없는 환경에서는 전시용 `HANWHA UNIVERSE` 워드마크가 표시된다. 로컬 검수의 공식 원본은 한화그룹이 공개한 CI 압축 파일의 가로형 RGB 이미지 `Hanwha_RGB_4_EH.jpg`다. 저장소와 배포에는 Design의 브랜드 검수 후 승인된 파일을 적용한다. [한화 공식 CI](https://www.hanwha.com/about-us/overview.do) · [한화 웹사이트 이용 조건](https://www.hanwha.com/terms-conditions.do)
+
+카드와 편집기는 로컬 Pretendard Variable v1.3.9 글꼴을 사용한다. 배포용 글꼴의 SIL Open Font License는 층 에셋의 `Pretendard-OFL.txt`에 포함했다. [Pretendard 프로젝트](https://github.com/orioncactus/pretendard/tree/v1.3.9)
 
 슬라이드와 체험은 1F에 구현했다. 유형과 체험의 공통 연동은 PR #9에서 검토 중이다. [슬라이드 데이터](../../../ai-expo/src/floors/1f/slides.js) · [체험 코드](../../../ai-expo/src/floors/1f/activities.js) · [공통 계약 PR](https://github.com/Irip-Bregorey/Hanwhathon/pull/9)

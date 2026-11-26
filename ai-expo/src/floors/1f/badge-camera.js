@@ -63,7 +63,9 @@ export function createBadgeCamera(area, onPortrait) {
     observer.observe(dialog ?? document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] });
     window.addEventListener('pagehide', stop, { signal: pending.signal });
     try {
-      const granted = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+      const granted = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 1600 }, height: { ideal: 1200 } }, audio: false,
+      });
       if (pending.signal.aborted) {
         granted.getTracks().forEach(track => track.stop());
         return;
@@ -80,7 +82,7 @@ export function createBadgeCamera(area, onPortrait) {
       await video.play();
       if (pending.signal.aborted) return;
       capture.hidden = capture.disabled = false;
-      status.textContent = '얼굴을 가운데에 맞추고 사진을 찍으세요.';
+      status.textContent = '얼굴을 가운데에 맞추고 머리 위에 여백을 남겨 주세요.';
       capture.focus();
     } catch (error) {
       if (pending.signal.aborted) return;
@@ -93,14 +95,11 @@ export function createBadgeCamera(area, onPortrait) {
   function takePhoto() {
     const { videoWidth, videoHeight } = video;
     if (!videoWidth || !videoHeight) return;
-    const photo = element('canvas', '', { width: 476, height: 566 });
+    const photo = element('canvas', '', { width: videoWidth, height: videoHeight });
     const draw = photo.getContext('2d');
-    const scale = Math.max(photo.width / videoWidth, photo.height / videoHeight);
-    const width = videoWidth * scale;
-    const height = videoHeight * scale;
     draw.translate(photo.width, 0);
     draw.scale(-1, 1);
-    draw.drawImage(video, (photo.width - width) / 2, (photo.height - height) / 2, width, height);
+    draw.drawImage(video, 0, 0);
     stop();
     open.textContent = '다시 촬영';
     clear.hidden = false;

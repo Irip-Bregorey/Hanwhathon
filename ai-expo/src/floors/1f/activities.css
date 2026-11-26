@@ -19,33 +19,73 @@
 .ticket-result strong { padding: .4rem .75rem; color: #172a43; background: #ffdfbc; border-radius: .35rem; }
 .lobby-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .lobby-actions > * { min-height: 2.75rem; }
-.photo-activity { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
-.badge-preview-area, .badge-camera { display: grid; gap: .6rem; }
-.badge-preview { width: 100%; height: auto; border-radius: .6rem; cursor: auto; touch-action: auto; }
+.photo-activity {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(.85rem, 2vw, 1.5rem);
+  font-family: "Badge Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+.badge-preview-area { min-width: 0; display: grid; gap: .6rem; margin: 0; }
+.badge-preview-matte {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: clamp(1rem, 2.8vw, 2rem);
+  border-radius: .7rem;
+  background: #eceae6;
+}
+.badge-preview {
+  width: min(100%, 18rem);
+  height: auto;
+  aspect-ratio: 540 / 856;
+  border-radius: 5.8% / 3.65%;
+  box-shadow: 0 2px 5px #20252b1f, 0 12px 30px #20252b2e;
+  cursor: auto;
+  touch-action: auto;
+}
+.badge-print-spec { color: #e3e8ef; text-align: center; font-size: .83rem; font-variant-numeric: tabular-nums; }
+.badge-form {
+  min-width: 0;
+  gap: .95rem;
+  padding: clamp(.9rem, 2vw, 1.25rem);
+  border-radius: .7rem;
+  color: #21262c;
+  background: #fff;
+}
+.badge-camera, .badge-portrait-editor, .badge-crop-fields { display: grid; gap: .55rem; }
+.badge-portrait-editor > legend, .badge-crop-fields > legend { margin-bottom: .45rem; }
+.badge-crop-fields > button { justify-self: start; min-height: 2.75rem; }
 .badge-camera-video {
   width: min(100%, 13rem);
-  aspect-ratio: 238 / 283;
+  aspect-ratio: 4 / 5;
   object-fit: cover;
+  object-position: center 38%;
   border-radius: .6rem;
   transform: scaleX(-1);
 }
-.badge-camera .badge-status:empty { display: none; }
-.badge-privacy { margin: 0; color: #e4efff; font-size: .88rem; }
-.badge-fields { display: grid; gap: .55rem; }
+.badge-form .badge-status:empty { display: none; }
+.badge-privacy { margin: 0; color: #4d555e; font-size: .86rem; }
+.badge-fields { display: grid; gap: .65rem; }
 .badge-fields label { font-size: .94rem; }
-.badge-status { margin: 0; color: #ffe0b8; }
+.badge-status { margin: 0; color: #363f48; font-size: .92rem; }
+.badge-form input, .badge-form select { min-height: 2.75rem; }
+.badge-form input[type=range] { min-height: 1.6rem; padding: 0; accent-color: #bd4f12; }
+.badge-form .primary { color: #fff; background: #252b32; border-color: #252b32; }
+.badge-form .primary:hover { background: #414951; }
 .badge-download {
   display: inline-flex;
   align-items: center;
   padding: .5rem .8rem;
-  color: #172a43;
-  background: #ffc898;
+  color: #fff;
+  background: #252b32;
   border-radius: .35rem;
   font-weight: 750;
 }
 .lobby-activity :is(button, select, input, a):focus-visible { outline: 2px solid #ffdcac; outline-offset: 3px; }
+.badge-form :is(button, select, input, a):focus-visible { outline-color: #a9400c; }
 @media (max-width: 720px) {
   .photo-activity { grid-template-columns: minmax(0, 1fr); }
+  .badge-preview { width: min(100%, 14rem); }
 }
 @media (max-width: 460px) {
   .ticket-options { grid-template-columns: minmax(0, 1fr); }
