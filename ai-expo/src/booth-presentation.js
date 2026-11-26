@@ -2,8 +2,11 @@ import { button, element } from './exhibit.js';
 import './booth-presentation.css';
 import { createLuckyDrawForm, luckyDrawSlide } from './lucky-draw.js';
 
-export function createBoothPresentation(introduction, { luckyDraw = false } = {}) {
-  const slides = luckyDraw ? [...introduction, luckyDrawSlide] : introduction;
+export function createBoothPresentation(introduction, {
+  luckyDraw = false, activity, activityContext, visitorLabel,
+} = {}) {
+  const eventSlide = activity?.slide ?? (luckyDraw ? luckyDrawSlide : null);
+  const slides = eventSlide ? [...introduction, eventSlide] : introduction;
   const root = element('div', '', { className: 'booth-presentation' });
   const contents = element('nav', '', { className: 'presentation-contents' });
   contents.setAttribute('aria-label', '소개자료 목차');
@@ -16,7 +19,9 @@ export function createBoothPresentation(introduction, { luckyDraw = false } = {}
   const source = element('a', '', { className: 'presentation-source' });
   source.target = '_blank';
   source.rel = 'noopener noreferrer';
-  slide.append(heading, summary, points, source);
+  const note = element('p', '', { className: 'presentation-note', hidden: true });
+  const activityArea = element('section', '', { className: 'presentation-activity', hidden: true });
+  slide.append(heading, summary, points, source, note, activityArea);
 
   const controls = element('nav', '', { className: 'presentation-controls' });
   controls.setAttribute('aria-label', '슬라이드 이동');
@@ -27,24 +32,46 @@ export function createBoothPresentation(introduction, { luckyDraw = false } = {}
   controls.append(previous, position, next);
   const chapters = slides.map(({ chapter }, index) => button(chapter, () => show(index)));
   contents.append(...chapters);
+  if (visitorLabel) root.append(element('p', `방문 유형 · ${visitorLabel}`, { className: 'presentation-visitor' }));
   root.append(contents, slide, controls);
 
   let current = 0;
+  function startActivity() {
+    activityArea.replaceChildren(activity.render({
+      ...activityContext,
+      returnToSlides() {
+        show(current);
+        activityArea.querySelector('button')?.focus();
+      },
+    }));
+    activityArea.querySelector('input, button')?.focus();
+  }
+
   function show(index) {
     if (index < 0 || index >= slides.length) return;
     current = index;
     const data = slides[index];
     heading.textContent = data.title;
     summary.textContent = data.summary;
+    note.textContent = data.note ?? '';
+    note.hidden = !data.note;
     points.replaceChildren(...data.points.map(({ title, text }) => {
       const point = element('li', '');
       point.append(element('strong', title), element('span', text));
       return point;
     }));
     points.hidden = data.points.length === 0;
-    slide.querySelector('.lucky-draw-form')?.remove();
-    if (data.event) slide.append(createLuckyDrawForm());
-    slide.classList.toggle('presentation-event', Boolean(data.event));
+    const hasEvent = data === eventSlide;
+    activityArea.hidden = !hasEvent;
+    activityArea.replaceChildren();
+    if (hasEvent) {
+      if (activity) {
+        activityArea.append(button(activity.startLabel, startActivity, { className: 'primary' }));
+      } else {
+        activityArea.append(createLuckyDrawForm());
+      }
+    }
+    slide.classList.toggle('presentation-event', hasEvent);
     source.hidden = !data.source;
     if (data.source) {
       source.href = data.source.url;

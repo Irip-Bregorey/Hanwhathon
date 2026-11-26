@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { box, sign } from './floors/room.js';
 import { createElevator } from './elevator.js';
+import { addKioskInteraction } from './kiosk-interaction.js';
 import { canWalk, contract, kioskSize, placeBooths, walkAreas } from './layout.js';
 
 export function createSharedRoom(id, floor) {
@@ -30,7 +31,7 @@ export function createSharedRoom(id, floor) {
 
   const booths = placeBooths(id, floor.booths);
   if (floor.decorate) {
-    floor.decorate({ group, booths, block, kioskSize });
+    floor.decorate({ group, booths, block, kioskSize, addKioskInteraction });
   } else {
     for (const booth of booths) {
       block(booth.x, .55, booth.z, kioskSize.width, 1.1, kioskSize.depth, '#49454b');

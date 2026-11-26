@@ -15,4 +15,10 @@
 - 부스에는 공통 `slides`, 선택적 `slidesByVisitorType`, 선택적 `activity`를 등록한다. 공통 셸이 모달을 열 때 현재 유형을 읽으며, 기존 럭키드로우는 실험 부스에 그대로 연결한다.
 - 공통 셸에서 유형을 표시하고, 1F 리셉션에서만 변경 UI를 제공한다. 1F 입장권과 포토부스에 개인정보를 입력하는 항목은 없다.
 
+## 층에서 사용하는 인터페이스
+
+- `slidesByVisitorType[id]`의 슬라이드를 공통 슬라이드 앞에 표시한다. 기존 슬라이드의 `chapter`, `title`, `summary`, `points`, 선택적 `source` 형태를 사용한다.
+- `activity`에 마지막 장의 `slide`, 사용자 조작을 시작하는 `startLabel`, DOM을 반환하는 `render({ visitorTicket, returnToSlides, closeBooth })`를 제공한다. `visitorTicket`의 `types`, `getType()`, `issue(id)`를 리셉션에서 사용한다.
+- 층의 `decorate` 콜백은 `addKioskInteraction(group, booth, kioskSize, accent, firstMesh)`로 기존 4F 부스 상호작용을 재사용할 수 있다. `firstMesh`는 해당 부스 메시를 그리기 전 그룹의 자식 수다.
+
 검토 범위에는 공통 부스 외형과 접근 흐름 재사용, 로비 시설 배치, 이벤트 열기와 복귀, 1F에서 4F로 이어지는 콘텐츠 전환이 포함된다.

@@ -1,5 +1,6 @@
 import { decorateFinanceHall } from './exhibition.js';
 import { hanwhaInsuranceSlides } from './hanwha-insurance-slides.js';
+import { hanwhaInsuranceVisitorSlides } from './hanwha-insurance-visitor-slides.js';
 
 export default {
   name: '금융 존',
@@ -12,6 +13,7 @@ export default {
       id: 'hanwha-general-insurance',
       name: '한화손해보험',
       slides: hanwhaInsuranceSlides,
+      slidesByVisitorType: hanwhaInsuranceVisitorSlides,
       luckyDraw: true,
     },
     { id: 'hanwha-life-financial-service', name: '한화생명금융서비스', content: '보험 상담 전시 · 보험을 알아볼 때 어떤 정보를 확인하고 질문할지 살펴보는 공간입니다.' },
