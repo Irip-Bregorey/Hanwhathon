@@ -176,7 +176,7 @@ function openBooth(booth = nearbyBooth) {
   openPanel(booth.name, Boolean(slides?.length || booth.interaction));
   if (booth.interaction) {
     const overview = [{ chapter: '부스 소개', title: booth.name, summary: content, points: [] }];
-    body.append(createBoothPresentation(slides ?? overview, { luckyDraw }));
+    body.append(createBoothPresentation(slides ?? overview, { luckyDraw, onReturn: () => panel.close() }));
     return;
   }
   if (slides?.length) {

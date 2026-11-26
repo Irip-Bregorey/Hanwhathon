@@ -2,7 +2,7 @@ import { button, element } from './exhibit.js';
 import './booth-presentation.css';
 import { createLuckyDrawForm, luckyDrawSlide } from './lucky-draw.js';
 
-export function createBoothPresentation(introduction, { luckyDraw = false } = {}) {
+export function createBoothPresentation(introduction, { luckyDraw = false, onReturn } = {}) {
   const slides = luckyDraw ? [...introduction, luckyDrawSlide] : introduction;
   const root = element('div', '', { className: 'booth-presentation' });
   const contents = element('nav', '', { className: 'presentation-contents' });
@@ -30,6 +30,7 @@ export function createBoothPresentation(introduction, { luckyDraw = false } = {}
   root.append(contents, slide, controls);
 
   let current = 0;
+  let interactiveContent;
   function show(index) {
     if (index < 0 || index >= slides.length) return;
     current = index;
