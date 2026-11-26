@@ -39,6 +39,7 @@ button:focus-visible,input:focus-visible,select:focus-visible { outline:2px soli
 #profile { margin-left:.65rem; font-size:.8rem; color:var(--muted) }
 dialog { width:min(94vw,54rem); max-height:91dvh; padding:clamp(.95rem,3vw,1.85rem); background:var(--paper); color:var(--ink); border:1px solid var(--line); border-top:.35rem solid var(--orange); border-radius:.45rem; box-shadow:0 24px 70px #16151570 }
 dialog::backdrop { background:#211d19a6 }
+.elevator-fade { position:fixed; inset:0; z-index:10; background:#101722; }
 .panel-top,.row { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem }
 .panel-top { justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:.75rem }
 .panel-top h2 { margin:.1rem 0; font-size:clamp(1.1rem,3vw,1.55rem) }

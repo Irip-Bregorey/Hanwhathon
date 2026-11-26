@@ -87,7 +87,7 @@ function updatePosition(position) {
   if (launchStatus.textContent !== status) launchStatus.textContent = status;
   launchStatus.hidden = !status;
   $('#hint').textContent = guideNear ? 'E · 안내 이용' : liftNear ? 'E · 엘리베이터 이용' :
-    'WASD · 방향키 이동 / 드래그 시점 회전';
+    '바닥 클릭 이동 · 드래그 회전 · 휠 확대/축소';
 }
 
 function installFloor(next, arriving) {

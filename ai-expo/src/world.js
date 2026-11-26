@@ -27,7 +27,7 @@ export function createAvatar(box, coat = '#397bc5') {
   return { avatar, limbs };
 }
 
-export function createWorld(canvas, box, onPosition) {
+export function createWorld(canvas, box, onPosition, onBoothApproach) {
   const scene = new THREE.Scene();
   const indoorBackground = new THREE.Color('#101b2b');
   scene.background = indoorBackground;
@@ -43,8 +43,26 @@ export function createWorld(canvas, box, onPosition) {
   let room;
   let active = false;
   const radius = .32;
-  const keys = new Set();
-  const movementKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight']);
+  const picker = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const groundHit = new THREE.Vector3();
+  const marker = new THREE.Mesh(new THREE.RingGeometry(.24, .32, 32),
+    new THREE.MeshBasicMaterial({ color: '#ff6a13', side: THREE.DoubleSide }));
+  marker.rotation.x = -Math.PI / 2;
+  marker.visible = false;
+  scene.add(marker);
+  let route = [];
+  let hoveredTarget = null;
+  const chair = new THREE.Group();
+  box(0, .33, 0, .62, .16, .64, '#233d59', chair);
+  box(0, .68, .29, .62, .67, .12, '#233d59', chair);
+  box(0, .14, 0, .16, .28, .16, '#b69064', chair);
+  chair.visible = false;
+  scene.add(chair);
+  let seatingAnimation;
+  let elevatorRide;
+  let insideElevator = false;
   const look = new THREE.Vector3();
   const desired = new THREE.Vector3();
   const cameraAnchor = new THREE.Vector3();
@@ -53,7 +71,9 @@ export function createWorld(canvas, box, onPosition) {
   const hit = new THREE.Vector3();
   let orbitYaw = 0;
   let orbitPitch = .37;
+  let zoom = 1;
   let activePointer = null;
+  let dragging = false;
   let lastPointerX = 0;
   let lastPointerY = 0;
   let facing = 0;
@@ -61,7 +81,9 @@ export function createWorld(canvas, box, onPosition) {
   let stride = 0;
 
   function canMove(x, z) {
-    return (!room.canWalk || room.canWalk(x, z, radius)) && room.colliders.every(({ min, max }) => {
+    const withinFloor = room.canWalk ? room.canWalk(x, z, radius) :
+      Math.abs(x) + radius <= 12 && Math.abs(z) + radius <= 10; // Legacy floors are 24 × 20.
+    return withinFloor && room.colliders.every(({ min, max }) => {
       const nearestX = THREE.MathUtils.clamp(x, min.x, max.x);
       const nearestZ = THREE.MathUtils.clamp(z, min.z, max.z);
       return (nearestX - x) ** 2 + (nearestZ - z) ** 2 >= radius ** 2;
@@ -73,18 +95,133 @@ export function createWorld(canvas, box, onPosition) {
     let distance = direction.length();
     ray.set(cameraAnchor, direction.normalize());
     for (const obstacle of room.colliders) {
+      if (insideElevator && obstacle === room.elevator.barrier) continue;
       const intersection = ray.intersectBox(obstacle, hit);
       if (intersection) distance = Math.min(distance, cameraAnchor.distanceTo(hit) - .16);
     }
     ray.at(Math.max(.13, distance), position);
   }
 
-    function pressed(first, second) {
-    return Number(keys.has(first) || keys.has(second));
+  function clearRoute() {
+    route = [];
+    marker.visible = false;
+  }
+
+  function clearPath(from, to) {
+    const steps = Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / .15);
+    for (let step = 1; step <= steps; step++) {
+      if (!canMove(THREE.MathUtils.lerp(from.x, to.x, step / steps),
+        THREE.MathUtils.lerp(from.z, to.z, step / steps))) return false;
+    }
+    return true;
+  }
+
+  function findRoute(goal) {
+    const start = { x: avatar.position.x, z: avatar.position.z };
+    if (clearPath(start, goal)) return [goal];
+    const queue = [start];
+    const visited = new Set(['0,0']);
+    const cell = .5;
+    start.column = start.row = 0;
+    for (let i = 0; i < queue.length; i++) {
+      const current = queue[i];
+      if (Math.hypot(current.x - goal.x, current.z - goal.z) <= cell * 2 && clearPath(current, goal)) {
+        const path = [goal];
+        for (let node = current; node.parent; node = node.parent) path.push(node);
+        return path.reverse();
+      }
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const column = current.column + dx;
+        const row = current.row + dz;
+        const key = `${column},${row}`;
+        if (visited.has(key)) continue;
+        const next = { column, row, x: start.x + column * cell, z: start.z + row * cell, parent: current };
+        if (!clearPath(current, next)) continue;
+        visited.add(key);
+        queue.push(next);
+      }
+    }
+    return [];
+  }
+
+  function setPointerRay(event) {
+    const bounds = canvas.getBoundingClientRect();
+    pointer.set(2 * (event.clientX - bounds.left) / bounds.width - 1,
+      1 - 2 * (event.clientY - bounds.top) / bounds.height);
+    if (Math.abs(pointer.x) > 1 || Math.abs(pointer.y) > 1) return false;
+    picker.setFromCamera(pointer, camera);
+    return true;
+  }
+
+  function targetUnderPointer() {
+    let nearest = Infinity;
+    let selected = null;
+    for (const target of [room.elevator, ...(room.booths ?? [])]) {
+      if (!target.interaction) continue;
+      const [intersection] = picker.intersectObjects(target.interaction.meshes, false);
+      if (!intersection) continue;
+      const distance = intersection.distance ** 2;
+      if (distance < nearest) { nearest = distance; selected = target; }
+    }
+    if (selected && room.colliders.some(obstacle => picker.ray.intersectBox(obstacle, hit)
+      && picker.ray.origin.distanceToSquared(hit) < nearest - .01)) return null;
+    return selected;
+  }
+
+  function hoverTarget(target) {
+    if (hoveredTarget === target) return;
+    hoveredTarget?.interaction.setHovered(false);
+    hoveredTarget = target;
+    hoveredTarget?.interaction.setHovered(true);
+    canvas.classList.toggle('booth-hover', Boolean(target));
+  }
+
+  function approachBooth(booth) {
+    const { min, max } = booth.interaction.bounds;
+    const { x, z } = avatar.position;
+    const nearX = THREE.MathUtils.clamp(x, min.x, max.x);
+    const nearZ = THREE.MathUtils.clamp(z, min.z, max.z);
+    const candidates = [
+      { x: min.x - .65, z: nearZ }, { x: max.x + .65, z: nearZ },
+      { x: nearX, z: min.z - .65 }, { x: nearX, z: max.z + .65 },
+    ];
+    const distance = point => Math.hypot(point.x - x, point.z - z);
+    candidates.sort((a, b) => distance(a) - distance(b));
+    for (const point of candidates) {
+      if (!canMove(point.x, point.z)) continue;
+      const path = findRoute(point);
+      if (!path.length) continue;
+      clearRoute();
+      route = path;
+      onBoothApproach?.(booth);
+      return;
+    }
+  }
+
+  function moveToPointer(event) {
+    if (!setPointerRay(event)) return;
+    const target = targetUnderPointer();
+    if (target === room.elevator) {
+      const path = findRoute(room.arrival);
+      if (path.length) { clearRoute(); route = path; }
+      return;
+    }
+    if (target) { approachBooth(target); return; }
+    if (!picker.ray.intersectPlane(ground, groundHit) || !canMove(groundHit.x, groundHit.z)) return;
+    for (const obstacle of room.colliders) {
+      if (picker.ray.intersectBox(obstacle, hit) &&
+        picker.ray.origin.distanceToSquared(hit) < picker.ray.origin.distanceToSquared(groundHit)) return;
+    }
+    const nextRoute = findRoute({ x: groundHit.x, z: groundHit.z });
+    if (!nextRoute.length) return;
+    clearRoute();
+    route = nextRoute;
+    marker.position.set(groundHit.x, .035, groundHit.z);
+    marker.visible = true;
   }
 
   function updateCamera() {
-    const distance = camera.aspect < 0.8 ? 6.0 : 4.9;
+    const distance = (camera.aspect < 0.8 ? 6.0 : 4.9) * zoom;
     const horizontalDistance = Math.cos(orbitPitch) * distance;
     const offset = 0.85;
     const rise = Math.sin(orbitPitch) * (distance + 0.55);
@@ -103,34 +240,69 @@ export function createWorld(canvas, box, onPosition) {
   }
 
   function updatePlayer(dt) {
-    const right = pressed('KeyD', 'ArrowRight') - pressed('KeyA', 'ArrowLeft');
-    const back = pressed('KeyS', 'ArrowDown') - pressed('KeyW', 'ArrowUp');
     let moved = 0;
-    if (right || back) {
-      const dx = Math.cos(orbitYaw) * right + Math.sin(orbitYaw) * back;
-      const dz = Math.cos(orbitYaw) * back - Math.sin(orbitYaw) * right;
-      const { position } = avatar;
-      const step = (4.2 * dt) / Math.hypot(right, back);
-      const x = position.x + dx * step;
-      const z = position.z + dz * step;
-      if (canMove(x, position.z)) {
-        position.x = x;
-        moved += Math.abs(dx * step);
-      }
-      if (canMove(position.x, z)) {
-        position.z = z;
-        moved += Math.abs(dz * step);
-      }
+    const { position } = avatar;
+    let remaining = 4.2 * dt;
+    while (route.length && remaining > 0) {
+      const [goal] = route;
+      const dx = goal.x - position.x;
+      const dz = goal.z - position.z;
+      const distance = Math.hypot(dx, dz);
+      if (distance < 1e-6) { route.shift(); continue; }
+      const step = Math.min(remaining, distance);
+      position.x += dx * step / distance;
+      position.z += dz * step / distance;
+      moved += step;
+      remaining -= step;
+      if (step === distance) route.shift();
       const target = Math.atan2(-dx, -dz);
       const delta = Math.atan2(Math.sin(target - facing), Math.cos(target - facing));
       facing += delta * (1 - Math.exp(-12 * dt));
       avatar.rotation.y = facing;
     }
+    if (!route.length) marker.visible = false;
     walkPhase += moved * 2.7;
     stride = THREE.MathUtils.lerp(stride, moved > 0 ? 0.55 : 0, 1 - Math.exp(-15 * dt));
     for (const { sign, arm, leg } of limbs) {
       leg.rotation.x = Math.sin(walkPhase) * sign * stride;
       arm.rotation.x = -leg.rotation.x * 0.82;
+    }
+  }
+
+  function updateSeating(dt) {
+    if (!seatingAnimation) return;
+    seatingAnimation.elapsed += dt;
+    const progress = THREE.MathUtils.smoothstep(seatingAnimation.elapsed, 0, .26);
+    avatar.position.y = (room.footOffset ?? 0) - .29 * progress;
+    for (const { leg, arm } of limbs) {
+      leg.rotation.x = Math.PI / 2 * progress;
+      arm.rotation.x = .25 * progress;
+    }
+    if (progress === 1) {
+      const { onComplete } = seatingAnimation;
+      seatingAnimation = null;
+      onComplete?.();
+    }
+  }
+
+  function updateElevatorRide(dt) {
+    const ride = elevatorRide;
+    ride.elapsed += dt;
+    const { elevator } = room;
+    const straighten = THREE.MathUtils.smoothstep(ride.elapsed, 0, .38);
+    orbitYaw = ride.startYaw * (1 - straighten);
+    const gesture = THREE.MathUtils.smoothstep(ride.elapsed, 0, .48);
+    const opening = THREE.MathUtils.smoothstep(ride.elapsed, .18, .76);
+    elevator.setEscort(gesture, opening);
+    if (!route.length && opening === 1 && !ride.boarding) {
+      route = [elevator.cabin];
+      ride.boarding = true;
+      insideElevator = true;
+    }
+    updatePlayer(dt);
+    if (ride.boarding && !route.length) {
+      elevatorRide = null;
+      ride.finish();
     }
   }
 
@@ -142,36 +314,47 @@ export function createWorld(canvas, box, onPosition) {
     renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
   }
 
-    addEventListener('resize', resize);
-  addEventListener('keydown', (event) => {
-    if (active && movementKeys.has(event.code) && !event.ctrlKey && !event.altKey && !event.metaKey) {
-      event.preventDefault();
-      keys.add(event.code);
-    }
-  });
-  addEventListener('keyup', (event) => keys.delete(event.code));
-  addEventListener('blur', () => keys.clear());
-  document.addEventListener('visibilitychange', () => keys.clear());
+  addEventListener('resize', resize);
   canvas.addEventListener('pointerdown', (event) => {
     if (!active || event.button !== 0 || activePointer !== null) return;
     activePointer = event.pointerId;
+    dragging = false;
     lastPointerX = event.clientX;
     lastPointerY = event.clientY;
     canvas.setPointerCapture(activePointer);
-    canvas.classList.add('dragging');
   });
   canvas.addEventListener('pointermove', (event) => {
+    if (!active || !room) return;
+    if (activePointer === null) {
+      hoverTarget(setPointerRay(event) ? targetUnderPointer() : null);
+      return;
+    }
     if (activePointer !== event.pointerId) return;
+    if (!dragging && Math.hypot(event.clientX - lastPointerX, event.clientY - lastPointerY) < 6) return;
+    dragging = true;
+    hoverTarget(null);
+    canvas.classList.add('dragging');
     orbitYaw -= (event.clientX - lastPointerX) * 0.006;
     orbitPitch = THREE.MathUtils.clamp(orbitPitch + (event.clientY - lastPointerY) * 0.005, 0.16, 0.68);
     lastPointerX = event.clientX;
     lastPointerY = event.clientY;
+  });
+  canvas.addEventListener('pointerleave', () => hoverTarget(null));
+  canvas.addEventListener('pointerup', (event) => {
+    if (active && room && activePointer === event.pointerId && !dragging &&
+      Math.hypot(event.clientX - lastPointerX, event.clientY - lastPointerY) < 6) moveToPointer(event);
   });
   canvas.addEventListener('lostpointercapture', (event) => {
     if (activePointer !== event.pointerId) return;
     activePointer = null;
     canvas.classList.remove('dragging');
   });
+  canvas.addEventListener('wheel', (event) => {
+    if (!active || event.ctrlKey) return;
+    event.preventDefault();
+    const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1;
+    zoom = THREE.MathUtils.clamp(zoom * Math.exp(event.deltaY * scale * .0015), .55, 2.2);
+  }, { passive: false });
 
 
   resize();
@@ -180,16 +363,62 @@ export function createWorld(canvas, box, onPosition) {
     const dt = Math.min(Math.max((now - previous) / 1000, 0), .05);
     previous = now;
     if (!room) return;
-    if (active) updatePlayer(dt);
+    if (elevatorRide) updateElevatorRide(dt);
+    else if (active) updatePlayer(dt);
+    updateSeating(dt);
+    for (const booth of room.booths ?? []) booth.interaction?.update(now);
     room.update?.(now);
     updateCamera();
     renderer.render(scene, camera);
-    if (active) onPosition(avatar.position);
+    if (active) onPosition(avatar.position, route.length > 0);
   });
 
   return {
-    setActive(value) { active = value; keys.clear(); },
+    enterElevator(reducedMotion) {
+      const { elevator, arrival } = room;
+      if (reducedMotion) {
+        elevator.setEscort(1, 1);
+        insideElevator = true;
+        avatar.position.set(elevator.cabin.x, room.footOffset ?? 0, elevator.cabin.z);
+        orbitYaw = facing = avatar.rotation.y = 0;
+        return Promise.resolve();
+      }
+      const approach = findRoute(arrival);
+      if (!approach.length) return Promise.reject(new Error('엘리베이터 입구로 이동할 수 없습니다.'));
+      route = approach;
+      return new Promise(finish => {
+        elevatorRide = { elapsed: 0, startYaw: Math.atan2(Math.sin(orbitYaw), Math.cos(orbitYaw)), finish };
+      });
+    },
+    setActive(value) {
+      active = value;
+      if (!value) { clearRoute(); hoverTarget(null); }
+    },
+    setSeated(booth, onComplete) {
+      seatingAnimation = null;
+      chair.visible = Boolean(booth);
+      if (booth) {
+        const { x, z } = avatar.position;
+        facing = Math.atan2(x - booth.x, z - booth.z);
+        avatar.rotation.y = chair.rotation.y = facing;
+        chair.position.set(x, 0, z);
+        seatingAnimation = { elapsed: 0, onComplete };
+        return;
+      }
+      avatar.position.y = room.footOffset ?? 0;
+      for (const { leg, arm } of limbs) {
+        leg.rotation.x = 0;
+        arm.rotation.x = 0;
+      }
+    },
     setRoom(next, arriving) {
+      clearRoute();
+      hoverTarget(null);
+      seatingAnimation = null;
+      chair.visible = false;
+      elevatorRide = null;
+      insideElevator = false;
+      room?.elevator.setEscort?.(0, 0);
       if (room) scene.remove(room.group);
       room = next;
       scene.background = room.background ?? indoorBackground;

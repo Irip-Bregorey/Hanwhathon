@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { box, sign } from './floors/room.js';
+import { createElevator } from './elevator.js';
 import { canWalk, contract, kioskSize, placeBooths, walkAreas } from './layout.js';
 
 export function createSharedRoom(id, floor) {
@@ -23,31 +24,28 @@ export function createSharedRoom(id, floor) {
       .rotation.y = -Math.PI / 2;
   }
   const label = contract.floors.find(floor => floor.id === id).label;
-  const [x, , z] = contract.elevator.anchor;
   const [arrivalX, , arrivalZ] = contract.elevator.arrival;
-  const { doorWidth, doorHeight } = contract.elevator;
-  block(x, doorHeight / 2, z, doorWidth + .4, doorHeight, .35, '#3a3533');
-  for (const side of [-1, 1]) {
-    box(x + side * doorWidth / 4, doorHeight / 2, z + .19,
-      doorWidth / 2 - .035, doorHeight - .12, .06, '#b9a48b', group);
-  }
-  sign(group, `${label} 엘리베이터`, x, doorHeight + .35, z + .2, 3.3, .65, '#ff6a13');
-  box(x, .015, -1, .14, .03, 15, '#ff6a13', group);
+  const elevator = createElevator(group, colliders, label, contract.elevator);
+  box(elevator.x, .015, -1, .14, .03, 15, '#ff6a13', group);
 
   const booths = placeBooths(id, floor.booths);
-  for (const booth of booths) {
-    block(booth.x, .55, booth.z, kioskSize.width, 1.1, kioskSize.depth, '#49454b');
-    box(booth.x, 1.12, booth.z, kioskSize.width, .09, kioskSize.depth, '#ff6a13', group);
-    sign(group, booth.name, booth.x, 1.8, booth.z + 1.02, kioskSize.width, .8, '#ff6a13');
+  if (floor.decorate) {
+    floor.decorate({ group, booths, block, kioskSize });
+  } else {
+    for (const booth of booths) {
+      block(booth.x, .55, booth.z, kioskSize.width, 1.1, kioskSize.depth, '#49454b');
+      box(booth.x, 1.12, booth.z, kioskSize.width, .09, kioskSize.depth, '#ff6a13', group);
+      sign(group, booth.name, booth.x, 1.8, booth.z + 1.02, kioskSize.width, .8, '#ff6a13');
+    }
   }
   const [entryX, , entryZ] = contract.firstFloor.entry;
   return {
     group, colliders, booths,
     canWalk: (x, z, radius) => canWalk(areas, x, z, radius),
     footOffset: contract.avatarFootOffset,
-    elevator: { x, z },
+    elevator,
     arrival: { x: arrivalX, z: arrivalZ },
-    arrivalYaw: Math.PI,
+    arrivalYaw: floor.arrivalYaw ?? Math.PI,
     spawn: id === '1f' ? { x: entryX, z: entryZ } : { x: arrivalX, z: arrivalZ },
   };
 }

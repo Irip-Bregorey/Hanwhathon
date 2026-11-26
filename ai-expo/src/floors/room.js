@@ -14,19 +14,19 @@ export function box(x, y, z, w, h, d, color, group) {
   return mesh;
 }
 
-export function sign(group, label, x, y, z, width, height, accent) {
+export function sign(group, label, x, y, z, width, height, accent, background = '#292927', textColor = '#eaf4ff') {
   const canvas = document.createElement('canvas');
   canvas.width = 768;
   canvas.height = 192;
   const draw = canvas.getContext('2d');
-  draw.fillStyle = '#292927';
+  draw.fillStyle = background;
   draw.fillRect(0, 0, 768, 192);
   draw.fillStyle = accent;
   draw.fillRect(0, 0, 14, 192);
   draw.textAlign = 'center';
   draw.textBaseline = 'middle';
   draw.font = 'bold 76px "Malgun Gothic", system-ui';
-  draw.fillStyle = '#eaf4ff';
+  draw.fillStyle = textColor;
   draw.fillText(label, 384, 96, 715);
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
