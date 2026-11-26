@@ -1,10 +1,9 @@
 import * as THREE from 'three';
 import { box, sign } from './floors/room.js';
 
-const navy = '#172a43';
 const orange = '#ff6a13';
 
-export function addKioskInteraction(group, booth, { width, depth }, color, firstMesh) {
+export function addKioskInteraction(group, booth, { width, depth }, color, firstMesh, navy = '#172a43') {
   const { name, x, z } = booth;
   const front = sign(group, name, x, .62, z + depth / 2 + .014, width - .2, .51, color);
   for (const [offsetX, offsetZ, rotation, scale] of [

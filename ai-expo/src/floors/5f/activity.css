@@ -1,0 +1,10 @@
+.tech-activity { display: grid; gap: .8rem; justify-items: start; }
+.tech-activity button { min-height: 2.75rem; }
+.tech-activity p { margin: 0; }
+.tech-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, 30rem); gap: .25rem; }
+.tech-grid span { padding: .45rem .15rem; text-align: center; border: 1px solid #9bb2c8; border-radius: .25rem; background: #172a43; font-size: .85rem; }
+.tech-grid [data-active=true] { background: #007285; }
+.tech-grid [data-blocked=true] { border-color: #ff9a57; }
+.tech-controls { display: flex; flex-wrap: wrap; gap: .35rem; }
+.tech-grid.tech-alignment,
+.tech-grid.tech-menu { grid-template-columns: repeat(3, minmax(0, 1fr)); }

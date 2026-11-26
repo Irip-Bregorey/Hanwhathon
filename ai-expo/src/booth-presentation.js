@@ -62,11 +62,13 @@ export function createBoothPresentation(introduction, {
       return point;
     }));
     points.hidden = data.points.length === 0;
-    const hasEvent = data === eventSlide;
+    const hasEvent = data === eventSlide || Boolean(data.createActivity);
     activityArea.hidden = !hasEvent;
     activityArea.replaceChildren();
     if (hasEvent) {
-      if (activity) {
+      if (data.createActivity) {
+        activityArea.append(data.createActivity(activityContext?.closeBooth));
+      } else if (activity) {
         activityArea.append(button(activity.startLabel, startActivity, { className: 'primary' }));
       } else {
         activityArea.append(createLuckyDrawForm());
