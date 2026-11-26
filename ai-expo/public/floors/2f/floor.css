@@ -1,0 +1,55 @@
+:root { font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; color: #242735; background: #f0ece8; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; font-size: 1.0625rem; line-height: 1.7; }
+.workbench { width: min(72rem, calc(100% - 3rem)); margin: 2rem auto 4rem; }
+header { border-top: .35rem solid #ff6a13; padding: clamp(1.4rem, 4vw, 3.5rem); background: #fff9f4; border-radius: 1.25rem; }
+h1 { font-size: clamp(2rem, 5vw, 4.2rem); line-height: 1.18; letter-spacing: -.045em; margin: .8rem 0 1.5rem; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.3; }
+h3 { font-size: 1.25rem; line-height: 1.5; }
+p { overflow-wrap: anywhere; word-break: keep-all; }
+.eyebrow { color: #94400d; letter-spacing: .07em; font-weight: 750; font-size: .875rem; }
+.notice { padding: 1rem 1.2rem; border-left: .2rem solid #ff6a13; background: #fff0e5; }
+.lead { font-size: clamp(1.15rem, 2vw, 1.5rem); max-width: 55ch; }
+.selectors { display: flex; flex-wrap: wrap; gap: 1rem; margin-block: 1.5rem; }
+label { display: grid; gap: .35rem; flex: 1 1 16rem; font-weight: 700; }
+button, select, .event-link { font: inherit; min-height: 48px; padding: .75rem 1rem; border: 1px solid #b5b7bc; border-radius: .65rem; background: #fff9f4; color: #242735; }
+button { cursor: pointer; }
+button:disabled { cursor: default; color: #204d3a; background: #e4f3ea; border: 2px solid #23865b; opacity: 1; }
+button[aria-pressed=true] { background: #fff0e5; border: 2px solid #b84900; }
+button:hover:not(:disabled), a:hover { background: #fff0e5; }
+:focus-visible { outline: 3px solid #236cf4; outline-offset: 4px; }
+a { color: #214d85; text-underline-offset: .25em; overflow-wrap: anywhere; }
+article#manuscript, section#event { background: #fff9f4; border-radius: 1.25rem; padding: clamp(1.2rem, 4vw, 3rem); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; margin-block: 1.5rem; }
+.card { border: 1px solid #d5d2d0; padding: 1.2rem; border-radius: .8rem; background: #fff; }
+.card h3 { margin-top: 0; }
+.sources { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-block: 1rem; font-size: .9375rem; }
+.sources a { display: inline-block; padding-block: .35rem; }
+details { padding: 1rem; margin-block: .65rem; border: 1px solid #d5d2d0; border-radius: .65rem; }
+summary { cursor: pointer; min-height: 44px; font-weight: 700; }
+.common { border-top: 1px solid #d5d2d0; margin-top: 2rem; padding-top: 1rem; }
+.result { padding: 1.5rem; border-radius: .8rem; background: #fff0e5; margin-block: 1.5rem; }
+.event-link { display: inline-block; color: #fff; background: #a83e00; border-color: #a83e00; font-weight: 700; }
+.event-link:hover { background: #8b3300; }
+.map-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; max-width: 46rem; }
+.map-grid button { min-height: 110px; font-weight: 700; background: #e8f3f8; }
+.map-grid button[data-kind=cloud] { background: repeating-linear-gradient(135deg, #e4e7eb, #e4e7eb 14px, #f5f6f8 14px, #f5f6f8 28px); }
+.map-grid button[data-kind=harbor] { border-bottom: .4rem solid #365f8c; }
+.map-grid button[data-kind=river] { border-bottom: .4rem solid #2a7583; }
+.map-grid button:disabled { border: 3px solid #23865b; background: #e4f3ea; }
+.status { padding: .75rem; background: #e8f0f9; border-radius: .5rem; min-height: 3rem; }
+.status:empty { display: none; }
+.flight-stage { position: relative; height: 250px; padding-top: 180px; text-align: center; border: 1px dashed #4c94f2; background: linear-gradient(#dceaf7, #fff9f4); border-radius: 1rem; }
+.flight-stage p { font-size: 1rem; margin: .2rem; }
+.rocket { display: inline-block; color: #a83e00; font-size: 3rem; line-height: 1; font-weight: 900; }
+#event > button { margin: .5rem .6rem .5rem 0; }
+footer { margin-block: 2rem; }
+.source-list { margin-top: 2.5rem; font-size: .9375rem; }
+@media(max-width: 520px) {
+  .workbench { width: calc(100% - 1.25rem); margin-top: .625rem; }
+  header { padding: 1.2rem; }
+  .map-grid { gap: .4rem; }
+  .map-grid button { min-height: 105px; padding: .5rem .3rem; font-size: 1rem; }
+  #event > button, footer button { width: 100%; }
+}
+@media(prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
