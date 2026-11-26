@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { box, sign } from '../room.js';
+import { addIndustryWall } from './industry-wall.js';
 
 const ink = '#203734';
 const teal = '#207770';
@@ -83,7 +84,7 @@ const models = {
 export function decorateExhibit({ group, booths, kioskSize, block }, decorateBooth) {
   const zoneColors = { 에너지: '#8fccc1', 해양: '#92becb', 소재: '#e2c3a0' };
   box(0, -.035, 0, 31.8, .025, 27.8, '#e0e0da', group);
-  sign(group, '3F  에너지·해양·소재 존', -5, 2.95, -13.1, 11.5, 1.1, teal);
+  addIndustryWall(group, block);
   for (const booth of booths) {
     const first = group.children.length;
     const { x, z } = booth;
