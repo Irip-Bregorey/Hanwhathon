@@ -43,9 +43,10 @@ export function createBoothPresentation(introduction, { luckyDraw = false, onRet
       return point;
     }));
     points.hidden = data.points.length === 0;
-    slide.querySelector('.lucky-draw-form')?.remove();
-    if (data.event) slide.append(createLuckyDrawForm());
-    slide.classList.toggle('presentation-event', Boolean(data.event));
+    interactiveContent?.remove();
+    interactiveContent = data.createActivity?.(onReturn) ?? (data.event ? createLuckyDrawForm() : null);
+    if (interactiveContent) slide.append(interactiveContent);
+    slide.classList.toggle('presentation-event', Boolean(interactiveContent));
     source.hidden = !data.source;
     if (data.source) {
       source.href = data.source.url;
