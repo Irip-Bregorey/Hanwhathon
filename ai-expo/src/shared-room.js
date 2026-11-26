@@ -44,6 +44,8 @@ export function createSharedRoom(id, floor) {
     group, colliders, booths,
     seats: decoration?.seats,
     update: decoration?.update,
+    view: decoration?.view,
+    leave: decoration?.leave,
     canWalk: (x, z, radius) => canWalk(areas, x, z, radius),
     footOffset: contract.avatarFootOffset,
     elevator,

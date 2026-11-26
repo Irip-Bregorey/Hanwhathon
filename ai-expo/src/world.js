@@ -416,6 +416,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
     for (const booth of room.booths ?? []) booth.interaction?.update(now);
     room.update?.(now);
     updateCamera();
+    room.view?.(camera, avatar.position, active);
     renderer.render(scene, camera);
     if (active) onPosition(avatar.position, route.length > 0);
   });
@@ -463,6 +464,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
       elevatorRide = null;
       insideElevator = false;
       room?.elevator.setEscort?.(0, 0);
+      room?.leave?.();
       if (room) scene.remove(room.group);
       room = next;
       scene.background = room.background ?? indoorBackground;
