@@ -61,6 +61,8 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
   chair.visible = false;
   scene.add(chair);
   let seatingAnimation;
+  let audienceSeat;
+  let pendingSeat;
   let elevatorRide;
   let insideElevator = false;
   const look = new THREE.Vector3();
@@ -103,6 +105,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
   }
 
   function clearRoute() {
+    pendingSeat = null;
     route = [];
     marker.visible = false;
   }
@@ -156,7 +159,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
   function targetUnderPointer() {
     let nearest = Infinity;
     let selected = null;
-    for (const target of [room.elevator, ...(room.booths ?? [])]) {
+    for (const target of [room.elevator, ...(room.booths ?? []), ...(room.seats ?? [])]) {
       if (!target.interaction) continue;
       const [intersection] = picker.intersectObjects(target.interaction.meshes, false);
       if (!intersection) continue;
@@ -198,9 +201,49 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
     }
   }
 
+  function resetSeatPose() {
+    seatingAnimation = null;
+    avatar.position.y = room.footOffset ?? 0;
+    for (const { leg, arm } of limbs) {
+      leg.rotation.x = 0;
+      arm.rotation.x = 0;
+    }
+  }
+
+  function leaveAudienceSeat() {
+    if (!audienceSeat) return;
+    const { x, z } = audienceSeat.approach;
+    audienceSeat = null;
+    avatar.position.x = x;
+    avatar.position.z = z;
+    resetSeatPose();
+  }
+
+  function takeAudienceSeat(seat) {
+    pendingSeat = null;
+    audienceSeat = seat;
+    avatar.position.x = seat.x;
+    avatar.position.z = seat.z;
+    facing = avatar.rotation.y = orbitYaw = seat.yaw;
+    orbitPitch = .18;
+    seatingAnimation = { elapsed: 0 };
+  }
+
   function moveToPointer(event) {
     if (!setPointerRay(event)) return;
     const target = targetUnderPointer();
+    const sameSeat = target && target === audienceSeat;
+    leaveAudienceSeat();
+    if (sameSeat) return;
+    if (room.seats?.includes(target)) {
+      const path = findRoute(target.approach);
+      if (path.length) {
+        clearRoute();
+        route = path;
+        pendingSeat = target;
+      }
+      return;
+    }
     if (target === room.elevator) {
       const path = findRoute(room.arrival);
       if (path.length) { clearRoute(); route = path; }
@@ -315,6 +358,9 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
   }
 
   addEventListener('resize', resize);
+  canvas.addEventListener('keydown', event => {
+    if (active && event.key === 'Escape') leaveAudienceSeat();
+  });
   canvas.addEventListener('pointerdown', (event) => {
     if (!active || event.button !== 0 || activePointer !== null) return;
     activePointer = event.pointerId;
@@ -364,7 +410,8 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
     previous = now;
     if (!room) return;
     if (elevatorRide) updateElevatorRide(dt);
-    else if (active) updatePlayer(dt);
+    else if (active && !audienceSeat) updatePlayer(dt);
+    if (pendingSeat && !route.length) takeAudienceSeat(pendingSeat);
     updateSeating(dt);
     for (const booth of room.booths ?? []) booth.interaction?.update(now);
     room.update?.(now);
@@ -405,16 +452,13 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
         seatingAnimation = { elapsed: 0, onComplete };
         return;
       }
-      avatar.position.y = room.footOffset ?? 0;
-      for (const { leg, arm } of limbs) {
-        leg.rotation.x = 0;
-        arm.rotation.x = 0;
-      }
+      resetSeatPose();
     },
     setRoom(next, arriving) {
       clearRoute();
       hoverTarget(null);
       seatingAnimation = null;
+      audienceSeat = null;
       chair.visible = false;
       elevatorRide = null;
       insideElevator = false;
@@ -426,7 +470,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
       const { x, z } = arriving ? (room.arrival ?? room.elevator) : room.spawn;
       avatar.position.set(x, next.footOffset ?? 0, z);
       orbitYaw = arriving ? (next.arrivalYaw ?? 0) : 0;
-      orbitPitch = .37;
+      orbitPitch = arriving ? (next.arrivalPitch ?? .37) : .37;
       facing = orbitYaw;
       stride = 0;
       avatar.rotation.y = facing;
