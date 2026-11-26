@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { box, sign } from '../room.js';
+import { createDefenseWall } from './wall.js';
 
 const colors = { ink: '#242735', ivory: '#FFF9F4', metal: '#E8CEAC', blue: '#4C94F2', orange: '#FF6A13' };
 
@@ -111,9 +112,7 @@ function divisionExhibit(group, booth) {
 export function decorateAerospaceHall({ group, booths, block, kioskSize }) {
   box(0, -.024, 0, 31.9, .016, 27.9, '#F0ECE8', group);
   // Perimeter-only dressing preserves the shared elevator and every approach side.
-  block(-1, 1.9, -13.7, 28, 3.8, .22, colors.ivory);
-  sign(group, '2F  우주항공 · 방산', -2, 2.6, -13.57, 11, 1.2, colors.orange, colors.ivory, colors.ink);
-  sign(group, '한화에어로스페이스 4개 · 한화시스템 5개 사업부', -2, 1.35, -13.56, 14, .65, colors.blue, colors.ivory, colors.ink);
+  createDefenseWall(group, block);
   for (const z of [-10.3, -3.5, 3.5, 10.3]) box(-3, .005, z, 22, .01, .04, colors.metal, group);
   for (const z of [-10, 0, 10]) box(-15.8, .01, z, .04, .02, 4, colors.metal, group);
   for (const booth of booths) {
