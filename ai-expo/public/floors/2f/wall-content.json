@@ -1,0 +1,59 @@
+{
+  "checked": "2026-11-26",
+  "panels": [
+    {
+      "id": "aerospace",
+      "eyebrow": "HANWHA AEROSPACE",
+      "title": "한화에어로스페이스",
+      "subtitle": "플랫폼과 항공우주 기술",
+      "items": [
+        ["LS", "지상 플랫폼과 제조 기술"],
+        ["PGM", "정밀 기술과 설계·시험의 연결"],
+        ["MRO", "사용 기간을 잇는 정비·지원"],
+        ["항공/우주", "항공엔진·부품과 우주발사체"]
+      ],
+      "footer": "제작과 시험, 운용 이후의 지원까지",
+      "sources": [
+        {"label":"공식 기업 소개","url":"https://www.hanwhaaerospace.com/kor/whoweare/about.do"},
+        {"label":"그룹 프로필 2024 · Aerospace","url":"https://www.hanwha.com/profile/en/hanwha_businesses/aerospace-mechatronics.html"}
+      ]
+    },
+    {
+      "id": "connections",
+      "eyebrow": "2F / DEFENSE & AEROSPACE",
+      "title": "방산 기술은 연결됩니다",
+      "subtitle": "플랫폼 · 센서 · 통합 · 지원",
+      "items": [
+        ["플랫폼", "구성 요소를 담는 바탕"],
+        ["센서·전자", "정보를 얻고 처리하는 기술"],
+        ["체계 통합", "여러 장비와 정보를 연결"],
+        ["수명주기 지원", "교육·부품·정비 등 지원"]
+      ],
+      "footer": "학습용 개념도 · 실제 조직·업무 순서 아님",
+      "sources": [
+        {"label":"한화시스템 사업 소개","url":"https://www.hanwhasystems.com/kr/company/overview.do"},
+        {"label":"공식 통합체계지원·MRO","url":"https://www.hanwhasystems.com/kr/business/defense/support.do"}
+      ]
+    },
+    {
+      "id": "systems",
+      "eyebrow": "HANWHA SYSTEMS",
+      "title": "한화시스템",
+      "subtitle": "센서와 전자 시스템의 연결",
+      "items": [
+        ["DE", "레이다·전자광학 등 방산전자"],
+        ["우주", "위성 관측 장비와 탑재체"],
+        ["항공", "항공전자 장비와 정보 표시"],
+        ["해양", "함정 시스템과 장비의 통합"],
+        ["MRO", "교육·수리부속·기술지원"]
+      ],
+      "footer": "정보를 얻고, 연결하고, 사용을 지원합니다",
+      "sources": [
+        {"label":"공식 우주·항공 사업","url":"https://www.hanwhasystems.com/kr/business/defense/space.do"},
+        {"label":"공식 해양시스템 사업","url":"https://www.hanwhasystems.com/kr/business/defense/naval.do"},
+        {"label":"공식 감시·정찰 사업","url":"https://www.hanwhasystems.com/kr/business/defense/isr.do"},
+        {"label":"공식 통합체계지원·MRO","url":"https://www.hanwhasystems.com/kr/business/defense/support.do"}
+      ]
+    }
+  ]
+}
