@@ -136,10 +136,10 @@ function drawFitted(draw, text, x, y, { width, size, weight, min, wrappedSize = 
 
 function drawBrand(draw, logo) {
   if (logo?.complete && logo.naturalWidth) {
-    const scale = Math.min(225 / logo.naturalWidth, 70 / logo.naturalHeight);
+    const scale = Math.min(255 / logo.naturalWidth, 82 / logo.naturalHeight);
     const width = logo.naturalWidth * scale;
     const height = logo.naturalHeight * scale;
-    draw.drawImage(logo, (540 - width) / 2, 59 - height / 2, width, height);
+    draw.drawImage(logo, (540 - width) / 2, 55 - height / 2, width, height);
   } else {
     draw.fillStyle = ink;
     draw.textAlign = 'center';
@@ -178,7 +178,7 @@ export function drawBadge(canvas, { name, englishName, company, role, value, log
     details.forEach(([label, choice], index) => {
       const y = 707 + index * 27;
       draw.fillStyle = muted;
-      draw.font = `550 16px ${font}`;
+      draw.font = `550 18px ${font}`;
       draw.fillText(label, 80, y + 2);
       draw.fillStyle = ink;
       drawFitted(draw, choice.label, 178, y, { width: 282, size: 22, weight: 550, min: 14 });
@@ -188,8 +188,8 @@ export function drawBadge(canvas, { name, englishName, company, role, value, log
   draw.fillStyle = '#252b32';
   draw.fillRect(0, 797, 540, 59);
   draw.fillStyle = '#fff';
-  draw.font = `650 17px ${font}`;
+  draw.font = `650 21px ${font}`;
   draw.textAlign = 'center';
-  draw.fillText('체험용 · NOT VALID FOR ACCESS', 270, 818);
+  draw.fillText('체험용 · NOT VALID FOR ACCESS', 270, 816);
   draw.textAlign = 'left';
 }

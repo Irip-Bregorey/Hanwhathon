@@ -83,6 +83,9 @@
 }
 .lobby-activity :is(button, select, input, a):focus-visible { outline: 2px solid #ffdcac; outline-offset: 3px; }
 .badge-form :is(button, select, input, a):focus-visible { outline-color: #a9400c; }
+@media (min-width: 721px) {
+  .badge-preview-area { position: sticky; top: .75rem; }
+}
 @media (max-width: 720px) {
   .photo-activity { grid-template-columns: minmax(0, 1fr); }
   .badge-preview { width: min(100%, 14rem); }
