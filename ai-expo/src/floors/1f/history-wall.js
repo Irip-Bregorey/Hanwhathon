@@ -9,49 +9,106 @@ const height = 3.18;
 const centreY = 2.8;
 const title = '한화의 역사와 미래';
 
+const exhibits = [
+  { activity: timeActivity, scene: 'time', icon: '◷', title: 'TIME TRAVEL', label: '과거 탐험', description: '역사의 중요한 순간에서 당신의 선택을 남겨보세요.',
+    action: '타임라인 탐험', glow: '#9b3a21', accent: '#ffad72', rotation: -.27 },
+  { activity: dreamActivity, scene: 'dream', icon: '✧', title: 'DREAM WALL', label: '미래 참여', description: '한화와 함께 만들고 싶은 미래를 별로 띄워보세요.',
+    action: '나만의 별 띄우기', glow: '#44367b', accent: '#c2b4ff', rotation: -.55 },
+];
+
+function drawScene(draw, x, y, w, h, exhibit) {
+  const cx = x + w * .59;
+  const cy = y + h * .47;
+  const glow = draw.createRadialGradient(cx, cy, 0, cx, cy, w * .57);
+  glow.addColorStop(0, exhibit.glow);
+  glow.addColorStop(1, '#101423');
+  draw.fillStyle = glow;
+  draw.fillRect(x, y, w, h);
+
+  for (let i = 0; i < 46; i++) {
+    draw.globalAlpha = .2 + (i % 7) * .1;
+    draw.fillStyle = '#fff7ea';
+    draw.beginPath();
+    draw.arc(x + (i * 163 + 19) % 937 / 937 * w,
+      y + (i * 359 + 21) % 881 / 881 * h, i % 13 === 0 ? 2 : .8, 0, Math.PI * 2);
+    draw.fill();
+  }
+  draw.globalAlpha = .68;
+  draw.strokeStyle = exhibit.accent;
+  draw.lineWidth = 2;
+  draw.shadowColor = exhibit.accent;
+  draw.shadowBlur = 13;
+  for (const [scale, offset] of [[1, 0], [.82, .43], [.69, -.38]]) {
+    draw.beginPath();
+    draw.ellipse(cx, cy, w * .34 * scale, h * .18 * scale, exhibit.rotation + offset, 0, Math.PI * 2);
+    draw.stroke();
+  }
+  draw.globalAlpha = 1;
+  draw.fillStyle = '#fff5dd';
+  draw.beginPath();
+  draw.arc(cx, cy, 5, 0, Math.PI * 2);
+  draw.fill();
+  draw.shadowBlur = 0;
+}
+
+// Port the original kiosk card artwork to the in-lobby exhibit picker.
+function exhibitArt(scene) {
+  const art = element('span', '', { className: 'art art-' + scene });
+  art.setAttribute('aria-hidden', 'true');
+  const orbits = element('span', '', { className: 'orbits' });
+  for (let i = 0; i < 4; i++) orbits.append(element('i', ''));
+  orbits.append(element('b', ''));
+  const details = element('span', '', { className: scene === 'time' ? 'light-track' : 'art-glints' });
+  for (let i = 0; i < (scene === 'time' ? 5 : 3); i++) details.append(element('i', ''));
+  if (scene === 'time') details.append(element('b', ''));
+  const dust = element('span', '', { className: 'dust' });
+  for (let i = 0; i < 46; i++) {
+    const star = element('i', '');
+    star.style.left = ((i * 163 + 19) % 937) / 9.37 + '%';
+    star.style.top = ((i * 359 + 21) % 881) / 8.81 + '%';
+    star.style.width = (i % 13 === 0 ? 3 : i % 4 === 0 ? 2 : 1) + 'px';
+    star.style.opacity = .2 + (i % 7) * .1;
+    dust.append(star);
+  }
+  art.append(element('span', '', { className: 'art-grid' }), orbits, details, dust);
+  return art;
+}
+
 function makePanel() {
   const canvas = document.createElement('canvas');
   canvas.width = 1280;
-  canvas.height = 714;
+  canvas.height = 744;
   const draw = canvas.getContext('2d');
-  draw.fillStyle = '#172a43';
-  draw.fillRect(0, 0, 1280, 714);
-  draw.strokeStyle = '#597087';
+  draw.fillStyle = '#101522';
+  draw.fillRect(0, 0, 1280, 744);
+  draw.strokeStyle = '#515972';
   draw.lineWidth = 2;
-  draw.strokeRect(25, 25, 1230, 664);
-  draw.fillStyle = '#f7a065';
-  draw.fillRect(75, 87, 52, 5);
-  draw.font = '700 30px "Malgun Gothic", sans-serif';
-  draw.fillText('역사월', 145, 101);
-  draw.fillStyle = '#fff8ec';
-  draw.font = '800 98px "Malgun Gothic", sans-serif';
-  draw.fillText(title, 71, 248, 1130);
-  draw.fillStyle = '#dce9f7';
-  draw.font = '400 40px "Malgun Gothic", sans-serif';
-  draw.fillText('TIME TRAVEL · DREAM WALL', 76, 320);
+  draw.strokeRect(22, 22, 1236, 700);
+  draw.fillStyle = '#ffad72';
+  draw.font = '700 26px "Malgun Gothic", sans-serif';
+  draw.fillText('HANWHA UNIVERSE', 66, 88);
+  draw.fillStyle = '#fff6ec';
+  draw.font = '800 79px "Malgun Gothic", sans-serif';
+  draw.fillText(title, 63, 180);
+  draw.fillStyle = '#c6cde0';
+  draw.font = '400 30px "Malgun Gothic", sans-serif';
+  draw.fillText('과거를 만나고, 미래를 만들다', 68, 234);
 
-  draw.strokeStyle = '#6b8095';
-  draw.lineWidth = 3;
-  draw.beginPath();
-  draw.moveTo(84, 402);
-  draw.lineTo(1190, 402);
-  draw.stroke();
-  draw.font = '600 37px "Malgun Gothic", sans-serif';
-  for (const [index, label] of ['시작', '성장', '도전', '미래'].entries()) {
-    const left = 84 + index * 321;
-    draw.fillStyle = '#f7a065';
-    draw.beginPath();
-    draw.arc(left, 402, 8, 0, 2 * Math.PI);
-    draw.fill();
-    draw.fillStyle = '#eaf1f7';
-    draw.fillText(label, left, 476);
-  }
-
-  draw.fillStyle = '#ff9f58';
-  draw.fillRect(76, 541, 410, 83);
-  draw.fillStyle = '#172a43';
-  draw.font = '800 38px "Malgun Gothic", sans-serif';
-  draw.fillText('전시 열기', 106, 595, 350);
+  exhibits.forEach((exhibit, index) => {
+    const x = 66 + index * 585;
+    drawScene(draw, x, 276, 565, 339, exhibit);
+    draw.fillStyle = '#101423';
+    draw.fillRect(x, 524, 565, 91);
+    draw.fillStyle = exhibit.accent;
+    draw.font = '700 24px "Malgun Gothic", sans-serif';
+    draw.fillText(exhibit.label, x + 24, 558);
+    draw.fillStyle = '#fff6ec';
+    draw.font = '800 42px Arial, sans-serif';
+    draw.fillText(exhibit.title, x + 23, 601);
+  });
+  draw.fillStyle = '#ffad72';
+  draw.font = '700 27px "Malgun Gothic", sans-serif';
+  draw.fillText('전시 열기  →', 66, 677);
 
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
@@ -78,17 +135,31 @@ export function addHistoryWall(group, wallFaceZ) {
     dialog.showModal();
   }, { className: 'history-wall-shortcut' });
   function choose() {
-    const choices = element('div', '', { className: 'floor-experience experience-actions' });
-    for (const activity of [timeActivity, dreamActivity]) {
-      choices.append(button(activity.startLabel, () => {
-        content.replaceChildren(activity.render({ returnToSlides: choose, closeBooth: close }));
+    const choices = element('div', '', { className: 'exhibits' });
+    for (const exhibit of exhibits) {
+      const card = button('', () => {
+        content.replaceChildren(exhibit.activity.render({ returnToSlides: choose, closeBooth: close }));
         content.querySelector('button')?.focus();
-      }, { className: 'experience-control' }));
+      }, { className: 'exhibit ' + exhibit.scene });
+      const top = element('span', exhibit.label, { className: 'exhibit-top' });
+      const icon = element('span', exhibit.icon);
+      icon.setAttribute('aria-hidden', 'true');
+      top.append(icon);
+
+      const info = element('span', '', { className: 'exhibit-info' });
+      const name = element('strong', '', { className: 'exhibit-title' });
+      name.append(element('span', 'HANWHA'), document.createTextNode(exhibit.title));
+      info.append(name, element('span', exhibit.description, { className: 'exhibit-description' }),
+        element('span', exhibit.action + ' →', { className: 'enter' }));
+      card.append(exhibitArt(exhibit.scene), top, info);
+      choices.append(card);
     }
     content.replaceChildren(choices);
     choices.querySelector('button')?.focus();
   }
-  dialog.append(element('h2', title), button('닫기', close), content);
+  const heading = element('header', '', { className: 'history-wall-heading' });
+  heading.append(element('h2', title), button('닫기', close));
+  dialog.append(heading, element('p', '과거를 만나고, 미래를 만들다', { className: 'history-wall-subtitle' }), content);
   dialog.addEventListener('close', () => {
     content.replaceChildren();
     dialog.remove();
