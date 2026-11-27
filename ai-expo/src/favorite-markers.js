@@ -16,6 +16,7 @@ export function createFavoriteMarkers(room, floorId, favorites, reducedMotion = 
   const material = new THREE.MeshStandardMaterial({ color: '#ff6a13', roughness: .65, metalness: 0 });
   const markers = room.booths.map(booth => {
     const heart = new THREE.Mesh(geometry, material);
+    heart.scale.setScalar(.5);
     heart.position.set(booth.x, 5.1, booth.z);
     room.group.add(heart);
     return { booth, heart };
