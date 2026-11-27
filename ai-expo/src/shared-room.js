@@ -45,6 +45,7 @@ export function createSharedRoom(id, floor) {
   const room = {
     group, colliders, booths,
     admission: decoration?.admission,
+    portals: decoration?.portals,
     seats: decoration?.seats,
     adoption: decoration?.adoption,
     update: decoration?.update,

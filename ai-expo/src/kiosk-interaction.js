@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { box, sign } from './floors/room.js';
+import { addLightColumn } from './light-column.js';
 
 const orange = '#ff6a13';
 
@@ -47,23 +48,8 @@ export function addKioskInteraction(group, booth, { width, depth }, color, first
   halo.visible = false;
   group.add(halo);
 
-  const portalMaterial = new THREE.ShaderMaterial({
-    uniforms: { time: { value: 0 } },
-    vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform float time; varying vec2 vUv;
-      void main() {
-        float pillars = pow(.5 + .5 * cos(vUv.x * 150.8 + time * 1.3), 12.0);
-        float edge = exp(-vUv.y * 26.0) + .5 * exp(-(1.0 - vUv.y) * 26.0);
-        float alpha = .32 * edge + pillars * (.15 + .26 * (1.0 - vUv.y));
-        gl_FragColor = vec4(1.0, .30 + .26 * edge, .035, alpha);
-      }`,
-    side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-  });
-  const portalHeight = 7.4;
-  const portal = new THREE.Mesh(new THREE.CylinderGeometry(2.26, 2.26, portalHeight, 64, 1, true), portalMaterial);
-  portal.position.set(x, portalHeight / 2 + .025, z);
+  const portal = addLightColumn(group, x, z);
   portal.visible = false;
-  group.add(portal);
   let hovered = false;
   let nearby = false;
   booth.interaction = {
@@ -81,6 +67,6 @@ export function addKioskInteraction(group, booth, { width, depth }, color, first
       nearby = value;
       portal.visible = hovered || nearby;
     },
-    update(now) { if (portal.visible) portalMaterial.uniforms.time.value = now / 1000; },
+    update(now) { if (portal.visible) portal.material.uniforms.time.value = now / 1000; },
   };
 }

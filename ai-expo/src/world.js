@@ -138,8 +138,8 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
   function targetUnderPointer() {
     let nearest = Infinity;
     let selected = null;
-    for (const target of [room.elevator, ...(room.booths ?? []), ...(room.seats ?? [])]) {
-      if (!target.interaction || room.admission?.allowsInteraction(target) === false) continue;
+    for (const target of [room.elevator, ...(room.portals ?? []), ...(room.booths ?? []), ...(room.seats ?? [])]) {
+      if (!target?.interaction || room.admission?.allowsInteraction(target) === false) continue;
       const [intersection] = picker.intersectObjects(target.interaction.meshes, false);
       if (!intersection) continue;
       const distance = intersection.distance ** 2;
@@ -224,7 +224,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
       }
       return;
     }
-    if (target === room.elevator) {
+    if (target && target === room.elevator) {
       const path = findRoute(room.arrival);
       if (path.length) { clearRoute(); route = path; }
       return;
@@ -412,6 +412,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
       }
     }
     for (const booth of room.booths ?? []) booth.interaction?.update(now);
+    for (const portal of room.portals ?? []) portal.interaction.update(now, motionPreference?.matches);
     room.update?.(now, { playerPosition: avatar.position, active,
       audienceSeatId: audienceSeat?.id,
       elevatorRiding: Boolean(elevatorRide),
@@ -481,7 +482,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
       }
       resetSeatPose();
     },
-    setRoom(next, arriving) {
+    setRoom(next, arriving, entry) {
       clearRoute();
       hoverTarget(null);
       seatingAnimation = null;
@@ -489,16 +490,16 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
       chair.visible = false;
       elevatorRide = null;
       insideElevator = false;
-      room?.elevator.setEscort?.(0, 0);
+      room?.elevator?.setEscort?.(0, 0);
       room?.leave?.();
       if (room) scene.remove(room.group);
       room = next;
       scene.background = room.background ?? indoorBackground;
       scene.add(room.group);
-      const { x, z } = arriving ? (room.arrival ?? room.elevator) : room.spawn;
+      const { x, z } = entry ?? (arriving ? (room.arrival ?? room.elevator) : room.spawn);
       avatar.position.set(x, walkHeight(z) + (next.footOffset ?? 0), z);
-      orbitYaw = arriving ? (next.arrivalYaw ?? 0) : 0;
-      orbitPitch = arriving ? (next.arrivalPitch ?? .37) : .37;
+      orbitYaw = entry?.yaw ?? (arriving ? (next.arrivalYaw ?? 0) : 0);
+      orbitPitch = entry?.pitch ?? (arriving ? (next.arrivalPitch ?? .37) : .37);
       facing = orbitYaw;
       stride = 0;
       avatar.rotation.y = facing;

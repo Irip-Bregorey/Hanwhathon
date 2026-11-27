@@ -121,6 +121,75 @@ test('the three lowered entrance levels lead to reception before allowing access
   assert.equal(admission.allowsInteraction(room.elevator), true);
 });
 
+test('the playground and outdoor baseball portals connect walkable landings', async t => {
+  canvasFixture(t);
+  const floor = (await import('../ai-expo/src/floors/1f/index.js')).default;
+  const { createEaglesPark } = await import('../ai-expo/src/floors/1f/eagles-park.js');
+  const first = createSharedRoom('1f', floor);
+  const park = createEaglesPark();
+  const [outbound] = first.portals;
+  const [inbound] = park.portals;
+  assert.equal(outbound.destination, 'eagles-park');
+  assert.equal(inbound.destination, '1f');
+  assert.ok(first.admission.allowsInteraction(outbound) === false);
+  first.admission.setAdmitted(true);
+  assert.ok(first.admission.allowsInteraction(outbound));
+  assert.ok(npcCanMove(first, inbound.arrival.x, inbound.arrival.z));
+  assert.ok(npcCanMove(park, outbound.arrival.x, outbound.arrival.z));
+  for (const booth of park.booths) {
+    assert.ok(booth.standing && booth.activity);
+    const canMove = (x, z) => npcCanMove(park, x, z);
+    assert.ok(findWalkRoute(outbound.arrival, { x: booth.x, z: booth.z }, canMove).length);
+  }
+});
+
+test('batting has only home run and out replays and places three cheerleaders by the scoreboard', async t => {
+  canvasFixture(t);
+  const { createEaglesPark } = await import('../ai-expo/src/floors/1f/eagles-park.js');
+  const createElement = document.createElement;
+  const videos = [];
+  document.createElement = tag => {
+    if (tag === 'canvas') return createElement(tag);
+    const node = {
+      children: [], listeners: {}, isConnected: true,
+      append(...children) { this.children.push(...children); },
+      addEventListener(type, listener) { this.listeners[type] = listener; },
+      setAttribute() {},
+      animate() { return this.motion = { currentTime: 0, cancel() {} }; },
+    };
+    if (tag === 'video') {
+      node.play = async () => {};
+      node.pause = () => {};
+      node.load = () => {};
+      node.removeAttribute = () => {};
+      videos.push(node);
+    }
+    return node;
+  };
+  const park = createEaglesPark();
+  assert.equal(park.group.children.filter(child => child.name === 'eagles-cheerleader').length, 3);
+  assert.ok(park.group.children.some(child => child.scale.x === 26.4 && child.scale.y === 9.06));
+  const batting = park.booths.find(booth => booth.id === 'eagles-batting');
+
+  for (const [swingTime, result] of [[950, 'home-run'], [200, 'out'], [1200, 'out'], [null, 'out']]) {
+    let closed = false;
+    const drill = batting.activity.render({ closeBooth() { closed = true; }, returnToSlides() {} });
+    const ball = drill.children[0].children[1];
+    const button = drill.children[2].children[0];
+    button.listeners.click();
+    if (swingTime === null) ball.motion.onfinish();
+    else {
+      ball.motion.currentTime = swingTime;
+      button.listeners.click();
+    }
+    assert.ok(closed);
+    assert.ok(videos.at(-1).src.endsWith(`/${result}.mp4`));
+    assert.ok(park.statusMessage());
+    videos.at(-1).onended();
+    assert.equal(park.statusMessage(), '');
+  }
+});
+
 for (const id of ['2f', '3f', '4f', '5f', 'roof']) {
   test(id + ': floor-specific crowd keeps to walkable space, sits, boards and reappears', async t => {
     canvasFixture(t);
