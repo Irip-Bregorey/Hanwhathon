@@ -29,7 +29,7 @@ export function createFavoriteMarkers(room, floorId, favorites, reducedMotion = 
     markers.forEach(({ heart }, index) => {
       if (!heart.visible) return;
       heart.position.y = 5 + Math.sin(now * .0015 + index) * .12;
-      heart.rotation.y = now * .00045;
+      heart.rotation.y = now * .0009;
     });
   }, dispose() {
     unsubscribe();

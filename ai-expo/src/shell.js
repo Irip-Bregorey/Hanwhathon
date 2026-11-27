@@ -44,6 +44,28 @@ const titleLine = element('div', '', { className: 'booth-title-line' });
 $('#panel-title').before(titleLine);
 const titleText = element('span', '');
 $('#panel-title').append(titleText, favoriteButton);
+// Match the ink bounds of a Hangul glyph instead of the font's line box.
+const titleMeasure = document.createElement('canvas').getContext('2d');
+function alignFavoriteWithTitle() {
+  if (favoriteButton.hidden || !panel.open) return;
+  const font = getComputedStyle(titleText);
+  titleMeasure.font = `${font.fontWeight} ${font.fontSize} ${font.fontFamily}`;
+  const metrics = titleMeasure.measureText('부');
+  const ascent = metrics.actualBoundingBoxAscent;
+  const descent = metrics.actualBoundingBoxDescent;
+  const height = ascent + descent;
+  if (!height) return;
+  const box = favoritePath.getBBox();
+  const width = box.width + 1.6;
+  const depth = box.height + 1.6;
+  favoriteIcon.setAttribute('viewBox', `${box.x - .8} ${box.y - .8} ${width} ${depth}`);
+  const offset = ((metrics.fontBoundingBoxAscent ?? ascent) - (metrics.fontBoundingBoxDescent ?? descent) - ascent + descent) / 2;
+  favoriteIcon.style.setProperty('--favorite-glyph-height', `${height}px`);
+  favoriteIcon.style.setProperty('--favorite-glyph-width', `${height * width / depth}px`);
+  favoriteIcon.style.setProperty('--favorite-glyph-offset', `${offset}px`);
+}
+addEventListener('resize', alignFavoriteWithTitle);
+document.fonts?.ready.then(alignFavoriteWithTitle);
 titleLine.append($('#panel-title'));
 const favoriteStatus = element('span', '', { className: 'booth-favorite-status', hidden: true });
 favoriteStatus.setAttribute('role', 'status');
@@ -275,6 +297,7 @@ function openBooth(booth = nearbyBooth) {
   favoriteFloor = current.id;
   favoriteButton.hidden = favoriteStatus.hidden = false;
   syncFavoriteButton();
+  alignFavoriteWithTitle();
   const selectedSlides = resolveVisitorSlides(booth, type);
   if (presentation) {
     body.append(boothPresentation(booth, type, selectedSlides));
