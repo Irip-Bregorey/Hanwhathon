@@ -248,7 +248,7 @@ function openLift(message = '') {
   const status = element('p', message);
   status.setAttribute('role', 'status');
   const destinations = {
-    '1f': '1F',
+    '1f': 'LOBBY',
     '2f': '2F · 우주항공·방산 존',
     '3f': '3F · 에너지·해양·소재 존',
     '4f': '4F · 금융 존',
@@ -257,7 +257,7 @@ function openLift(message = '') {
   };
   for (const { id, label } of contract.floors) {
     const destination = destinations[id] ?? label;
-    const choice = button(id === current.id ? `${destination} · 현재 층` : destination,
+    const choice = button(destination,
       () => moveFloor(id), { disabled: id === current.id });
     choice.dataset.floor = id;
     choices.append(choice);
