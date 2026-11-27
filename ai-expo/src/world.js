@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { createGuideRobot } from './guide-robot.js';
-import { findWalkRoute } from './navigation.js';
+import { clearWalkPath, findWalkRoute } from './navigation.js';
 export function createAvatar(box, coat = '#397bc5') {
   const avatar = new THREE.Group();
 
@@ -417,7 +417,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
     },
     setCompanion(character, hidden, departure) {
       if (!companion) {
-        companion = createGuideRobot(canMove, clearPath, character);
+        companion = createGuideRobot(canMove, (from, to) => clearWalkPath(from, to, canMove), character);
         companion.robot.userData.character = character.id;
         scene.add(companion.robot);
       }
