@@ -10,7 +10,7 @@ import { createRobotSession } from './robot-session.js';
 import { createBoothPresentation } from './booth-presentation.js';
 import './booth-info-modal.css';
 import { getVisitorType, receptionTicketTypes, resolveVisitorSlides, setVisitorType, visitorTypes } from './visitor-ticket.js';
-import { createBoothFavorites, favoriteLimit } from './booth-favorites.js';
+import { createBoothFavorites, favoriteLimit, canFavoriteFloor } from './booth-favorites.js';
 import { createFavoriteMarkers } from './favorite-markers.js';
 
 const modules = import.meta.glob('./floors/*/index.js', { import: 'default' });
@@ -285,8 +285,17 @@ function openLift(message = '') {
   const choices = element('div', '', { className: 'lift-grid' });
   const status = element('p', message);
   status.setAttribute('role', 'status');
+  const destinations = {
+    '1f': 'LOBBY',
+    '2f': '2F · 우주항공·방산 존',
+    '3f': '3F · 에너지·해양·소재 존',
+    '4f': '4F · 금융 존',
+    '5f': '5F · 테크·라이프 존',
+    roof: 'ROOF · 불꽃 전망대',
+  };
   for (const { id, label } of contract.floors) {
-    const choice = button(id === current.id ? `${label} · 현재 층` : label,
+    const destination = destinations[id] ?? label;
+    const choice = button(destination,
       () => moveFloor(id), { disabled: id === current.id });
     choice.dataset.floor = id;
     choices.append(choice);
@@ -403,13 +412,11 @@ function openBooth(booth = nearbyBooth, trigger = document.activeElement) {
   const presentation = Boolean(slides?.length || booth.interaction || activity);
   openPanel(booth.name, presentation, boothInfo);
   if (boothInfo) panelTrigger = trigger;
-  if (!booth.standing) {
-    favoriteBooth = booth;
-    favoriteFloor = current.id;
-    favoriteButton.hidden = favoriteStatus.hidden = false;
-    syncFavoriteButton();
-    alignFavoriteWithTitle();
-  }
+  favoriteBooth = canFavoriteFloor(current.id) ? booth : null;
+  favoriteFloor = current.id;
+  favoriteButton.hidden = favoriteStatus.hidden = !favoriteBooth;
+  syncFavoriteButton();
+  alignFavoriteWithTitle();
   const selectedSlides = resolveVisitorSlides(booth, type);
   if (presentation) {
     body.append(boothPresentation(booth, type, selectedSlides, undefined, boothInfo));
