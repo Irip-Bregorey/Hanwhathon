@@ -12,8 +12,12 @@ function canvasFixture(t) {
   const draw = new Proxy({ createLinearGradient: () => ({ addColorStop: noop }),
     createRadialGradient: () => ({ addColorStop: noop }), measureText: text => ({ width: text.length * 10 }) },
   { get: (target, key) => target[key] ?? noop });
-  globalThis.document = { hidden: false, createElement: () => ({ width: 1, height: 1,
-    getContext: () => draw, style: {}, setAttribute: noop, append: noop, remove: noop }) };
+  globalThis.document = {
+    hidden: false,
+    createElement: () => ({ width: 1, height: 1,
+      getContext: () => draw, style: {}, setAttribute: noop, append: noop, remove: noop }),
+    createElementNS: () => ({ addEventListener: noop, removeEventListener: noop }),
+  };
 }
 
 test('shared navigation goes around obstacles and rejects unreachable destinations', () => {

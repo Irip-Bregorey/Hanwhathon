@@ -7,7 +7,7 @@ export function walkAreas(id) {
   if (id === '1f') return [
     [-19, 19, -16, 16],
     [18, 20, 0.2, 3.8],
-    [19, 39, -11, 11],
+    contract.firstFloor.playgroundBounds,
   ];
   return id === 'roof' ? [[-17, 17, -12, 12]] : [[-16, 16, -14, 14]];
 }

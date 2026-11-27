@@ -19,7 +19,8 @@ test('common portals and the playground stay on the agreed walking plane', () =>
   assert.equal(elevator.arrivalFaces, elevator.doorFaces);
   assert.deepEqual(firstFloor.entry, [0, walkingY, 13]);
   assert.deepEqual(firstFloor.playgroundGate, [18.5, walkingY, 2]);
-  assert.deepEqual(firstFloor.playgroundCenter, [29, walkingY, 0]);
+  assert.deepEqual(firstFloor.playgroundCenter, [34, walkingY, 0]);
+  assert.deepEqual(firstFloor.playgroundBounds, [19, 49, -11, 11]);
 });
 
 test('all standard booths use the same menus and translator contract', () => {

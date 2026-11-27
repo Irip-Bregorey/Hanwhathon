@@ -26,7 +26,8 @@
     "zoneIds": ["lobby", "career-playground"],
     "entry": [0, 0, 13],
     "playgroundGate": [18.5, 0, 2],
-    "playgroundCenter": [29, 0, 0]
+    "playgroundCenter": [34, 0, 0],
+    "playgroundBounds": [19, 49, -11, 11]
   },
   "booth": {
     "referenceSize": [18, 5.8, 15],

@@ -1,0 +1,23 @@
+.eagles-meter {
+  position: relative;
+  height: 2rem;
+  margin: .5rem 1rem 1rem;
+  border: 1px solid #48765a;
+  border-radius: 1rem;
+  background: #1e4430;
+}
+
+.eagles-zone {
+  position: absolute;
+  inset: 0 15% 0 65%;
+  background: #ff6a13;
+}
+
+.eagles-ball {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.4rem;
+  line-height: 1;
+}

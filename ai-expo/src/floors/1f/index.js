@@ -1,9 +1,10 @@
 import { photoActivity, ticketActivity } from './activities.js';
 import { photoSlides, photoVisitorSlides, receptionSlides, receptionVisitorSlides } from './slides.js';
 import { decorateWelcomeFloor } from './exhibition.js';
+import { diningBooths } from './dining.js';
 
 export default {
-  name: '웰컴 로비 & 커리어 플레이그라운드',
+  name: '웰컴 로비 & Hanwha Playground',
   arrivalYaw: Math.PI / 2,
   decorate: decorateWelcomeFloor,
   booths: [
@@ -21,5 +22,6 @@ export default {
       slidesByVisitorType: photoVisitorSlides,
       activity: photoActivity,
     },
+    ...diningBooths,
   ],
 };

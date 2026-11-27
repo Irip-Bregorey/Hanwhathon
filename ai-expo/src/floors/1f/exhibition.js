@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import { box, sign } from '../room.js';
+import { decorateDining } from './dining.js';
+import { addDidoChapel } from './chapel.js';
+import { addEaglesField } from './eagles-field.js';
+import { contract } from '../../layout.js';
 
 const receptionPosition = { x: 2, z: 7 };
 const photoPosition = { x: 24, z: 6 };
@@ -45,14 +49,50 @@ function lobby(group, block) {
   ribbon(group, block);
 }
 
+function scoreboard(group, x, z, width) {
+  const frame = '#182739';
+  const led = '#ff7526';
+  const size = 5.8;
+  box(x, 6.9, z, size, 1.5, size, frame, group);
+  box(x, 6.12, z, size + .15, .1, size + .15, led, group);
+  box(x, 7.68, z, size + .15, .1, size + .15, '#bbd1e5', group);
+  for (const side of [-1, 1]) {
+    sign(group, 'Hanwha Playground', x, 6.9, z + side * 2.915, 5.6, 1.25, led, '#101c2b')
+      .rotation.y = side === 1 ? 0 : Math.PI;
+    sign(group, 'Hanwha Playground', x + side * 2.915, 6.9, z, 5.6, 1.25, led, '#101c2b')
+      .rotation.y = side * Math.PI / 2;
+  }
+  for (const offsetZ of [-2.3, 2.3]) {
+    box(x, 9.0, z + offsetZ, width, .18, .24, frame, group);
+    for (const offsetX of [-2.3, 2.3]) {
+      box(x + offsetX, 8.33, z + offsetZ, .07, 1.3, .07, '#68798b', group);
+    }
+  }
+}
+
 function playground(group, block) {
-  box(29, -.017, 0, 19.8, .03, 21.8, '#e5e9eb', group);
+  const [left, right, near, far] = contract.firstFloor.playgroundBounds;
+  const [x, , z] = contract.firstFloor.playgroundCenter;
+  const width = right - left;
+  const depth = far - near;
+  box(x, -.017, z, width - .2, .03, depth - .2, '#e5e9eb', group);
+  scoreboard(group, x, z, width);
   for (const z of [.65, 3.35]) box(23, .004, z, 8.8, .012, .045, '#77a6d2', group);
-  for (const z of [-.05, 4.05]) block(19, 1.6, z, .2, 3.2, .2, gold);
-  box(19, 3.18, 2, .22, .16, 4.2, ivory, group);
   box(29.5, .007, 6, 15.2, .015, 4.7, '#cddfeb', group);
-  block(30, 2, -10.7, 17, 4, .22, '#cfdae3');
-  sign(group, 'CAREER PLAYGROUND', 30, 2.55, -10.55, 12, 1, '#d7eafe', navy, ivory);
+  block(x, 2, near + .1, width, 4, .22, '#cfdae3');
+  // The west wall is interrupted by the existing lobby gate.
+  for (const [z, depth] of [[-5.5, 11], [7.5, 7]]) {
+    block(19, .55, z, .22, 1.1, depth, '#cfdae3');
+  }
+  const glass = new THREE.MeshStandardMaterial({
+    color: '#a8c8db', transparent: true, opacity: .25, depthWrite: false,
+  });
+  for (const [wallX, wallZ, wallWidth, wallDepth] of [[right - .1, z, .22, depth], [x, far - .1, width, .22]]) {
+    block(wallX, .55, wallZ, wallWidth, 1.1, wallDepth, '#cfdae3');
+    const pane = box(wallX, 2.15, wallZ, wallWidth, 2.1, wallDepth, '#a8c8db', group);
+    pane.material = glass;
+    box(wallX, 3.23, wallZ, wallWidth, .09, wallDepth, navy, group);
+  }
 }
 
 function describeExhibit(group, booth, name, accent) {
@@ -86,11 +126,11 @@ function cameraDisplay(group, { x, z }) {
 export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKioskInteraction }) {
   lobby(group, block);
   playground(group, block);
-  const [reception, photo] = booths;
+  const [reception, photo, ...dining] = booths;
   Object.assign(reception, receptionPosition);
   Object.assign(photo, photoPosition);
 
-  for (const booth of booths) {
+  for (const booth of [reception, photo]) {
     const { x, z } = booth;
     const isReception = booth === reception;
     const accent = isReception ? gold : blue;
@@ -108,4 +148,7 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
       sign(group, isReception ? booth.name : '한화인 사원증 포토부스', x, 3.65, z + .5, 3.8, .65, accent, navy, ivory);
     }
   }
+  decorateDining({ group, booths: dining, block, addKioskInteraction });
+  booths.push(addDidoChapel(group, block));
+  booths.push(...addEaglesField(group));
 }
