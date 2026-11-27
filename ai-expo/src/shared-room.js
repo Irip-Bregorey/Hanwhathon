@@ -44,6 +44,7 @@ export function createSharedRoom(id, floor) {
   return {
     group, colliders, booths,
     seats: decoration?.seats,
+    adoption: decoration?.adoption,
     update: decoration?.update,
     view: decoration?.view,
     leave: decoration?.leave,

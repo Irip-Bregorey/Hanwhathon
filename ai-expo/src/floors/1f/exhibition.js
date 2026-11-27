@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { box, sign } from '../room.js';
+import { decorateRobotAdoption } from './robot-adoption.js';
 
 const receptionPosition = { x: 2, z: 7 };
 const photoPosition = { x: 24, z: 6 };
@@ -108,4 +109,5 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
       sign(group, isReception ? booth.name : '한화인 사원증 포토부스', x, 3.65, z + .5, 3.8, .65, accent, navy, ivory);
     }
   }
+  return { adoption: decorateRobotAdoption(group, block) };
 }

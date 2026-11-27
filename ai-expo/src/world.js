@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createGuideRobot } from './guide-robot.js';
 export function createAvatar(box, coat = '#397bc5') {
   const avatar = new THREE.Group();
 
@@ -41,6 +42,11 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
   const { avatar, limbs } = createAvatar(box);
   scene.add(avatar);
   let room;
+  let companion;
+  let companionDeparture;
+  let companionHidden = false;
+  const lifetime = new AbortController();
+  const { signal } = lifetime;
   let active = false;
   const radius = .32;
   const picker = new THREE.Raycaster();
@@ -357,10 +363,10 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
     renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
   }
 
-  addEventListener('resize', resize);
+  addEventListener('resize', resize, { signal });
   canvas.addEventListener('keydown', event => {
     if (active && event.key === 'Escape') leaveAudienceSeat();
-  });
+  }, { signal });
   canvas.addEventListener('pointerdown', (event) => {
     if (!active || event.button !== 0 || activePointer !== null) return;
     activePointer = event.pointerId;
@@ -368,7 +374,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
     lastPointerX = event.clientX;
     lastPointerY = event.clientY;
     canvas.setPointerCapture(activePointer);
-  });
+  }, { signal });
   canvas.addEventListener('pointermove', (event) => {
     if (!active || !room) return;
     if (activePointer === null) {
@@ -384,23 +390,23 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
     orbitPitch = THREE.MathUtils.clamp(orbitPitch + (event.clientY - lastPointerY) * 0.005, 0.16, 0.68);
     lastPointerX = event.clientX;
     lastPointerY = event.clientY;
-  });
-  canvas.addEventListener('pointerleave', () => hoverTarget(null));
+  }, { signal });
+  canvas.addEventListener('pointerleave', () => hoverTarget(null), { signal });
   canvas.addEventListener('pointerup', (event) => {
     if (active && room && activePointer === event.pointerId && !dragging &&
       Math.hypot(event.clientX - lastPointerX, event.clientY - lastPointerY) < 6) moveToPointer(event);
-  });
+  }, { signal });
   canvas.addEventListener('lostpointercapture', (event) => {
     if (activePointer !== event.pointerId) return;
     activePointer = null;
     canvas.classList.remove('dragging');
-  });
+  }, { signal });
   canvas.addEventListener('wheel', (event) => {
     if (!active || event.ctrlKey) return;
     event.preventDefault();
     const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1;
     zoom = THREE.MathUtils.clamp(zoom * Math.exp(event.deltaY * scale * .0015), .55, 2.2);
-  }, { passive: false });
+  }, { passive: false, signal });
 
 
   resize();
@@ -413,6 +419,14 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
     else if (active && !audienceSeat) updatePlayer(dt);
     if (pendingSeat && !route.length) takeAudienceSeat(pendingSeat);
     updateSeating(dt);
+    if (companion && !companionHidden) {
+      if (elevatorRide || insideElevator) companion.robot.visible = false;
+      else if (companionDeparture) {
+        const { position } = companion.robot;
+        position.z = Math.min(companionDeparture.exitZ, position.z + 2.8 * dt);
+        if (position.z === companionDeparture.exitZ) companionDeparture = undefined;
+      } else companion.update(avatar.position, facing, dt);
+    }
     for (const booth of room.booths ?? []) booth.interaction?.update(now);
     room.update?.(now);
     updateCamera();
@@ -422,6 +436,30 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
   });
 
   return {
+    dispose() {
+      lifetime.abort();
+      renderer.setAnimationLoop(null);
+      room?.leave?.();
+      companion?.dispose();
+      renderer.dispose();
+    },
+    setCompanion(character, hidden, departure) {
+      if (!companion) {
+        companion = createGuideRobot(canMove, clearPath, character);
+        companion.robot.userData.character = character.id;
+        scene.add(companion.robot);
+      }
+      companionHidden = hidden;
+      companionDeparture = hidden ? undefined : departure;
+      companion.robot.visible = false;
+      if (companionDeparture) {
+        companion.robot.position.set(departure.x, .03, departure.z);
+        companion.robot.rotation.y = Math.PI;
+        companion.robot.visible = true;
+      } else if (!hidden && room && !insideElevator && !elevatorRide) {
+        companion.update(avatar.position, facing, 0, true);
+      }
+    },
     enterElevator(reducedMotion) {
       const { elevator, arrival } = room;
       if (reducedMotion) {
@@ -476,6 +514,8 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
       facing = orbitYaw;
       stride = 0;
       avatar.rotation.y = facing;
+      companionDeparture = undefined;
+      if (!companionHidden) companion?.update(avatar.position, facing, 0, true);
       updateCamera();
       renderer.render(scene, camera);
       onPosition(avatar.position);

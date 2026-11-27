@@ -1,0 +1,124 @@
+.robot-chat-launch {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  padding: 0;
+  border: 1px solid #f79455;
+  border-radius: 50%;
+  background: #ff7b31;
+  box-shadow: 0 4px 20px #151e3470;
+}
+.robot-face {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.72em;
+  height: 1.38em;
+  border: .14em solid var(--robot-accent);
+  border-radius: .37em;
+  background: var(--robot-shell);
+  box-shadow: 0 .08em .2em #12213738;
+}
+.robot-face::before {
+  position: absolute;
+  inset: -.32em auto auto;
+  width: .33em;
+  height: .23em;
+  border-radius: .12em;
+  background: var(--robot-accent);
+  content: '';
+}
+.robot-face-visor {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  width: 88%;
+  height: 65%;
+  border-radius: .19em;
+  background: var(--robot-face);
+}
+.robot-face-visor i {
+  width: var(--robot-eye-width);
+  height: var(--robot-eye-height);
+  min-width: 3px;
+  min-height: 2px;
+  background: var(--robot-eyes);
+}
+.robot-chat-launch .robot-face { font-size: 1.4rem; }
+.robot-chat-identity, .robot-chat-reply { display: flex; align-items: center; gap: .45rem; min-width: 0; }
+.robot-chat-reply { align-items: flex-start; }
+.robot-chat-reply .robot-face { margin-top: .66rem; margin-left: .05rem; font-size: .9rem; }
+.robot-chat .robot-chat-toggle { padding-inline: .6rem; font-size: .83rem; }
+.robot-adoption-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .55rem;
+  margin: .75rem 0 0;
+  padding: .65rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+}
+.robot-adoption-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .7rem;
+  padding: .7rem .25rem;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  background: var(--wash);
+  cursor: pointer;
+}
+.robot-adoption-choice:has(:checked) { border-color: var(--orange-dark); background: var(--tint); }
+.robot-adoption-choice input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--orange-dark); }
+.robot-adoption-choice .robot-face { font-size: clamp(1.3rem, 6vw, 2.3rem); margin-top: .2rem; }
+.robot-adoption-form > button { min-height: 44px; }
+.robot-chat[open] {
+  position: fixed;
+  inset: auto max(.75rem, env(safe-area-inset-right)) max(.75rem, env(safe-area-inset-bottom)) auto;
+  display: grid;
+  grid-template-rows: auto auto minmax(3rem, 1fr) auto;
+  gap: .65rem;
+  width: min(28rem, calc(100vw - 1.5rem));
+  min-height: min(26rem, calc(100dvh - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  margin: 0;
+  padding: .8rem;
+  border-radius: .8rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.robot-chat::backdrop { background: #12213748; }
+.robot-chat-header { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.robot-chat-header .robot-chat-identity { flex: 1 0 auto; }
+.robot-chat-header h2 { margin: 0; font-size: 1.15rem; }
+.robot-chat-prompts { display: flex; flex-wrap: wrap; gap: .35rem; }
+.robot-chat-prompts button { max-width: 100%; padding-inline: .55rem; font-size: .88rem; }
+.robot-chat button, .robot-chat input { min-height: 44px; }
+.robot-chat-log { display: flex; flex-direction: column; gap: .45rem; overflow: auto; overscroll-behavior: contain; }
+.robot-chat-answer, .robot-chat-question {
+  max-width: 95%;
+  margin: 0;
+  padding: .55rem .75rem;
+  border-radius: .5rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.robot-chat-answer { min-width: 0; background: var(--wash); }
+.robot-chat-answer a { display: block; margin-top: .4rem; color: var(--orange-dark); }
+.robot-chat-question { align-self: flex-end; background: var(--tint); }
+.robot-chat-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; }
+.robot-chat-form input { font-size: 1rem; }
+@media (max-width: 520px) {
+  .robot-chat-header h2 { font-size: 1rem; }
+  .robot-chat-header > button { padding-inline: .55rem; }
+  .robot-chat[open] { min-height: min(29rem, calc(100dvh - 1.5rem)); }
+}
