@@ -3,7 +3,7 @@ import './booth-presentation.css';
 import { createLuckyDrawForm, luckyDrawSlide } from './lucky-draw.js';
 
 export function createBoothPresentation(introduction, {
-  luckyDraw = false, activity, activityContext, visitorLabel, initialChapter, refreshForChapter, embedded = false,
+  luckyDraw = false, activity, activityContext, visitorLabel, initialChapter, refreshForChapter, onView, embedded = false,
 } = {}) {
   const eventSlide = activity?.slide ?? (luckyDraw ? luckyDrawSlide : null);
   const slides = eventSlide ? [...introduction, eventSlide] : introduction;
@@ -64,6 +64,7 @@ export function createBoothPresentation(introduction, {
   function show(index, allowRefresh = true) {
     if (index < 0 || index >= slides.length) return;
     const data = slides[index];
+    onView?.(data);
     if (allowRefresh && refreshForChapter?.(data.chapter)) return;
     current = index;
     heading.textContent = data.title;

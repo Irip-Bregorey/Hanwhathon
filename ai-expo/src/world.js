@@ -29,7 +29,7 @@ export function createAvatar(box, coat = '#397bc5') {
   return { avatar, limbs };
 }
 
-export function createWorld(canvas, box, onPosition, onBoothApproach) {
+export function createWorld(canvas, box, onPosition, onBoothApproach, onAdoptionHelp) {
   const motionPreference = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   const scene = new THREE.Scene();
   const indoorBackground = new THREE.Color('#101b2b');
@@ -138,9 +138,10 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
   function targetUnderPointer() {
     let nearest = Infinity;
     let selected = null;
-    for (const target of [room.elevator, ...(room.portals ?? []), ...(room.booths ?? []), ...(room.seats ?? [])]) {
+    for (const target of [room.elevator, ...(room.portals ?? []), ...(room.booths ?? []), ...(room.seats ?? []), ...(room.adoption ? [room.adoption.npc] : [])]) {
       if (!target?.interaction || room.admission?.allowsInteraction(target) === false) continue;
-      const [intersection] = picker.intersectObjects(target.interaction.meshes, false);
+      const [intersection] = picker.intersectObjects(target === room.adoption?.npc
+        ? target.interaction.meshes.filter(mesh => mesh.visible) : target.interaction.meshes, false);
       if (!intersection) continue;
       const distance = intersection.distance ** 2;
       if (distance < nearest) { nearest = distance; selected = target; }
@@ -212,6 +213,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
   function moveToPointer(event) {
     if (!setPointerRay(event)) return;
     const target = targetUnderPointer();
+    if (target && target === room.adoption?.npc) { onAdoptionHelp?.(); return; }
     const sameSeat = target && target === audienceSeat;
     leaveAudienceSeat();
     if (sameSeat) return;
@@ -424,6 +426,15 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
   });
 
   return {
+    approachExhibit(booth) {
+      leaveAudienceSeat();
+      approachBooth(booth);
+    },
+    approachElevator() {
+      leaveAudienceSeat();
+      const nextRoute = findRoute(room.arrival);
+      if (nextRoute.length) { clearRoute(); route = nextRoute; }
+    },
     approachBooth,
     dispose() {
       lifetime.abort();

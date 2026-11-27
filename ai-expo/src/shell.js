@@ -5,7 +5,9 @@ import { createSharedRoom } from './shared-room.js';
 import { createWorld } from './world.js';
 import { createGuideChat } from './guide-chat.js';
 import { createAdoptionForm } from './robot-adoption-ui.js';
-import { getRobotCharacter } from './robot-characters.js';
+import { boothKey, createVisitJournal } from './visit-journal.js';
+import { companyFor } from './content/personal-guide.js';
+import { robotCharacters, getRobotCharacter } from './robot-characters.js';
 import { createRobotSession } from './robot-session.js';
 import { createBoothPresentation } from './booth-presentation.js';
 import './booth-info-modal.css';
@@ -23,11 +25,21 @@ const body = $('#panel-body');
 const hint = $('#hint');
 const lift = $('#lift');
 const boothButton = $('#booth');
-const adoptionButton = button('분양받기', openAdoption, { hidden: true });
-boothButton.after(adoptionButton);
+const adoptionButton = button('분양받기', openAdoption, { hidden: true, className: 'robot-chat-launch personal-launch robot-adopt-action' });
+const adoptionIcon = element('span', '✦', { className: 'robot-adopt-icon' });
+adoptionIcon.setAttribute('aria-hidden', 'true');
+adoptionButton.prepend(adoptionIcon);
+document.querySelector('main').append(adoptionButton);
 const travelButton = button('', useTravelPortal, { hidden: true });
-adoptionButton.after(travelButton);
+boothButton.after(travelButton);
 const robotSession = createRobotSession();
+const journal = createVisitJournal();
+const exit = button('퇴장·보고서', () => guideChat?.open('report'), { hidden: true });
+boothButton.parentElement.append(exit);
+let routeDestination;
+const routeStatus = element('small', '', { hidden: true });
+routeStatus.setAttribute('role', 'status');
+hint.after(routeStatus);
 const favorites = createBoothFavorites();
 let favoriteBooth;
 let favoriteFloor;
@@ -270,7 +282,7 @@ panel.addEventListener('close', () => {
   body.replaceChildren();
   world.setSeated(null);
   world.setActive(true);
-  if (admitted && robotSession.current && !guideChat) enableCompanion();
+  if (admitted && robotSession.current && guideChat?.launcher.hidden) enableCompanion();
   const trigger = panelTrigger;
   panelTrigger = null;
   if (trigger instanceof HTMLElement && trigger.isConnected && !trigger.closest('[hidden]')) trigger.focus();
@@ -344,6 +356,7 @@ async function useTravelPortal() {
     world.setActive(true);
     canvas.focus();
   }
+  if (!travelError && routeDestination && current.id === '1f') routeToBooth(routeDestination);
 }
 
 async function moveFloor(id) {
@@ -376,6 +389,11 @@ async function moveFloor(id) {
     moving = false;
     world.setActive(true);
     canvas.focus();
+  }
+  if (!failure && routeDestination?.floor.id === current.id) {
+    const destination = routeDestination;
+    routeDestination = undefined;
+    routeToBooth(destination);
   }
   if (failure) openLift(failure);
 }
@@ -424,14 +442,20 @@ function openBooth(booth = nearbyBooth, trigger = document.activeElement) {
   }
   const description = element('p', content || '전시 자료를 준비하고 있습니다.');
   description.style.whiteSpace = 'pre-wrap';
+  recordBoothView(booth, { title: booth.name, summary: content });
   const contentArea = boothInfo ? element('div', '', { className: 'booth-info-scroll' }) : body;
   contentArea.append(description);
   if (selectedSlides[0]?.note) contentArea.append(element('p', selectedSlides[0].note));
   if (boothInfo) body.append(contentArea);
 }
 
+function recordBoothView(booth, slide) {
+  if (companyFor(current.id, booth)) journal.recordView(boothKey(current.id, booth), slide);
+}
+
 function boothPresentation(booth, type, slides, initialChapter, embedded = false) {
   return createBoothPresentation(slides, {
+    onView: slide => recordBoothView(booth, slide),
     luckyDraw: booth.luckyDraw,
     activity: booth.activity,
     activityContext: { visitorTicket, closeBooth: () => panel.close() },
@@ -447,6 +471,27 @@ function boothPresentation(booth, type, slides, initialChapter, embedded = false
       return true;
     },
   });
+}
+
+function routeToBooth(destination) {
+  if (destination.floor.id !== current.id) {
+    routeDestination = destination;
+    if (current.id === 'eagles-park') {
+      const [portal] = current.room.portals ?? [];
+      if (portal) world.approachBooth(portal);
+      routeStatus.textContent = destination.name + ' 안내 · 플레이그라운드 복귀 포털을 이용하세요.';
+      routeStatus.hidden = false;
+      return;
+    }
+    world.approachElevator();
+    routeStatus.textContent = destination.name + ' 안내 · 엘리베이터에서 ' + destination.floor.label + '를 선택하세요.';
+    routeStatus.hidden = false;
+    return;
+  }
+  routeDestination = undefined;
+  routeStatus.hidden = true;
+  const booth = current.room.booths.find(item => item.id === destination.id);
+  if (booth?.interaction) world.approachExhibit(booth);
 }
 
 function enterNearbyBooth() {
@@ -465,6 +510,21 @@ addEventListener('keydown', event => {
   else enterNearbyBooth();
 });
 
+function openAdoptionHelp() {
+  if (!admitted || moving || seating || onboardingReception || document.querySelector('dialog[open]')) return;
+  openPanel('동행 로봇 분양 안내');
+  body.append(element('p', robotSession.current
+    ? '이미 동행 로봇과 함께하고 계시네요. 오른쪽 아래 AI 동행에서 질문하거나 다음 부스를 추천받아 보세요. 채팅에서 동행 로봇을 잠시 숨길 수도 있어요.'
+    : '안녕하세요! 함께 전시를 둘러볼 로봇을 골라 보시겠어요? 울타리 앞에서 ‘분양받기’를 누르고 마음에 드는 로봇을 선택해 주세요.'));
+  if (!robotSession.current) {
+    body.append(element('p', '분양이 끝나면 오른쪽 아래 AI 동행에서 질문하고 부스 추천도 받아 보실 수 있어요.'));
+    if (!adoptionButton.hidden) body.append(button('로봇 고르기', () => {
+      panel.close();
+      openAdoption();
+    }, { className: 'primary' }));
+  }
+}
+
 function openAdoption() {
   if (adoptionButton.hidden || robotSession.current || panel.open || seating || moving || guideChat?.dialog.open) return;
   const adoption = current.room.adoption;
@@ -482,19 +542,28 @@ function enableCompanion(departure) {
   const { id, hidden } = robotSession.current;
   const character = getRobotCharacter(id);
   world.setCompanion(character, hidden, departure);
+  guideChat.setCharacter(character);
+  guideChat.launcher.hidden = false;
+  exit.hidden = false;
+}
+
+function installGuideChat() {
   guideChat = createGuideChat({
-    character,
-    isCompanionHidden: () => robotSession.current.hidden,
+    character: robotCharacters.spark,
+    journal,
+    favorites,
+    onRoute: routeToBooth,
+    isCompanionHidden: () => Boolean(robotSession.current?.hidden),
     setCompanionHidden(value) {
       robotSession.setHidden(value);
-      world.setCompanion(character, value);
+      world.setCompanion(getRobotCharacter(robotSession.current.id), value);
     },
     readFloors: readGuideFloors,
     getType: getVisitorType,
     getFloor: () => current.id,
     getFavorites: () => favorites.list(),
     onOpen() {
-      if (panel.open || moving || seating) return false;
+      if (!admitted || !robotSession.current || document.querySelector('dialog[open]') || moving || seating || onboardingReception) return false;
       setPortal(null);
       world.setActive(false);
       return true;
@@ -502,6 +571,8 @@ function enableCompanion(departure) {
     onClose() { world.setActive(true); },
   });
   document.querySelector('main').append(guideChat.launcher, guideChat.dialog);
+  guideChat.launcher.hidden = true;
+  exit.hidden = true;
 }
 
 async function start() {
@@ -509,9 +580,10 @@ async function start() {
     const floor = await loadFloor('1f');
     world = createWorld(canvas, box, updatePosition, booth => {
       if (dismissedBooth === booth) dismissedBooth = null;
-    });
+    }, openAdoptionHelp);
     installFloor(floor, false);
     world.setActive(true);
+    installGuideChat();
     const reception = floor.room.booths.find(booth => booth.id === 'reception');
     if (world.approachBooth(reception)) {
       onboardingReception = reception;
@@ -529,5 +601,7 @@ addEventListener('pagehide', event => {
   for (const floor of rooms.values()) floor.favoriteMarkers?.dispose();
   for (const { room } of rooms.values()) room.adoption?.dispose();
 });
+
+document.addEventListener('hanwha:request-visit-report', () => guideChat?.open('report'));
 
 void start();

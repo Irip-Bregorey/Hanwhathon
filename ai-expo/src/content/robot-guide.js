@@ -9,6 +9,7 @@ const topics = [
   { id: 'elevator-location', answer: '엘리베이터는 전시장 오른쪽 뒤편에 있어요. 바닥의 주황색 안내선이 이어지는 문을 찾으세요.', sources: elevatorSources },
   { id: 'elevator', answer: elevatorHelp, sources: elevatorSources },
   { id: 'elevator-problem', answer: '엘리베이터 버튼이 비활성화되어 있으면 문 앞으로 더 가까이 가세요. 층 선택창에서는 현재 층을 제외한 목적지를 누르고 탑승이 끝날 때까지 기다리세요. 이동 실패 메시지가 나오면 목적지를 다시 선택해 보세요.', sources: elevatorSources },
+  { id: 'ballpark', answer: '1F 커리어 플레이그라운드에서 ‘야외 야구장’ 포털을 이용해 보세요. 야구장에서 1F로 돌아올 때는 ‘플레이그라운드 복귀’ 포털을 이용하시면 돼요.', sources: ['ai-expo/src/floors/1f/exhibition.js', 'ai-expo/src/floors/1f/eagles-park.js'] },
   { id: 'adoption', answer: '1F에서 엘리베이터를 정면으로 볼 때 왼쪽에 있는 동행 로봇 분양소로 가세요. 가까이에서 ‘분양받기’를 누르고 로봇 한 대를 골라 ‘분양 확정’을 누르세요.', sources: ['ai-expo/src/floors/1f/robot-adoption.js'] },
   { id: 'robot-hide', answer: '오른쪽 아래 로봇 얼굴을 눌러 채팅창을 열고 ‘동행 로봇 숨기기’를 누르세요. 채팅은 계속 사용할 수 있어요.', sources: ['ai-expo/src/guide-chat.js'] },
   { id: 'robot-show', answer: '채팅창에서 ‘동행 로봇 표시’를 누르세요. 로봇이 지금 있는 위치 근처에서 다시 따라와요.', sources: ['ai-expo/src/guide-chat.js'] },
@@ -20,6 +21,7 @@ const topics = [
   { id: 'group', answer: '한화그룹은 1952년에 출범했어요. 이 전시에서는 우주항공·방산, 에너지·해양·소재, 금융, 테크·라이프 분야를 살펴봐요. 1F 리셉션 소개자료에서 사업 분야를 확인할 수 있어요.', sources: ['README.md', 'docs/booths/1f/reception.md'], link: { label: '한화그룹 기업 소개', url: 'https://www.hanwha.co.kr/company/introduce.do' } },
 ];
 const topicPatterns = [
+  ['ballpark', /야구장|이글스파크|이글스야구/],
   ['robot-show', /^(?:다시보이게|다시표시|다시보려면)|(?:동행|옆에)?로봇.*(?:다시보|표시|나오게)/],
   ['robot-hide', /(?:동행|옆에)?로봇.*(?:숨기|숨겨|가리)|숨긴로봇/],
   ['adoption', /분양(?:소|받|장소|어디|방법)|로봇.*(?:어디서받|어디서얻|받는법|데려오)|(?:어디서|어떻게|어케)로봇받/],
@@ -80,7 +82,7 @@ export function matchTopic(q) {
   if (unknownDetail.test(q)) return undefined;
   const id = elevatorWord.test(q) && /안움직|안열|안되|안돼|눌렀는데|멈췄|실패/.test(q) ? 'elevator-problem' :
     elevatorWord.test(q) && location.test(q) ? 'elevator-location' :
-    (elevatorWord.test(q) && /타|이용|사용|열|눌러|버튼|가요|내리|층선택|어떻|어케/.test(q)) ||
+    (elevatorWord.test(q) && /타|이용|사용|열|눌러|버튼|가요|갈수|가려|이동|내리|층선택|어떻|어케/.test(q)) ||
       /층(?:이동|선택|바꾸).*(?:어떻|어케|방법)/.test(q) ? 'elevator' :
       topicPatterns.find(([, pattern]) => pattern.test(q))?.[0];
   return topics.find(topic => topic.id === id);
@@ -99,7 +101,7 @@ export function answerQuestion(question, { floors = [], type, previous, floorId 
   const q = smallTalk.greeting.test(raw) ? raw : normalize(text.replace(greetingPrefix, ''));
   const result = (answer, options) => ({ answer, ...options });
   if (!q) return result('층, 회사 또는 이용 방법을 입력해 주세요.');
-  if (smallTalk.greeting.test(q)) return result('안녕하세요! 전시장 안내를 도와드릴게요. 추천 질문으로 시작해 보세요.');
+  if (smallTalk.greeting.test(q)) return result('안녕하세요! 함께 둘러볼까요? 궁금한 점을 편하게 물어보세요.');
   if (smallTalk.thanks.test(q)) return result('천만에요! 전시를 둘러보다 궁금한 점이 생기면 물어보세요.');
   if (smallTalk.help.test(q)) return result('층과 부스 위치, 엘리베이터 이용, 입장권, 동행 로봇에 관해 물어볼 수 있어요.', {
     choices: ['5층에 뭐 있어?', '한화비전 몇 층이야?', '입장권 유형별 차이', '로봇 숨기는 법'],
@@ -134,6 +136,9 @@ export function answerQuestion(question, { floors = [], type, previous, floorId 
   }
   if (onTicket) {
     const current = type ? `현재 입장권은 ${visitorTypes[type]}이에요.` : '현재 입장권은 미발급이에요.';
+    if (/사용|이용|적용/.test(q) && !/발급|바꾸|변경/.test(q)) {
+      return result('입장권은 전시 입장과 방문 유형별 부스 소개에 쓰여요. 유형별 자료가 있는 부스를 열면 현재 입장권에 맞는 내용이 자동으로 표시돼요. ' + current);
+    }
     if (/없이|안고르|미선택|없으면|없어도/.test(q)) {
       return result('전시를 둘러보려면 리셉션에서 입장권을 먼저 선택해 주세요. ' + ticketHelp);
     }
@@ -152,6 +157,7 @@ export function answerQuestion(question, { floors = [], type, previous, floorId 
     }
     return result(`${current} ${type ? '화면 상단에도 현재 유형이 표시돼요. 변경하려면 1F 리셉션 데스크를 이용하세요.' : ticketHelp}`);
   }
+  if (/부스는어떻게찾|부스찾는법/.test(q)) return result('AI 동행 상단의 ‘부스 찾기’에서 층을 고르고 부스 목록을 펼쳐 보세요. ‘부스 길 안내’로 이동을 시작할 수 있어요.');
   const floorMatch = q.match(floorPattern);
   const floorKey = floorMatch ? floorMatch[1] ? `${number[floorMatch[1]] ?? floorMatch[1]}f` : 'roof' : /(?:현재|지금|이)층|여기.*뭐/.test(q) ? floorId : undefined;
   const floor = floors.find(item => item.id === floorKey);
@@ -180,10 +186,10 @@ export function answerQuestion(question, { floors = [], type, previous, floorId 
   }
   if (floor) return result(location.test(q) ? `${floor.label} ${floor.name}은 엘리베이터에서 선택할 수 있어요. ${elevatorHelp}` :
     `${floor.label} ${floor.name}에는 ${floor.booths.map(booth => booth.name).join(', ')}이 있어요. 시설 표지 쪽으로 이동해 소개를 열어 보세요.`, { target: { id: floor.id, label: floor.label } });
-  if (/^(?:전체층|층별안내|층목록|층별부스|어떤층)/.test(q)) return result(floors.map(item => `${item.label} ${item.name}`).join(' · ') + '. ' + elevatorHelp);
+  if (/^(?:전체층|층별안내|층목록|층별부스|어떤층|각층)/.test(q)) return result(floors.map(item => `${item.label} · ${item.name}`).join('\n') + '\n\n' + elevatorHelp);
   const topic = routeTopic;
   if (topic) return result(topic.answer, { sources: topic.sources, topic: topic.id, link: topic.link });
-  if (/^(?:어디|어떻|어케|거기|뭐|무엇|부스|설명|체험|도움|알려)(?:야|요|가|해|줘|있어)?$/.test(q)) return result('찾으시는 층이나 회사가 있나요? ‘한화오션 어디 있어?’ 또는 ‘5층 뭐 있어?’처럼 물어보세요.');
+  if (/^(?:어디|어떻|어케|거기|뭐|무엇|부스|설명|체험|도움|알려)(?:야|요|가|해|줘|있어)?$/.test(q)) return result('찾고 계신 층이나 회사가 있을까요? ‘한화오션 어디 있어?’ 또는 ‘5층 뭐 있어?’처럼 물어보세요.');
   return result(supportedScope.test(q) ? '현재 전시 자료에서 답을 확인할 수 없어요. 회사명이나 층 번호와 함께 다시 질문해 주세요.' : outOfScope);
 }
 const outOfScope = '이 질문에는 답변하기 어려워요. HANWHA UNIVERSE의 층별 부스, 입장권, 전시 이용 방법을 물어보세요.';
