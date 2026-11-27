@@ -72,6 +72,8 @@
 .presentation-cardnews .presentation-summary, .presentation-faq .presentation-summary { color: #47566a; font-size: clamp(1.05rem, 1.6vw, 1.25rem); line-height: 1.7; }
 .presentation-cardnews .presentation-points li, .presentation-faq .presentation-points li { background: #fff; border: 1px solid #dfe4eb; border-top: 3px solid #e99a56; padding: 1.1rem; gap: .7rem; font-size: 1.05rem; line-height: 1.8; }
 .presentation-cardnews .presentation-points strong, .presentation-faq .presentation-points strong { color: #172a43; font-size: 1.15rem; line-height: 1.5; }
+.presentation-cardnews .presentation-points span, .presentation-faq .presentation-points span { white-space: pre-line; }
+.presentation-cardnews .presentation-note, .presentation-faq .presentation-note { color: #5c6270; }
 .presentation-cardnews .presentation-point-source, .presentation-faq .presentation-point-source, .presentation-cardnews .presentation-source, .presentation-faq .presentation-source { color: #245382; }
 .presentation-cardnews .presentation-figure figcaption { color: #5c6270; }
 .presentation-faq .presentation-points { grid-template-columns: 1fr; }

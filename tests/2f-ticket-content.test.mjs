@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import data from '../ai-expo/public/floors/2f/companies.json' with { type: 'json' };
+import editorial from '../ai-expo/public/floors/2f/division-content.json' with { type: 'json' };
 import { placeDivisionBooths } from '../ai-expo/src/floors/2f/divisions.js';
 import { getVisitorType, setVisitorType, resolveVisitorSlides, visitorTypes } from '../ai-expo/src/visitor-ticket.js';
 import { ticketActivity } from '../ai-expo/src/floors/1f/activities.js';
@@ -49,21 +50,24 @@ test('1F ticket issuance and changes drive all nine cached 2F booth decks and su
       const profile = company.profiles[profileId];
       const slides = resolveVisitorSlides(booth, getVisitorType());
       assert.equal(slides.length, 9);
-      assert.equal(slides[0].title, profile.title);
-      assert.equal(slides[0].summary, profile.summary);
+      const manuscript = editorial.divisions[booth.id];
+      assert.ok(slides[0].title.includes(booth.division.name));
+      assert.ok(slides[0].summary.includes(manuscript.subject));
       assert.ok(slides[0].points.some(point => point.title.includes(booth.division.name)));
       assert.equal(slides[1].chapter, '카드뉴스');
       assert.equal(slides[2].chapter, 'FAQ');
       assert.equal(slides[1].points.length, 3);
       assert.equal(slides[2].points.length, 3);
-      profile.cards.forEach((card, index) => assert.equal(slides[1].points[index].text, card.text));
-      profile.faqs.forEach((faq, index) => assert.equal(slides[2].points[index].text, faq.answer));
+      assert.ok(slides.every(slide => ['cardnews', 'faq'].includes(slide.layout)));
+      assert.ok(slides[1].points.every(point => point.text.length >= 40));
+      assert.equal(slides[2].points[0].text, manuscript.faq[1]);
       assert.ok(slides[1].points.concat(slides[2].points).every(point => point.source.url.startsWith('https://')));
       assert.ok(!slides.some(slide => slide.chapter === '방문목적' || slide.chapter === '방문 목적'));
       const image = slides[1].image;
       assert.ok(image.alt && image.caption);
       assert.match(readFileSync(new URL('../ai-expo/public' + image.src, import.meta.url), 'utf8'), /<svg[^>]+viewBox="0 0 1200 480"/);
-      assert.equal(slides[3].source.url, company.sources.find(source => source.id === profile.cta.source).url);
+      assert.equal(slides[3].source.url, type === 'jobseeker'
+        ? company.sources.find(source => source.id === profile.cta.source).url : manuscript.sources[0].url);
       assert.equal(slides[4].title, booth.name, 'common division introduction remains available');
       const event = new URL(slides.at(-1).source.url, 'http://local');
       assert.equal(event.searchParams.get('division'), booth.id);
@@ -77,8 +81,7 @@ test('1F ticket issuance and changes drive all nine cached 2F booth decks and su
     const insurance = fourth.booths.find(booth => booth.id === 'hanwha-general-insurance');
     assert.ok(resolveVisitorSlides(insurance, getVisitorType())[0].title);
     assert.equal(getVisitorType(), type, 'visiting another floor preserves selection');
-    assert.equal(resolveVisitorSlides(booths[0], getVisitorType())[0].summary,
-      data.companies[0].profiles[type === 'new-hire' ? 'newcomer' : type].summary);
+    assert.equal(resolveVisitorSlides(booths[0], getVisitorType())[0].summary, snapshots.get(booths[0].id));
   }
 });
 

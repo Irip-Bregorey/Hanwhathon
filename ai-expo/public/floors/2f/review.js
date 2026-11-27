@@ -1,3 +1,4 @@
+import { divisionProfile } from './division-profile.mjs';
 const root = document.querySelector('#manuscript');
 const companySelect = document.querySelector('#company');
 const typeSelect = document.querySelector('#type');
@@ -5,6 +6,7 @@ const divisionSelect = document.querySelector('#division');
 const el = (tag, text, className = '') => Object.assign(document.createElement(tag), { textContent: text, className });
 let data;
 let allocation;
+let editorial;
 function divisionOptions(selected = '') {
   divisionSelect.replaceChildren(Object.assign(el('option', '회사 공통'), { value: '' }));
   for (const division of allocation.divisions.filter(item => item.companyId === companySelect.value)) {
@@ -47,9 +49,33 @@ function render() {
   const division = allocation.divisions.find(item => item.id === divisionSelect.value && item.companyId === company.id);
   root.replaceChildren(el('p', company.name + ' / ' + (data.typeLabels[type] ?? '공통 소개'), 'eyebrow'));
   if (division) {
-    root.append(el('h2', division.name + ' · ' + division.topic), el('p', division.intro, 'lead'),
-      el('p', division.observe), link(division.source), el('p', allocation.allocationNote, 'notice'),
-      el('h2', '이하 방문 목적별 회사 공통 원고'));
+    const content = editorial.divisions[division.id];
+    const viewpoint = divisionProfile(content, type === 'newcomer' ? 'new-hire' : type);
+    root.append(el('h2', division.name + ' · ' + division.topic), el('p', content.intro, 'lead'));
+    const entries = (title, items) => {
+      const section = el('section', '', 'cards');
+      section.append(el('h2', title));
+      for (const [heading, text] of items) {
+        const card = el('article', '', 'card');
+        card.append(el('h3', heading), el('p', text));
+        section.append(card);
+      }
+      root.append(section);
+    };
+    if (viewpoint) {
+      root.append(el('p', viewpoint.summary, 'lead'));
+      entries('카드뉴스', viewpoint.cards);
+      entries('FAQ', viewpoint.faqs);
+      root.append(el('h2', viewpoint.action[0]), el('p', viewpoint.action[1]));
+      if (type === 'jobseeker') root.append(link(company.sources.find(source => source.id === profile.cta.source), '공식 채용정보'));
+    }
+    entries('사업부 소개', content.business);
+    entries('기초 용어', content.terms);
+    entries('사업 흐름', content.flow);
+    content.sources.forEach(source => root.append(link(source)));
+    root.append(el('h2', division.event.title), el('p', division.event.intro),
+      Object.assign(link({ url: './event.html?company=' + company.id + '&division=' + division.id + (profile ? '&type=' + type : '') }, division.event.title + ' 시작 · 새 탭'), { className: 'event-link' }));
+    return;
   }
   if (profile) {
     root.append(el('h2', profile.title), el('p', profile.summary, 'lead'),
@@ -102,6 +128,9 @@ try {
   const divisionsResponse = await fetch('./divisions.json');
   if (!divisionsResponse.ok) throw Error('사업부 원고를 가져오지 못했습니다.');
   allocation = await divisionsResponse.json();
+  const editorialResponse = await fetch('./division-content.json');
+  if (!editorialResponse.ok) throw Error('사업부별 설명을 가져오지 못했습니다.');
+  editorial = await editorialResponse.json();
   for (const company of data.companies) companySelect.append(Object.assign(el('option', company.name), { value: company.id }));
   for (const [id, label] of Object.entries(data.typeLabels)) typeSelect.append(Object.assign(el('option', label), { value: id }));
   const requested = new URLSearchParams(location.search).get('company');
