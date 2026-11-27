@@ -16,6 +16,7 @@ export function addInterviewNpcs(group) {
     const { company, topic, video, color } = interview;
     const { avatar, limbs } = createAvatar(box, color);
     const npc = new THREE.Group();
+    npc.name = '1f-interview-npc';
     const signs = new THREE.Group();
     npc.add(avatar, signs);
     group.add(npc);

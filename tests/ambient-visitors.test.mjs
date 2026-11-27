@@ -12,8 +12,8 @@ function canvasFixture(t) {
   const draw = new Proxy({ createLinearGradient: () => ({ addColorStop: noop }),
     createRadialGradient: () => ({ addColorStop: noop }), measureText: text => ({ width: text.length * 10 }) },
   { get: (target, key) => target[key] ?? noop });
-  globalThis.document = { hidden: false, createElement: () => ({ width: 1, height: 1,
-    getContext: () => draw, style: {}, setAttribute: noop, append: noop, remove: noop }) };
+  globalThis.document = { hidden: false, querySelector: () => null, createElement: () => ({ width: 1, height: 1,
+    getContext: () => draw, style: {}, setAttribute: noop, addEventListener: noop, append: noop, remove: noop }) };
 }
 
 test('shared navigation goes around obstacles and rejects unreachable destinations', () => {
@@ -85,17 +85,29 @@ test('roof spectators face the fireworks, reserve unique seats and share the thr
   assert.ok(seated().length <= 3);
 });
 
-for (const id of ['1f', '2f', '3f', '4f', '5f', 'roof']) {
+test('1F animates five interview NPCs in the left zone with no background crowd', async t => {
+  canvasFixture(t);
+  const floor = (await import('../ai-expo/src/floors/1f/index.js')).default;
+  const room = createSharedRoom('1f', floor);
+  const interviews = room.group.children.filter(object => object.name === '1f-interview-npc');
+  assert.equal(room.visitors.length, 0);
+  assert.equal(interviews.length, 5);
+  room.update(0);
+  const positions = interviews.map(npc => npc.position.clone());
+  room.update(100);
+  interviews.forEach((npc, index) => {
+    assert.ok(npc.position.x < 0);
+    assert.ok(!npc.position.equals(positions[index]));
+  });
+});
+
+for (const id of ['2f', '3f', '4f', '5f', 'roof']) {
   test(id + ': floor-specific crowd keeps to walkable space, sits, boards and reappears', async t => {
     canvasFixture(t);
     const floor = (await import('../ai-expo/src/floors/' + id + '/index.js')).default;
     const room = createSharedRoom(id, floor);
-    assert.equal(room.visitors.length, id === '1f' ? 30 : 12);
-    assert.equal(room.visitors.filter(visitor => visitor.style === 'suit').length, id === '1f' ? 12 : 5);
-    if (id === '1f') {
-      assert.equal(room.visitors.filter(visitor => visitor.avatar.position.x > 20).length, 8);
-      assert.equal(room.visitors.filter(visitor => visitor.avatar.position.x < 18).length, 22);
-    }
+    assert.equal(room.visitors.length, 12);
+    assert.equal(room.visitors.filter(visitor => visitor.style === 'suit').length, 5);
     if (['2f', '3f', '4f', '5f'].includes(id)) {
       const initialListeners = room.visitors.filter(visitor => visitor.phase === 'seated' && visitor.goal?.boothId);
       assert.equal(initialListeners.length, 8, 'eight listeners are seated on arrival');
@@ -107,7 +119,6 @@ for (const id of ['1f', '2f', '3f', '4f', '5f', 'roof']) {
     const departing = room.visitors[4];
     for (let now = 0; now <= 65000; now += 50) {
       room.update(now, { active: true, playerPosition: { x: 100, z: 100 }, reducedMotion: false });
-      if (id === '1f' && now === 6000) assert.ok(room.visitors.filter(visitor => visitor.phase === 'walking').length >= 12, 'lobby activity starts within the first few seconds');
       for (const visitor of room.visitors) {
         phases.add(visitor.phase);
         if (visitor.avatar.visible && visitor.phase !== 'boarding' && !(visitor.phase === 'seated' && visitor.goal?.audienceSeatId)) {

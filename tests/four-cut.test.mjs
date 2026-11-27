@@ -6,7 +6,7 @@ import * as art from '../ai-expo/public/floors/1f/four-cut-frames.js';
 
 const root = new URL('../ai-expo/public/floors/1f/', import.meta.url);
 const html = readFileSync(new URL('four-cut.html', root), 'utf8');
-const source = readFileSync(new URL('four-cut.js', root), 'utf8').replace(/^import .*\n/, '');
+const source = readFileSync(new URL('four-cut.js', root), 'utf8').replace(/^import .*\r?\n/, '');
 
 function mockBooth() {
   const shots = [];
