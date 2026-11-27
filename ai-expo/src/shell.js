@@ -3,6 +3,10 @@ import { box } from './floors/room.js';
 import { contract } from './layout.js';
 import { createSharedRoom } from './shared-room.js';
 import { createWorld } from './world.js';
+import { createGuideChat } from './guide-chat.js';
+import { createAdoptionForm } from './robot-adoption-ui.js';
+import { getRobotCharacter } from './robot-characters.js';
+import { createRobotSession } from './robot-session.js';
 import { createBoothPresentation } from './booth-presentation.js';
 import { getVisitorType, resolveVisitorSlides, setVisitorType, visitorTypes } from './visitor-ticket.js';
 
@@ -15,6 +19,9 @@ const body = $('#panel-body');
 const hint = $('#hint');
 const lift = $('#lift');
 const boothButton = $('#booth');
+const adoptionButton = button('분양받기', openAdoption, { hidden: true });
+boothButton.after(adoptionButton);
+const robotSession = createRobotSession();
 const careerCafeEntry = $('#career-cafe-entry');
 const ticketStatus = element('span', '', { className: 'visitor-ticket-status' });
 ticketStatus.setAttribute('role', 'status');
@@ -27,6 +34,7 @@ elevatorFade.setAttribute('aria-hidden', 'true');
 welcome.append(welcomeMessage, sit);
 document.querySelector('main').append(welcome, elevatorFade);
 let world;
+let guideChat;
 let current;
 let nearbyBooth;
 let portalBooth;
@@ -46,10 +54,23 @@ const visitorTicket = {
   issue(id) {
     setVisitorType(id);
     updateTicketStatus();
+    guideChat?.refresh();
     const label = body.querySelector('.presentation-visitor');
     if (label) label.textContent = `방문 유형 · ${visitorTypes[id]}`;
   },
 };
+
+async function readGuideFloors() {
+  const [{ placeDivisionBooths }, { booths: industryBooths }] = await Promise.all([
+    import('./floors/2f/divisions.js'),
+    import('./floors/3f/booths.js'),
+  ]);
+  const custom = { '2f': placeDivisionBooths, '3f': () => industryBooths };
+  return Promise.all([...contract.floors].reverse().map(async ({ id, label }) => {
+    const floor = await modules[`./floors/${id}/index.js`]();
+    return { id, label, name: floor.name, booths: custom[id]?.() ?? floor.booths };
+  }));
+}
 
 async function loadFloor(id) {
   if (!rooms.has(id)) {
@@ -63,6 +84,7 @@ function installFloor(floor, arriving) {
   setPortal(null);
   dismissedBooth = null;
   current = floor;
+  floor.room.adoption?.sync(robotSession.current?.id);
   world.setRoom(floor.room, arriving);
   const { label } = contract.floors.find(item => item.id === floor.id);
   $('#location').textContent = `${label} · ${floor.name}`;
@@ -87,6 +109,8 @@ function setPortal(booth) {
 function updatePosition(position, walking) {
   const near = (point, radius) => Math.hypot(position.x - point.x, position.z - point.z) <= radius;
   lift.disabled = !near(current.room.elevator, 2.55);
+  const adoption = current.room.adoption;
+  adoptionButton.hidden = Boolean(robotSession.current) || !adoption || !near(adoption, adoption.radius);
   nearbyBooth = current.room.booths.find(booth => {
     if (!booth.interaction) return near({ x: booth.x, z: booth.z + 1.45 }, 1.5);
     const { min, max } = booth.interaction.bounds;
@@ -99,7 +123,7 @@ function updatePosition(position, walking) {
   boothButton.hidden = !nearbyBooth;
   const controls = '바닥 클릭 이동 · 드래그 회전 · 휠 확대/축소';
   const message = !lift.disabled ? `E · 엘리베이터 열기 | ${controls}` :
-    nearbyBooth ? `E · ${nearbyBooth.name} 보기 | ${controls}` : controls;
+    !adoptionButton.hidden ? `E · 동행 로봇 분양 | ${controls}` : nearbyBooth ? `E · ${nearbyBooth.name} 보기 | ${controls}` : controls;
   if (hint.textContent !== message) hint.textContent = message;
 }
 
@@ -155,6 +179,7 @@ async function moveFloor(id) {
   panel.close();
   lift.disabled = true;
   boothButton.hidden = true;
+  adoptionButton.hidden = true;
   hint.textContent = '엘리베이터 탑승을 준비하는 중…';
   try {
     const floor = await loadFloor(id);
@@ -238,8 +263,47 @@ boothButton.addEventListener('click', enterNearbyBooth);
 addEventListener('keydown', event => {
   if (event.code !== 'KeyE' || event.repeat || event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]') || moving) return;
   if (!lift.disabled) openLift();
+  else if (!adoptionButton.hidden) openAdoption();
   else enterNearbyBooth();
 });
+
+function openAdoption() {
+  if (adoptionButton.hidden || robotSession.current || panel.open || seating || moving || guideChat?.dialog.open) return;
+  const adoption = current.room.adoption;
+  openPanel('동행 로봇 분양');
+  body.append(createAdoptionForm(id => {
+    if (!robotSession.adopt(id)) return;
+    adoption.sync(id);
+    adoptionButton.hidden = true;
+    enableCompanion(adoption.departure(id));
+    panel.close();
+  }));
+}
+
+function enableCompanion(departure) {
+  const { id, hidden } = robotSession.current;
+  const character = getRobotCharacter(id);
+  world.setCompanion(character, hidden, departure);
+  guideChat = createGuideChat({
+    character,
+    isCompanionHidden: () => robotSession.current.hidden,
+    setCompanionHidden(value) {
+      robotSession.setHidden(value);
+      world.setCompanion(character, value);
+    },
+    readFloors: readGuideFloors,
+    getType: getVisitorType,
+    getFloor: () => current.id,
+    onOpen() {
+      if (panel.open || moving || seating) return false;
+      setPortal(null);
+      world.setActive(false);
+      return true;
+    },
+    onClose() { world.setActive(true); },
+  });
+  document.querySelector('main').append(guideChat.launcher, guideChat.dialog);
+}
 
 async function start() {
   const requested = import.meta.env.DEV && new URLSearchParams(location.search).get('floor');
@@ -251,10 +315,17 @@ async function start() {
     });
     installFloor(floor, id !== '1f');
     world.setActive(true);
+    if (robotSession.current) enableCompanion();
   } catch (error) {
     console.error(error);
     hint.textContent = '공간을 열지 못했습니다. WebGL 2 지원과 개발 콘솔을 확인한 뒤 새로고침해 주세요.';
   }
 }
+
+addEventListener('pagehide', event => {
+  if (event.persisted) return;
+  world?.dispose();
+  for (const { room } of rooms.values()) room.adoption?.dispose();
+});
 
 void start();

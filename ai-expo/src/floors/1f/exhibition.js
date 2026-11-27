@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { box, sign } from '../room.js';
+import { decorateRobotAdoption } from './robot-adoption.js';
 import { addRibbonSculpture } from './ribbon-sculpture.js';
 import { addCareerCafe } from './cafe-space.js';
 import { addHistoryWall } from './history-wall.js';
@@ -111,6 +112,7 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
   }
   const interviews = addInterviewNpcs(group);
   return {
+    adoption: decorateRobotAdoption(group, block),
     update: interviews.update,
     view(camera, position, active) {
       historyWall.view(camera, position, active);
