@@ -94,6 +94,11 @@ canvas.history-wall-hover, canvas.interview-npc-hover { cursor: pointer; }
 }
 .lobby-activity :is(button, select, input, a):focus-visible { outline: 2px solid #ffdcac; outline-offset: 3px; }
 .badge-form :is(button, select, input, a):focus-visible { outline-color: #a9400c; }
+.admission-ticket .ticket-option { border-color: #d6d0c8; }
+.admission-ticket .ticket-option:has(input:checked) { border-color: #b65421; }
+.admission-ticket .ticket-option small,
+.admission-ticket .ticket-result { color: #4c5159; }
+.admission-ticket :is(button, input):focus-visible { outline-color: #a9400c; }
 @media (min-width: 721px) {
   .badge-preview-area { position: sticky; top: .75rem; }
 }
