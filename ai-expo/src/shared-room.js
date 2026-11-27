@@ -3,6 +3,7 @@ import { box, sign } from './floors/room.js';
 import { createElevator } from './elevator.js';
 import { addKioskInteraction } from './kiosk-interaction.js';
 import { canWalk, contract, kioskSize, placeBooths, walkAreas } from './layout.js';
+import { createAmbientVisitors } from './ambient-visitors.js';
 
 export function createSharedRoom(id, floor) {
   const group = new THREE.Group();
@@ -41,7 +42,7 @@ export function createSharedRoom(id, floor) {
     }
   }
   const [entryX, , entryZ] = contract.firstFloor.entry;
-  return {
+  const room = {
     group, colliders, booths,
     seats: decoration?.seats,
     adoption: decoration?.adoption,
@@ -56,4 +57,9 @@ export function createSharedRoom(id, floor) {
     arrivalPitch: floor.arrivalPitch,
     spawn: id === '1f' ? { x: entryX, z: entryZ } : { x: arrivalX, z: arrivalZ },
   };
+  const ambient = createAmbientVisitors(room, id);
+  room.visitors = ambient.visitors;
+  room.update = (now, context) => { decoration?.update?.(now, context); ambient.update(now, context); };
+  room.leave = () => { ambient.leave(); decoration?.leave?.(); };
+  return room;
 }

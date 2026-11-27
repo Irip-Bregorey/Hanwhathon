@@ -60,6 +60,15 @@ export function createElevator(group, colliders, label, { anchor, doorWidth, doo
 
   let hovered = false;
   let escorting = false;
+  let ambientOpening = 0;
+  let playerOpening = 0;
+  function updateDoors() {
+    const opening = Math.max(ambientOpening, playerOpening);
+    doors.forEach((door, index) => {
+      const side = index === 0 ? -1 : 1;
+      door.position.x = x + side * (doorWidth / 4 + .86 * opening);
+    });
+  }
   return {
     x, z, barrier,
     cabin: { x, z: z - .9 },
@@ -70,15 +79,17 @@ export function createElevator(group, colliders, label, { anchor, doorWidth, doo
     setEscort(progress, opening) {
       escorting = progress > 0 || opening > 0;
       glow.visible = hovered || escorting;
-      doors.forEach((door, index) => {
-        const side = index === 0 ? -1 : 1;
-        door.position.x = x + side * (doorWidth / 4 + .86 * opening);
-      });
+      playerOpening = opening;
+      updateDoors();
       for (const { avatar, usherArm, side } of attendants) {
         avatar.rotation.y = Math.PI - side * (.13 + .24 * progress);
         usherArm.rotation.z = side * 1.18 * progress;
         usherArm.rotation.x = -.23 * progress;
       }
+    },
+    setAmbientOpening(value) {
+      ambientOpening = THREE.MathUtils.clamp(value, 0, 1);
+      updateDoors();
     },
   };
 }
