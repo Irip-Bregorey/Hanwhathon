@@ -29,11 +29,7 @@ test('favorites enforce five across floors, allow removal at capacity and persis
   assert.equal(updates, 7);
 });
 
-test('world heart billboards follow favorites on cached floors and dispose their resources', t => {
-  const savedDocument = globalThis.document;
-  t.after(() => { globalThis.document = savedDocument; });
-  const context = { beginPath() {}, moveTo() {}, bezierCurveTo() {}, fill() {}, stroke() {} };
-  globalThis.document = { createElement: () => ({ getContext: () => context }) };
+test('solid 3D hearts float above booths, follow favorites and dispose their resources', () => {
   const favorites = createBoothFavorites(() => undefined);
   const objects = [];
   const room = { booths: [{ ...booth(1), x: 2, z: -3 }], group: {
@@ -41,18 +37,25 @@ test('world heart billboards follow favorites on cached floors and dispose their
   } };
   const markers = createFavoriteMarkers(room, '2f', favorites);
   const [heart] = objects;
-  assert.equal(heart.isSprite, true, 'faces the camera from all approaches');
-  assert.deepEqual(heart.position.toArray(), [2, 4.1, -3]);
+  assert.equal(heart.isMesh, true);
+  heart.geometry.computeBoundingBox();
+  assert.ok(heart.geometry.boundingBox.max.z - heart.geometry.boundingBox.min.z > .2);
+  assert.equal(heart.material.color.getHexString(), 'ff6a13');
+  assert.equal(heart.material.map, null, 'no bitmap or white outline');
+  assert.deepEqual(heart.position.toArray(), [2, 5.1, -3]);
   assert.equal(heart.visible, false);
   favorites.toggle('3f', booth(1));
   assert.equal(heart.visible, false, 'another floor with the same ID is separate');
   favorites.toggle('2f', booth(1));
   assert.equal(heart.visible, true);
+  markers.update(1000);
+  assert.ok(heart.position.y > 5);
+  assert.notEqual(heart.rotation.y, 0);
   favorites.toggle('2f', booth(1));
   assert.equal(heart.visible, false);
   let disposed = 0;
   heart.material.addEventListener('dispose', () => disposed++);
-  heart.material.map.addEventListener('dispose', () => disposed++);
+  heart.geometry.addEventListener('dispose', () => disposed++);
   markers.dispose();
   assert.equal(objects.length, 0);
   assert.equal(disposed, 2);

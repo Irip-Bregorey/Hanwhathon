@@ -1,38 +1,39 @@
 import * as THREE from 'three';
 
-// Billboard hearts face the camera from every approach without becoming click targets.
-export function createFavoriteMarkers(room, floorId, favorites) {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 128;
-  const ctx = canvas.getContext('2d');
-  ctx.beginPath();
-  ctx.moveTo(64, 111);
-  ctx.bezierCurveTo(43, 93, 8, 68, 8, 39);
-  ctx.bezierCurveTo(8, 9, 44, 5, 64, 30);
-  ctx.bezierCurveTo(84, 5, 120, 9, 120, 39);
-  ctx.bezierCurveTo(120, 68, 85, 93, 64, 111);
-  ctx.fillStyle = '#ff6a13';
-  ctx.fill();
-  ctx.strokeStyle = '#fff9f4';
-  ctx.lineWidth = 5;
-  ctx.stroke();
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false });
+// A solid beveled heart has real depth, including when viewed from behind.
+export function createFavoriteMarkers(room, floorId, favorites, reducedMotion = false) {
+  const shape = new THREE.Shape();
+  shape.moveTo(0, .22);
+  shape.bezierCurveTo(-.22, .58, -.62, .45, -.53, .1);
+  shape.bezierCurveTo(-.48, -.1, -.2, -.32, 0, -.52);
+  shape.bezierCurveTo(.2, -.32, .48, -.1, .53, .1);
+  shape.bezierCurveTo(.62, .45, .22, .58, 0, .22);
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: .24, bevelEnabled: true, bevelThickness: .07, bevelSize: .05,
+    bevelSegments: 4, steps: 1, curveSegments: 24,
+  });
+  geometry.translate(0, 0, -.12);
+  const material = new THREE.MeshStandardMaterial({ color: '#ff6a13', roughness: .65, metalness: 0 });
   const markers = room.booths.map(booth => {
-    const heart = new THREE.Sprite(material);
-    heart.position.set(booth.x, 4.1, booth.z);
-    heart.scale.set(.95, .95, 1);
+    const heart = new THREE.Mesh(geometry, material);
+    heart.position.set(booth.x, 5.1, booth.z);
     room.group.add(heart);
     return { booth, heart };
   });
   function sync() { markers.forEach(({ booth, heart }) => { heart.visible = favorites.has(floorId, booth); }); }
   sync();
   const unsubscribe = favorites.subscribe(sync);
-  return { dispose() {
+  return { update(now) {
+    if (reducedMotion) return;
+    markers.forEach(({ heart }, index) => {
+      if (!heart.visible) return;
+      heart.position.y = 5.1 + Math.sin(now * .0015 + index) * .12;
+      heart.rotation.y = now * .0004;
+    });
+  }, dispose() {
     unsubscribe();
     markers.forEach(({ heart }) => room.group.remove(heart));
     material.dispose();
-    texture.dispose();
+    geometry.dispose();
   } };
 }

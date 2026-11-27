@@ -31,7 +31,9 @@ const favoriteButton = button('♡', toggleFavorite, { hidden: true, className: 
 favoriteButton.setAttribute('aria-label', '부스 찜하기');
 const titleLine = element('div', '', { className: 'booth-title-line' });
 $('#panel-title').before(titleLine);
-titleLine.append($('#panel-title'), favoriteButton);
+const titleText = element('span', '');
+$('#panel-title').append(titleText, favoriteButton);
+titleLine.append($('#panel-title'));
 const favoriteStatus = element('span', '', { className: 'booth-favorite-status', hidden: true });
 favoriteStatus.setAttribute('role', 'status');
 titleLine.append(favoriteStatus);
@@ -104,7 +106,9 @@ async function loadFloor(id) {
   if (!rooms.has(id)) {
     const floor = await modules[`./floors/${id}/index.js`]();
     const room = createSharedRoom(id, floor);
-    const favoriteMarkers = createFavoriteMarkers(room, id, favorites);
+    const favoriteMarkers = createFavoriteMarkers(room, id, favorites, matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const updateRoom = room.update;
+    room.update = (now, context) => { updateRoom?.(now, context); favoriteMarkers.update(now); };
     rooms.set(id, { id, name: floor.name, careerCafeUrl: floor.careerCafeUrl, room, favoriteMarkers });
   }
   return rooms.get(id);
@@ -161,7 +165,7 @@ function openPanel(title, presentation = false) {
   favoriteBooth = null;
   favoriteButton.hidden = favoriteStatus.hidden = true;
   setPortal(null);
-  $('#panel-title').textContent = title;
+  titleText.textContent = title;
   panel.classList.toggle('presentation-dialog', presentation);
   body.replaceChildren();
   world.setActive(false);
