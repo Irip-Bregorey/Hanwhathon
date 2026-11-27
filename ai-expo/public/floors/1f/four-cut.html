@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5ef">
+  <title>한화네컷 | HANWHA UNIVERSE</title>
+  <link rel="stylesheet" href="./four-cut.css">
+  <script type="module" src="./four-cut.js"></script>
+</head>
+<body data-countdown-seconds="3" data-idle-reset-seconds="180">
+  <header class="masthead">
+    <a class="brand" href="../../?floor=1f">HANWHA <span>UNIVERSE</span></a>
+    <a class="back" href="../../?floor=1f">홈으로 돌아가기 <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <section id="intro" class="intro">
+      <div class="intro-copy">
+        <p class="eyebrow">HANWHA FOUR CUT</p>
+        <h1>우리의 순간을,<br><em>한화네컷으로.</em></h1>
+        <p class="subtitle">동기들과 함께하는 특별한 네 장의 기록</p>
+        <button class="primary" id="start">촬영 시작하기 <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="cover" aria-hidden="true">
+        <div class="orbit"></div>
+        <canvas id="cover-back" width="300" height="900"></canvas>
+        <canvas id="cover-front" width="300" height="900"></canvas>
+      </div>
+    </section>
+
+    <section id="shoot" class="shoot" hidden aria-labelledby="shoot-title">
+      <div class="stage-heading">
+        <div><p class="eyebrow">HANWHA FOUR CUT</p><h2 id="shoot-title" tabindex="-1">함께 카메라를 봐 주세요</h2></div>
+        <div class="shot-progress"><strong id="progress">PHOTO 01 / 04</strong><p id="shot-label"></p></div>
+      </div>
+      <div class="shoot-layout">
+        <div class="viewfinder">
+          <video id="camera" autoplay muted playsinline aria-label="카메라 실시간 미리보기"></video>
+          <div class="guide" aria-hidden="true"></div>
+          <span id="countdown" aria-hidden="true"></span>
+          <div id="flash" aria-hidden="true"></div>
+        </div>
+        <ol id="shots" aria-label="촬영한 사진">
+          <li>1</li><li>2</li><li>3</li><li>4</li>
+        </ol>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+      <div class="actions">
+        <button id="capture" class="primary" disabled>촬영하기</button>
+        <button id="retry" class="primary" hidden>카메라 다시 켜기</button>
+        <button id="switch" hidden>카메라 전환</button>
+        <button id="stop" hidden>촬영 중단</button>
+        <button id="redo" hidden>처음부터 다시 촬영</button>
+        <button id="cancel">처음으로</button>
+      </div>
+    </section>
+
+    <section id="printing" class="printing" hidden aria-labelledby="print-title">
+      <p class="eyebrow">PRINTING YOUR HANWHA MOMENT</p>
+      <h2 id="print-title" tabindex="-1">우리의 추억을 인화하고 있어요.</h2>
+      <progress id="print-progress" max="4" value="0" aria-label="인화 진행 상태"></progress>
+      <p id="print-status" role="status">인화 준비 중</p>
+      <div class="printer" aria-hidden="true">
+        <div class="printer-body"><span>HANWHA FOUR CUT</span><i></i></div>
+        <div class="paper"><canvas id="print-strip" width="400" height="1200"></canvas></div>
+      </div>
+    </section>
+
+    <section id="review" class="review" hidden aria-labelledby="review-title">
+      <p class="eyebrow">HANWHA FOUR CUT</p>
+      <h2 id="review-title" tabindex="-1">다시 찍을 사진을 골라 주세요</h2>
+      <ol id="review-shots"></ol>
+      <div class="actions">
+        <button id="review-done" class="primary">프레임 선택으로 돌아가기</button>
+        <button id="review-restart">처음부터 다시 촬영</button>
+        <button id="review-home">처음으로</button>
+      </div>
+    </section>
+
+    <section id="result" class="result" hidden aria-labelledby="result-title">
+      <div class="result-heading">
+        <p class="eyebrow">HANWHA FOUR CUT</p>
+        <h2 id="result-title" tabindex="-1">어떤 프레임으로 추억을 남길까요?</h2>
+      </div>
+      <div class="result-preview">
+        <canvas id="preview" width="1200" height="3600" role="img" aria-label="선택한 프레임의 네컷 사진"></canvas>
+      </div>
+      <div class="result-copy">
+        <fieldset id="frame-picker"><legend>프레임을 골라 주세요</legend><div id="frames"></div></fieldset>
+        <div class="actions">
+          <button id="download" class="primary">사진 저장하기</button>
+          <button id="restart">다시 촬영하기</button>
+          <button id="result-home">처음으로</button>
+        </div>
+        <p id="save-status" role="status"></p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

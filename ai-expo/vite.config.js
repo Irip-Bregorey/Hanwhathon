@@ -27,11 +27,24 @@ export default defineConfig(({ mode }) => {
     middlewares.use('/api/ask', ask);
     middlewares.use('/api/robot-guide', robotGuide);
   };
+  const configureCafe = async ({ config, middlewares, httpServer }) => {
+    if ((process.env.VITE_CAREER_CAFE_URL ?? local.VITE_CAREER_CAFE_URL)?.trim()) return;
+    const { createCafe } = await import('./src/floors/1f/career-cafe/server.mjs');
+    const mount = `${config.base}career-cafe`;
+    const database = process.env.DATABASE_PATH || fileURLToPath(new URL('./src/floors/1f/career-cafe/cafe.sqlite', import.meta.url));
+    const cafe = createCafe({ database, env: 'development', basePath: mount, universe: `${config.base}?floor=1f` });
+    const handle = cafe.listeners('request')[0];
+    middlewares.use(mount, (req, res) => handle(req, res));
+    httpServer?.once('close', () => cafe.close());
+  };
   return {
     build: { rollupOptions: { input: {
       index: fileURLToPath(new URL('./index.html', import.meta.url)),
       legacy: fileURLToPath(new URL('./legacy.html', import.meta.url)),
     } } },
-    plugins: [{ name: 'expo-guide-api', configureServer: configure, configurePreviewServer: configure }],
+    plugins: [
+      { name: 'expo-guide-api', configureServer: configure, configurePreviewServer: configure },
+      { name: 'expo-career-cafe', configureServer: configureCafe, configurePreviewServer: configureCafe },
+    ],
   };
 });

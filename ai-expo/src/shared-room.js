@@ -57,6 +57,7 @@ export function createSharedRoom(id, floor) {
     arrivalPitch: floor.arrivalPitch,
     spawn: id === '1f' ? { x: entryX, z: entryZ } : { x: arrivalX, z: arrivalZ },
   };
+  if (id === '1f') return { ...room, visitors: [] };
   const ambient = createAmbientVisitors(room, id);
   room.visitors = ambient.visitors;
   room.update = (now, context) => { decoration?.update?.(now, context); ambient.update(now, context); };

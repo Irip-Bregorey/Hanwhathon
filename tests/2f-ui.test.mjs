@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import data from '../ai-expo/public/floors/2f/companies.json' with { type: 'json' };
 import allocation from '../ai-expo/public/floors/2f/divisions.json' with { type: 'json' };
+import editorial from '../ai-expo/public/floors/2f/division-content.json' with { type: 'json' };
 
 // A small DOM fixture tests the production event/review modules without pretending
 // to be a browser. CSS layout, WebGL and native keyboard/touch still require QA.
@@ -31,7 +32,7 @@ function fixture(t, search) {
   Object.assign(globalThis, {
     document, location: { search, reload() {} }, window: { close() { closed++; } },
     matchMedia: () => ({ matches: true }), addEventListener() {},
-    fetch: async url => { requests.push(url); return { ok: true, json: async () => url === './divisions.json' ? allocation : data }; },
+    fetch: async url => { requests.push(url); return { ok: true, json: async () => url === './divisions.json' ? allocation : url === './division-content.json' ? editorial : data }; },
   });
   return { document, requests, get closed() { return closed; } };
 }
@@ -119,7 +120,7 @@ test('review UI switches both companies across all four distinct manuscripts and
     const event = descendants(root).find(node => node.className === 'event-link');
     assert.ok(event.href.includes('division=' + division.id));
   }
-  assert.deepEqual(ui.requests, ['./companies.json', './divisions.json']);
+  assert.deepEqual(ui.requests, ['./companies.json', './divisions.json', './division-content.json']);
 });
 
 test('unknown event company has a readable retry instead of the wrong company game', async t => {

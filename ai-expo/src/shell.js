@@ -22,6 +22,7 @@ const boothButton = $('#booth');
 const adoptionButton = button('분양받기', openAdoption, { hidden: true });
 boothButton.after(adoptionButton);
 const robotSession = createRobotSession();
+const careerCafeEntry = $('#career-cafe-entry');
 const ticketStatus = element('span', '', { className: 'visitor-ticket-status' });
 ticketStatus.setAttribute('role', 'status');
 $('#location').after(ticketStatus);
@@ -74,7 +75,7 @@ async function readGuideFloors() {
 async function loadFloor(id) {
   if (!rooms.has(id)) {
     const floor = await modules[`./floors/${id}/index.js`]();
-    rooms.set(id, { id, name: floor.name, room: createSharedRoom(id, floor) });
+    rooms.set(id, { id, name: floor.name, careerCafeUrl: floor.careerCafeUrl, room: createSharedRoom(id, floor) });
   }
   return rooms.get(id);
 }
@@ -87,6 +88,9 @@ function installFloor(floor, arriving) {
   world.setRoom(floor.room, arriving);
   const { label } = contract.floors.find(item => item.id === floor.id);
   $('#location').textContent = `${label} · ${floor.name}`;
+  careerCafeEntry.hidden = !floor.careerCafeUrl;
+  if (floor.careerCafeUrl) careerCafeEntry.href = floor.careerCafeUrl;
+  else careerCafeEntry.removeAttribute('href');
   updateTicketStatus();
 }
 
@@ -257,7 +261,7 @@ function enterNearbyBooth() {
 lift.addEventListener('click', () => openLift());
 boothButton.addEventListener('click', enterNearbyBooth);
 addEventListener('keydown', event => {
-  if (event.code !== 'KeyE' || guideChat?.dialog.open || event.repeat || event.altKey || event.ctrlKey || event.metaKey || panel.open || moving) return;
+  if (event.code !== 'KeyE' || event.repeat || event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]') || moving) return;
   if (!lift.disabled) openLift();
   else if (!adoptionButton.hidden) openAdoption();
   else enterNearbyBooth();
