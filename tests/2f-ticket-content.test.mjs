@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import data from '../ai-expo/public/floors/2f/companies.json' with { type: 'json' };
+import { placeDivisionBooths } from '../ai-expo/src/floors/2f/divisions.js';
+import { getVisitorType, setVisitorType, resolveVisitorSlides, visitorTypes } from '../ai-expo/src/visitor-ticket.js';
+import { ticketActivity } from '../ai-expo/src/floors/1f/activities.js';
+
+class Element {
+  constructor(tag) { this.tagName = tag; this.children = []; this.listeners = {}; }
+  append(...nodes) { this.children.push(...nodes); }
+  replaceChildren(...nodes) { this.children = nodes; }
+  setAttribute() {}
+  addEventListener(name, callback) { this.listeners[name] = callback; }
+  focus() {}
+}
+function find(root, predicate) {
+  if (predicate(root)) return root;
+  for (const child of root.children) { const match = find(child, predicate); if (match) return match; }
+}
+
+test('1F ticket issuance and changes drive all nine cached 2F booth decks and survive session reloads', async t => {
+  const savedDocument = globalThis.document;
+  const savedStorage = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
+  t.after(() => {
+    globalThis.document = savedDocument;
+    if (savedStorage) Object.defineProperty(globalThis, 'sessionStorage', savedStorage);
+    else delete globalThis.sessionStorage;
+  });
+  const values = new Map();
+  Object.defineProperty(globalThis, 'sessionStorage', { configurable: true,
+    value: { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) } });
+  globalThis.document = { createElement: tag => new Element(tag) };
+  const booths = placeDivisionBooths();
+  const snapshots = new Map();
+  for (const type of Object.keys(visitorTypes)) {
+    const activity = ticketActivity.render({ visitorTicket: { types: visitorTypes, getType: getVisitorType, issue: setVisitorType },
+      returnToSlides() {}, closeBooth() {} });
+    const form = find(activity, node => node.tagName === 'form');
+    form.listeners.change({ target: { value: type } });
+    form.listeners.submit({ preventDefault() {} });
+    assert.equal(getVisitorType(), type);
+    const reloaded = await import('../ai-expo/src/visitor-ticket.js?2f-reload=' + type);
+    assert.equal(reloaded.getVisitorType(), type, 'same session after reloading');
+    assert.deepEqual([...values.keys()], ['hanwha-universe:visitor-type'], 'uses only the common storage key');
+    for (const booth of booths) {
+      const company = data.companies.find(company => company.id === booth.companyId);
+      const profileId = type === 'new-hire' ? 'newcomer' : type;
+      const profile = company.profiles[profileId];
+      const slides = resolveVisitorSlides(booth, getVisitorType());
+      assert.equal(slides.length, 14);
+      assert.equal(slides[0].title, profile.title);
+      assert.equal(slides[0].summary, profile.summary);
+      assert.ok(slides[0].points.some(point => point.title.includes(booth.division.name)));
+      profile.cards.forEach((card, index) => assert.equal(slides[index + 1].summary, card.text));
+      profile.faqs.forEach((faq, index) => assert.equal(slides[index + 4].summary, faq.answer));
+      assert.equal(slides[7].source.url, company.sources.find(source => source.id === profile.cta.source).url);
+      assert.equal(slides[8].title, booth.name, 'common division introduction remains available');
+      const event = new URL(slides.at(-1).source.url, 'http://local');
+      assert.equal(event.searchParams.get('division'), booth.id);
+      assert.equal(event.searchParams.get('type'), profileId);
+      assert.ok(slides.slice(0, 8).every(slide => slide.source.url.startsWith('https://')));
+      const previous = snapshots.get(booth.id);
+      if (previous) assert.notEqual(slides[0].summary, previous);
+      snapshots.set(booth.id, slides[0].summary);
+    }
+    const fourth = (await import('../ai-expo/src/floors/4f/index.js')).default;
+    const insurance = fourth.booths.find(booth => booth.id === 'hanwha-general-insurance');
+    assert.ok(resolveVisitorSlides(insurance, getVisitorType())[0].title);
+    assert.equal(getVisitorType(), type, 'visiting another floor preserves selection');
+    assert.equal(resolveVisitorSlides(booths[0], getVisitorType())[0].summary,
+      data.companies[0].profiles[type === 'new-hire' ? 'newcomer' : type].summary);
+  }
+});
+
+test('2F direct entry and invalid ticket IDs keep common descriptions with the 1F reception hint', () => {
+  for (const booth of placeDivisionBooths()) {
+    assert.deepEqual(Object.keys(booth.slidesByVisitorType), Object.keys(visitorTypes));
+    for (const type of [null, undefined, 'invalid', 'newcomer']) {
+      const slides = resolveVisitorSlides(booth, type);
+      assert.equal(slides.length, 6);
+      assert.equal(slides[0].title, booth.name);
+      assert.match(slides[0].note, /1F 리셉션/);
+    }
+    assert.equal(new Set(Object.values(booth.slidesByVisitorType).map(slides => slides[0].title)).size, 4);
+  }
+});
