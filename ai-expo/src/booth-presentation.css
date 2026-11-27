@@ -7,6 +7,14 @@
 }
 .presentation-dialog .panel-top { border: 0; padding-bottom: .7rem; }
 .presentation-dialog .panel-top h2 { color: #172a43; }
+.panel-top #panel-title { flex: 0 1 auto; }
+.booth-title-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .35rem .6rem; flex: 1; min-width: 0; }
+.booth-title-line .booth-favorite-status { grid-column: 1 / -1; }
+.panel-top #close { margin-left: auto; }
+.booth-favorite { color: #ff6a13; background: #fff4e9; border: 1px solid #ffd0af; font-size: 1.8rem; line-height: 1; min-width: 2.75rem; min-height: 2.75rem; padding: .35rem; }
+.booth-favorite[aria-pressed=true] { background: #ffe4d0; color: #e95800; }
+.booth-favorite:focus-visible { outline: 3px solid #ff6a13; outline-offset: 3px; }
+.booth-favorite-status { font-size: .85rem; color: #5c4b40; max-width: 19rem; }
 .visitor-ticket-status { display: block; margin-top: .3rem; color: #33485f; font-size: .82rem; }
 .booth-presentation { display: grid; gap: .85rem; }
 .presentation-visitor { margin: 0; color: #33485f; font-weight: 750; }

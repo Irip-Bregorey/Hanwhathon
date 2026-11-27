@@ -9,6 +9,8 @@ import { getRobotCharacter } from './robot-characters.js';
 import { createRobotSession } from './robot-session.js';
 import { createBoothPresentation } from './booth-presentation.js';
 import { getVisitorType, resolveVisitorSlides, setVisitorType, visitorTypes } from './visitor-ticket.js';
+import { createBoothFavorites, favoriteLimit } from './booth-favorites.js';
+import { createFavoriteMarkers } from './favorite-markers.js';
 
 const modules = import.meta.glob('./floors/*/index.js', { import: 'default' });
 const rooms = new Map();
@@ -22,6 +24,32 @@ const boothButton = $('#booth');
 const adoptionButton = button('분양받기', openAdoption, { hidden: true });
 boothButton.after(adoptionButton);
 const robotSession = createRobotSession();
+const favorites = createBoothFavorites();
+let favoriteBooth;
+let favoriteFloor;
+const favoriteButton = button('♡', toggleFavorite, { hidden: true, className: 'booth-favorite' });
+favoriteButton.setAttribute('aria-label', '부스 찜하기');
+const titleLine = element('div', '', { className: 'booth-title-line' });
+$('#panel-title').before(titleLine);
+titleLine.append($('#panel-title'), favoriteButton);
+const favoriteStatus = element('span', '', { className: 'booth-favorite-status', hidden: true });
+favoriteStatus.setAttribute('role', 'status');
+titleLine.append(favoriteStatus);
+function syncFavoriteButton() {
+  if (!favoriteBooth) return;
+  const selected = favorites.has(favoriteFloor, favoriteBooth);
+  favoriteButton.textContent = selected ? '♥' : '♡';
+  favoriteButton.setAttribute('aria-pressed', String(selected));
+  favoriteButton.setAttribute('aria-label', favoriteBooth.name + (selected ? ' 찜 해제' : ' 찜하기'));
+  favoriteStatus.textContent = `찜 ${favorites.list().length}/${favoriteLimit}`;
+}
+function toggleFavorite() {
+  if (!favoriteBooth) return;
+  const result = favorites.toggle(favoriteFloor, favoriteBooth);
+  syncFavoriteButton();
+  if (!result.ok) favoriteStatus.textContent = '최대 5개까지 찜할 수 있어요. 기존 찜을 해제해 주세요.';
+  else favoriteStatus.textContent += result.selected ? ' · 찜했어요' : ' · 해제했어요';
+}
 const careerCafeEntry = $('#career-cafe-entry');
 const ticketStatus = element('span', '', { className: 'visitor-ticket-status' });
 ticketStatus.setAttribute('role', 'status');
@@ -75,7 +103,9 @@ async function readGuideFloors() {
 async function loadFloor(id) {
   if (!rooms.has(id)) {
     const floor = await modules[`./floors/${id}/index.js`]();
-    rooms.set(id, { id, name: floor.name, careerCafeUrl: floor.careerCafeUrl, room: createSharedRoom(id, floor) });
+    const room = createSharedRoom(id, floor);
+    const favoriteMarkers = createFavoriteMarkers(room, id, favorites);
+    rooms.set(id, { id, name: floor.name, careerCafeUrl: floor.careerCafeUrl, room, favoriteMarkers });
   }
   return rooms.get(id);
 }
@@ -128,6 +158,8 @@ function updatePosition(position, walking) {
 }
 
 function openPanel(title, presentation = false) {
+  favoriteBooth = null;
+  favoriteButton.hidden = favoriteStatus.hidden = true;
   setPortal(null);
   $('#panel-title').textContent = title;
   panel.classList.toggle('presentation-dialog', presentation);
@@ -224,6 +256,10 @@ function openBooth(booth = nearbyBooth) {
   const type = getVisitorType();
   const presentation = Boolean(slides?.length || booth.interaction || activity);
   openPanel(booth.name, presentation);
+  favoriteBooth = booth;
+  favoriteFloor = current.id;
+  favoriteButton.hidden = favoriteStatus.hidden = false;
+  syncFavoriteButton();
   const selectedSlides = resolveVisitorSlides(booth, type);
   if (presentation) {
     body.append(boothPresentation(booth, type, selectedSlides));
@@ -294,6 +330,7 @@ function enableCompanion(departure) {
     readFloors: readGuideFloors,
     getType: getVisitorType,
     getFloor: () => current.id,
+    getFavorites: () => favorites.list(),
     onOpen() {
       if (panel.open || moving || seating) return false;
       setPortal(null);
@@ -325,6 +362,7 @@ async function start() {
 addEventListener('pagehide', event => {
   if (event.persisted) return;
   world?.dispose();
+  for (const floor of rooms.values()) floor.favoriteMarkers.dispose();
   for (const { room } of rooms.values()) room.adoption?.dispose();
 });
 
