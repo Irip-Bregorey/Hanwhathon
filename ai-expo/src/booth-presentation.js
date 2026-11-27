@@ -16,12 +16,20 @@ export function createBoothPresentation(introduction, {
   slide.setAttribute('aria-labelledby', heading.id);
   const summary = element('p', '', { className: 'presentation-summary' });
   const points = element('ul', '', { className: 'presentation-points' });
+  const figure = element('figure', '', { className: 'presentation-figure', hidden: true });
+  const picture = element('img', '', { loading: 'lazy', decoding: 'async', width: 1200, height: 480 });
+  const caption = element('figcaption', '');
+  figure.append(picture, caption);
+  picture.addEventListener('error', () => {
+    picture.hidden = true;
+    caption.textContent = '이미지를 불러오지 못했습니다. 아래 설명과 공식 자료를 확인해 주세요.';
+  });
   const source = element('a', '', { className: 'presentation-source' });
   source.target = '_blank';
   source.rel = 'noopener noreferrer';
   const note = element('p', '', { className: 'presentation-note', hidden: true });
   const activityArea = element('section', '', { className: 'presentation-activity', hidden: true });
-  slide.append(heading, summary, points, source, note, activityArea);
+  slide.append(heading, summary, figure, points, source, note, activityArea);
 
   const controls = element('nav', '', { className: 'presentation-controls' });
   controls.setAttribute('aria-label', '슬라이드 이동');
@@ -54,11 +62,24 @@ export function createBoothPresentation(introduction, {
     current = index;
     heading.textContent = data.title;
     summary.textContent = data.summary;
+    slide.classList.toggle('presentation-cardnews', data.layout === 'cardnews');
+    slide.classList.toggle('presentation-faq', data.layout === 'faq');
+    figure.hidden = !data.image;
+    if (data.image) {
+      picture.hidden = false;
+      picture.alt = data.image.alt;
+      picture.src = data.image.src;
+      caption.textContent = data.image.caption ?? '';
+    } else picture.removeAttribute('src');
     note.textContent = data.note ?? '';
     note.hidden = !data.note;
-    points.replaceChildren(...data.points.map(({ title, text }) => {
+    points.replaceChildren(...data.points.map(({ title, text, source }) => {
       const point = element('li', '');
       point.append(element('strong', title), element('span', text));
+      if (source) {
+        const link = element('a', source.label, { href: source.url, target: '_blank', rel: 'noopener noreferrer', className: 'presentation-point-source' });
+        point.append(link);
+      }
       return point;
     }));
     points.hidden = data.points.length === 0;
