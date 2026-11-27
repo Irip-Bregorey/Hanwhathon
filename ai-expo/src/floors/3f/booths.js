@@ -7,6 +7,8 @@ import hanwhaEngine from './content/hanwha-engine.json' with { type: 'json' };
 import hanwhaAdvancedMaterials from './content/hanwha-advanced-materials.json' with { type: 'json' };
 import hanwhaTotalenergies from './content/hanwha-totalenergies.json' with { type: 'json' };
 import yeocheonNcc from './content/yeocheon-ncc.json' with { type: 'json' };
+import { createAudienceSlides } from '../../audience-slides.js';
+import { audienceExamples } from './audience-content.js';
 
 export const companies = [hanwhaEnergy, qcells, hanwhaImpact, hanwhaPower, hanwhaOcean, hanwhaEngine, hanwhaAdvancedMaterials, hanwhaTotalenergies, yeocheonNcc];
 const eventLabels = [
@@ -28,7 +30,6 @@ export const booths = companies.map(({ id, name, zone, theme, exhibit, common, p
     slide('회사 소개', name, theme, common.summary, common.cards.slice(0, 2), companySource),
     slide('전시 관람', name, '사례와 기초 용어', exhibit, common.cards.slice(2), caseSource),
     slide('공통 FAQ', name, '자주 묻는 질문', '', common.faq, companySource),
-    slide('입장권 안내', name, '1F 안내데스크', '방문 유형별 안내는 1F 안내데스크의 공통 입장권이 연결되면 이용할 수 있습니다.', [], null),
     event,
   ];
   const profileSlides = Object.fromEntries(Object.entries(profiles).map(([profile, item]) => [
@@ -40,5 +41,13 @@ export const booths = companies.map(({ id, name, zone, theme, exhibit, common, p
       event,
     ],
   ]));
-  return { id, name, zone, theme, content: common.summary, slides, profileSlides };
+  const [example, job, task] = audienceExamples[id];
+  const tailored = createAudienceSlides({ name, summary: common.summary, example, job, task,
+    observation: profiles.visitor.cards[1].text,
+    term: [profiles.visitor.cards[2].title.replace('기초 용어 · ', ''), profiles.visitor.cards[2].text +
+      (id === 'hanwha-ocean' ? ' 선박의 크기뿐 아니라 어떤 화물을 운송하는지 구분하는 이름입니다.' : '')],
+    workflow: profiles.newHire.summary + ' ' + profiles.newHire.cards.map(card => card.text).join(' '),
+    source: companySource, career: profiles.jobseeker.action });
+  return { id, name, zone, theme, content: common.summary, slides: slides.map(item => ({ ...item, layout: item.chapter.includes('FAQ') ? 'faq' : 'cardnews' })), profileSlides,
+    slidesByVisitorType: { ...profileSlides, 'new-hire': profileSlides.newHire, ...tailored } };
 });

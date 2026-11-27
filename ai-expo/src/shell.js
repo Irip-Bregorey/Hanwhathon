@@ -9,7 +9,7 @@ import { getRobotCharacter } from './robot-characters.js';
 import { createRobotSession } from './robot-session.js';
 import { createBoothPresentation } from './booth-presentation.js';
 import { getVisitorType, receptionTicketTypes, resolveVisitorSlides, setVisitorType, visitorTypes } from './visitor-ticket.js';
-import { createBoothFavorites, favoriteLimit } from './booth-favorites.js';
+import { createBoothFavorites, favoriteLimit, canFavoriteFloor } from './booth-favorites.js';
 import { createFavoriteMarkers } from './favorite-markers.js';
 
 const modules = import.meta.glob('./floors/*/index.js', { import: 'default' });
@@ -327,9 +327,9 @@ function openBooth(booth = nearbyBooth) {
   const type = getVisitorType();
   const presentation = Boolean(slides?.length || booth.interaction || activity);
   openPanel(booth.name, presentation);
-  favoriteBooth = booth;
+  favoriteBooth = canFavoriteFloor(current.id) ? booth : null;
   favoriteFloor = current.id;
-  favoriteButton.hidden = favoriteStatus.hidden = false;
+  favoriteButton.hidden = favoriteStatus.hidden = !favoriteBooth;
   syncFavoriteButton();
   alignFavoriteWithTitle();
   const selectedSlides = resolveVisitorSlides(booth, type);
