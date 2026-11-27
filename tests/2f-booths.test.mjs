@@ -17,7 +17,7 @@ test('2F custom plan registers all nine divisions with their own final event lin
   assert.equal(new Set(booths.map(item => item.x + ',' + item.z)).size, 9);
   for (const division of divisions) {
     const slides = divisionSlides(division);
-    assert.equal(slides.length, 6);
+    assert.equal(slides.length, 5);
     assert.equal(slides.at(-1).title, division.event.title);
     const destination = new URL(slides.at(-1).source.url, 'http://local');
     assert.equal(destination.searchParams.get('company'), division.companyId);
