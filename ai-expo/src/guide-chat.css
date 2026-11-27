@@ -135,3 +135,11 @@
 .personal-share-card { background: #192d46; color: white; border-color: #e65b16; }
 .personal-share textarea { width: 100%; min-width: 0; font: inherit; }
 .booth-journal { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin: .5rem 0; }
+
+#hud .robot-adopt-action {
+  min-height: 44px;
+  background: #fff1e3;
+  color: #723208;
+  border-color: #ed8948;
+}
+.robot-adopt-icon { margin-inline-end: .4rem; color: #b34c16; }

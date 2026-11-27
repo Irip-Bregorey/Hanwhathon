@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import data from '../ai-expo/public/floors/2f/companies.json' with { type: 'json' };
 import editorial from '../ai-expo/public/floors/2f/division-content.json' with { type: 'json' };
 import { placeDivisionBooths } from '../ai-expo/src/floors/2f/divisions.js';
-import { getVisitorType, setVisitorType, resolveVisitorSlides, visitorTypes } from '../ai-expo/src/visitor-ticket.js';
+import { getVisitorType, receptionTicketTypes, setVisitorType, resolveVisitorSlides, visitorTypes } from '../ai-expo/src/visitor-ticket.js';
 import { ticketActivity } from '../ai-expo/src/floors/1f/activities.js';
 
 class Element {
@@ -19,6 +19,34 @@ function find(root, predicate) {
   if (predicate(root)) return root;
   for (const child of root.children) { const match = find(child, predicate); if (match) return match; }
 }
+
+test('first admission offers only the two reception tickets and confirms the previous selection on reconnect', t => {
+  const savedDocument = globalThis.document;
+  t.after(() => { globalThis.document = savedDocument; });
+  globalThis.document = { createElement: tag => new Element(tag) };
+  let type = null;
+  let admissions = 0;
+  const render = () => ticketActivity.render({
+    admission: true,
+    visitorTicket: { types: receptionTicketTypes, getType: () => type, issue: id => { type = id; } },
+    closeBooth() { admissions++; },
+  });
+  const form = find(render(), node => node.tagName === 'form');
+  assert.deepEqual(form.children[0].children.slice(1).map(label => label.children[0].value), ['jobseeker', 'visitor']);
+  assert.equal(find(form, node => node.type === 'submit').disabled, true);
+  const event = { preventDefault() {} };
+  form.listeners.change({ target: { value: 'customer' } });
+  form.listeners.submit(event);
+  assert.equal(admissions, 0);
+  form.listeners.change({ target: { value: 'visitor' } });
+  form.listeners.submit(event);
+  assert.equal(type, 'visitor');
+  assert.equal(admissions, 1);
+  const refreshed = find(render(), node => node.tagName === 'form');
+  assert.equal(find(refreshed, node => node.type === 'submit').disabled, false);
+  refreshed.listeners.submit(event);
+  assert.equal(admissions, 2);
+});
 
 test('1F ticket issuance and changes drive all nine cached 2F booth decks and survive session reloads', async t => {
   const savedDocument = globalThis.document;

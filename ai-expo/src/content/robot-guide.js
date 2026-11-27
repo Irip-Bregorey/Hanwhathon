@@ -1,6 +1,6 @@
-import { visitorTypes } from '../visitor-ticket.js';
+import { receptionTicketTypes, visitorTypes } from '../visitor-ticket.js';
 
-export const ticketHelp = '1F 로비 입구에서 오른쪽 앞의 리셉션 데스크로 가세요. 착석 후 목차에서 ‘입장권 발급’ → ‘입장권 선택하기’를 열고 유형을 고른 뒤 발급 또는 변경을 누르세요. 현재 유형은 화면 상단에 표시돼요.';
+export const ticketHelp = '접속하면 1F 리셉션으로 자동 이동해 취업준비생과 단순방문객 중 하나를 선택해요. 입장 후 유형을 바꾸려면 1F 리셉션의 ‘입장권 발급’ 메뉴를 열어 주세요.';
 const elevatorHelp = '주황색 바닥 안내선이 이어지는 엘리베이터 문 앞으로 가세요. 엘리베이터 버튼이 활성화되면 누르거나 E 키를 눌러 층을 고르세요.';
 const boothHelp = '부스에 가까이 가서 멈추세요. 착석 안내가 뜨는 부스에서는 ‘착석하기’를 누르면 소개자료가 열려요. 착석 안내가 없는 부스는 가까이에서 ‘부스 보기’ 또는 E 키를 사용하세요.';
 
@@ -12,7 +12,7 @@ const topics = [
   { id: 'adoption', answer: '1F에서 엘리베이터를 정면으로 볼 때 왼쪽에 있는 동행 로봇 분양소로 가세요. 가까이에서 ‘분양받기’를 누르고 로봇 한 대를 골라 ‘분양 확정’을 누르세요.', sources: ['ai-expo/src/floors/1f/robot-adoption.js'] },
   { id: 'robot-hide', answer: '오른쪽 아래 로봇 얼굴을 눌러 채팅창을 열고 ‘동행 로봇 숨기기’를 누르세요. 채팅은 계속 사용할 수 있어요.', sources: ['ai-expo/src/guide-chat.js'] },
   { id: 'robot-show', answer: '채팅창에서 ‘동행 로봇 표시’를 누르세요. 로봇이 지금 있는 위치 근처에서 다시 따라와요.', sources: ['ai-expo/src/guide-chat.js'] },
-  { id: 'start', answer: '1F 입구에서 오른쪽 앞 리셉션 데스크를 둘러보세요. 입장권을 선택하면 유형별 자료가 등록된 부스에서 맞춤 소개를 볼 수 있어요. 엘리베이터로 산업 존을 둘러보거나 같은 층의 포토부스로 이동하세요.', sources: ['docs/booths/1f/reception.md'] },
+  { id: 'start', answer: ticketHelp + ' 엘리베이터로 산업 존을 둘러보거나 같은 층의 포토부스로 이동하세요.', sources: ['ai-expo/src/shell.js'] },
   { id: 'controls', answer: 'PC에서는 바닥 클릭으로 이동, 드래그로 시점 회전, 휠로 확대·축소해요. 모바일에서는 바닥을 탭해 이동하고 한 손가락을 드래그해 시점을 돌려요. 시설 이용은 화면 버튼을 누르세요. 핀치 확대와 WASD 이동은 이 탐험 화면에서 지원하지 않아요.', sources: ['ai-expo/src/world.js'] },
   { id: 'booth', answer: boothHelp + ' 앉은 직후에는 소개자료가 열릴 때까지 잠시 기다리세요.', sources: ['ai-expo/src/shell.js', 'ai-expo/src/world.js'] },
   { id: 'slides', answer: '소개자료의 목차에서 원하는 장을 누르세요. 아래 ‘이전’과 ‘다음’으로 한 장씩 이동하고, 화면에 표시된 공식 자료 링크에서 출처를 확인할 수 있어요.', sources: ['ai-expo/src/booth-presentation.js'] },
@@ -99,7 +99,7 @@ export function answerQuestion(question, { floors = [], type, previous, floorId 
   const q = smallTalk.greeting.test(raw) ? raw : normalize(text.replace(greetingPrefix, ''));
   const result = (answer, options) => ({ answer, ...options });
   if (!q) return result('층, 회사 또는 이용 방법을 입력해 주세요.');
-  if (smallTalk.greeting.test(q)) return result('안녕하세요! 전시장 안내를 도와드릴게요. 추천 질문으로 시작해 보세요.');
+  if (smallTalk.greeting.test(q)) return result('안녕하세요! 함께 둘러볼까요? 궁금한 점을 편하게 물어보세요.');
   if (smallTalk.thanks.test(q)) return result('천만에요! 전시를 둘러보다 궁금한 점이 생기면 물어보세요.');
   if (smallTalk.help.test(q)) return result('층과 부스 위치, 엘리베이터 이용, 입장권, 동행 로봇에 관해 물어볼 수 있어요.', {
     choices: ['5층에 뭐 있어?', '한화비전 몇 층이야?', '입장권 유형별 차이', '로봇 숨기는 법'],
@@ -130,18 +130,18 @@ export function answerQuestion(question, { floors = [], type, previous, floorId 
   const example = entries.find(({ booth }) => booth.id === 'hanwha-general-insurance' || booth.name === '한화손해보험');
   const onTicket = ticket.test(q) || (/안내데스크|리셉션/.test(q) && /발급|티켓|유형/.test(q)) || (requestedTypes.length && /바꾸|변경|차이|유형|같은부스|맞아|뭐가달라/.test(q));
   if (!onTicket && /층.*(?:직접접속|바로열|직접열)/.test(q)) {
-    return result('개발 서버에서 층을 바로 열어도 공통 소개와 체험을 이용할 수 있어요. 입장권을 발급하려면 엘리베이터에서 1F를 고르세요. ' + ticketHelp);
+    return result('1F 리셉션에서 입장한 뒤 엘리베이터로 원하는 층을 골라 주세요. ' + ticketHelp);
   }
   if (onTicket) {
-    const current = type ? `현재 입장권은 ${visitorTypes[type]}이에요.` : '현재 입장권은 미발급이에요. 공통 소개와 전시 체험은 이용할 수 있어요.';
+    const current = type ? `현재 입장권은 ${visitorTypes[type]}이에요.` : '현재 입장권은 미발급이에요.';
     if (/없이|안고르|미선택|없으면|없어도/.test(q)) {
-      return result('입장권 없이도 부스 공통 소개와 등록된 체험을 이용할 수 있어요. ' + ticketHelp);
+      return result('전시를 둘러보려면 리셉션에서 입장권을 먼저 선택해 주세요. ' + ticketHelp);
     }
     if (/어디|발급|뽑|받는|바꾸는법|변경방법|그대로|안바뀌|(?:바꾸|변경).*(?:어케|어떻게)/.test(q) && !/달라|차이|뭘볼|뭘봐/.test(q)) {
       return result(`${current} ${ticketHelp}` + (/그대로|안바뀌/.test(q) ? ' 자료를 닫고 다시 열어 보세요. 맞춤 자료가 등록된 부스에서만 첫 화면이 달라져요.' : ''));
     }
     if (/차이|달라|뭘볼|뭘봐|맞아|추천|종류|유형별|네가지|같은부스/.test(q)) {
-      const selected = requestedTypes.length ? requestedTypes : type && /내입장권/.test(q) ? [type] : Object.keys(visitorTypes);
+      const selected = requestedTypes.length ? requestedTypes : type && /내입장권/.test(q) ? [type] : Object.keys(receptionTicketTypes);
       const overview = selected.map(id => `${visitorTypes[id]}은 ${goals[id]}`).join(', ') + '에 맞아요.';
       const wantsFit = /나한테|나에게|맞아|추천/.test(q) && !/차이|달라|뭘봐|뭘볼/.test(q);
       const details = example && !wantsFit ? '\n\n4F 한화손해보험 예시\n' + selected.map(id => typeExample(example.booth, id)).join('\n\n') : '';
@@ -183,7 +183,7 @@ export function answerQuestion(question, { floors = [], type, previous, floorId 
   if (/^(?:전체층|층별안내|층목록|층별부스|어떤층)/.test(q)) return result(floors.map(item => `${item.label} ${item.name}`).join(' · ') + '. ' + elevatorHelp);
   const topic = routeTopic;
   if (topic) return result(topic.answer, { sources: topic.sources, topic: topic.id, link: topic.link });
-  if (/^(?:어디|어떻|어케|거기|뭐|무엇|부스|설명|체험|도움|알려)(?:야|요|가|해|줘|있어)?$/.test(q)) return result('찾으시는 층이나 회사가 있나요? ‘한화오션 어디 있어?’ 또는 ‘5층 뭐 있어?’처럼 물어보세요.');
+  if (/^(?:어디|어떻|어케|거기|뭐|무엇|부스|설명|체험|도움|알려)(?:야|요|가|해|줘|있어)?$/.test(q)) return result('찾고 계신 층이나 회사가 있을까요? ‘한화오션 어디 있어?’ 또는 ‘5층 뭐 있어?’처럼 물어보세요.');
   return result(supportedScope.test(q) ? '현재 전시 자료에서 답을 확인할 수 없어요. 회사명이나 층 번호와 함께 다시 질문해 주세요.' : outOfScope);
 }
 const outOfScope = '이 질문에는 답변하기 어려워요. HANWHA UNIVERSE의 층별 부스, 입장권, 전시 이용 방법을 물어보세요.';

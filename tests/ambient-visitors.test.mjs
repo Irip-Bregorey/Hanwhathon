@@ -101,6 +101,26 @@ test('1F animates five interview NPCs in the left zone with no background crowd'
   });
 });
 
+test('the three lowered entrance levels lead to reception before allowing access to the exhibition', async t => {
+  canvasFixture(t);
+  const floor = (await import('../ai-expo/src/floors/1f/index.js')).default;
+  const room = createSharedRoom('1f', floor);
+  const { admission, spawn } = room;
+  const reception = room.booths.find(booth => booth.id === 'reception');
+  const approach = { x: spawn.x, z: reception.interaction.bounds.max.z + .65 };
+  const radius = .32;
+  const canMove = (x, z) => npcCanMove(room, x, z, radius) && admission.canEnter(z, radius);
+  assert.deepEqual([9.95, 10.7, 11.2, spawn.z].map(admission.heightAt), [0, -.17, -.34, -.51]);
+  assert.equal(admission.steps.length, 3);
+  assert.ok(findWalkRoute(spawn, approach, canMove).length);
+  assert.deepEqual(findWalkRoute(spawn, room.arrival, canMove), []);
+  assert.equal(admission.allowsInteraction(reception), true);
+  assert.equal(admission.allowsInteraction(room.elevator), false);
+  admission.setAdmitted(true);
+  assert.ok(findWalkRoute(approach, room.arrival, canMove).length);
+  assert.equal(admission.allowsInteraction(room.elevator), true);
+});
+
 for (const id of ['2f', '3f', '4f', '5f', 'roof']) {
   test(id + ': floor-specific crowd keeps to walkable space, sits, boards and reappears', async t => {
     canvasFixture(t);

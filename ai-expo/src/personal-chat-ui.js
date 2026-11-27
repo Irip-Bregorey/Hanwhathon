@@ -1,7 +1,7 @@
 import { button, element } from './exhibit.js';
 import { shareDraft } from './content/personal-guide.js';
 
-export function addBoothCards(container, cards, journal, onRoute) {
+export function addBoothCards(container, cards, favorites, onRoute) {
   const list = element('ul', '', { className: 'personal-booth-list' });
   for (const item of cards) {
     const card = element('li', '', { className: 'personal-booth-card' });
@@ -10,23 +10,26 @@ export function addBoothCards(container, cards, journal, onRoute) {
     if (item.reward?.description) card.append(element('p', item.reward.description));
     const actions = element('div', '', { className: 'row' });
     const favorite = button('', () => {
-      journal.toggleFavorite(item.company.id);
+      const result = favorites.toggle(item.floor.id, item);
+      status.textContent = result.ok ? '' : '부스는 최대 5개까지 찜할 수 있어요.';
       sync();
     });
+    const status = element('small', '');
+    status.setAttribute('role', 'status');
     function sync() {
-      const saved = journal.hasFavorite(item.company.id);
-      favorite.textContent = saved ? '찜 해제' : '계열사 찜하기';
+      const saved = favorites.has(item.floor.id, item);
+      favorite.textContent = saved ? '찜 해제' : '부스 찜하기';
       favorite.setAttribute('aria-pressed', String(saved));
     }
     sync();
     actions.append(favorite, button('부스 길 안내', () => onRoute(item)));
-    card.append(actions);
+    card.append(actions, status);
     list.append(card);
   }
   container.append(list);
 }
 
-export function addShareDraft(container, catalog, journal, subject) {
+export function addShareDraft(container, catalog, readJournal, subject) {
   const form = element('section', '', { className: 'personal-share' });
   const choices = element('div', '', { className: 'row' });
   const card = element('div', '', { className: 'personal-share-card' });
@@ -49,7 +52,7 @@ export function addShareDraft(container, catalog, journal, subject) {
   choices.append(...buttons);
 
   function render(channel) {
-    const draft = shareDraft(catalog, journal.read(), subject, channel);
+    const draft = shareDraft(catalog, readJournal(), subject, channel);
     status.textContent = '';
     preview.value = draft.text;
     copy.disabled = !draft.names.length;

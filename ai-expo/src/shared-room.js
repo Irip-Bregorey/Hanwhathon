@@ -14,7 +14,7 @@ export function createSharedRoom(id, floor) {
     mesh.updateMatrixWorld();
     colliders.push(new THREE.Box3().setFromObject(mesh));
   };
-  const floorSurfaces = id === '1f' ? [areas[0], areas[2]] : areas;
+  const floorSurfaces = id === '1f' ? [areas[2]] : areas;
   for (const [left, right, near, far] of floorSurfaces) {
     box((left + right) / 2, -.12, (near + far) / 2, right - left, .2, far - near,
       '#eae2d8', group);
@@ -44,6 +44,7 @@ export function createSharedRoom(id, floor) {
   const [entryX, , entryZ] = contract.firstFloor.entry;
   const room = {
     group, colliders, booths,
+    admission: decoration?.admission,
     seats: decoration?.seats,
     adoption: decoration?.adoption,
     update: decoration?.update,

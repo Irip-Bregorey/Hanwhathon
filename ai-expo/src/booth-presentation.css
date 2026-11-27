@@ -7,6 +7,17 @@
 }
 .presentation-dialog .panel-top { border: 0; padding-bottom: .7rem; }
 .presentation-dialog .panel-top h2 { color: #172a43; }
+.panel-top #panel-title { display: flex; align-items: center; gap: .4rem; width: fit-content; max-width: 100%; }
+.panel-top #panel-title > span { min-width: 0; overflow-wrap: anywhere; }
+.booth-title-line { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; flex: 1; min-width: 0; }
+.panel-top #close { margin-left: auto; align-self: flex-start; flex-shrink: 0; }
+.panel-top #panel-title .booth-favorite { flex-shrink: 0; }
+.panel-top .booth-favorite, .panel-top .booth-favorite:hover, .panel-top .booth-favorite[aria-pressed=true] { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; color: #ff6a13; background: transparent; border: 0; box-shadow: none; border-radius: 0; font-size: inherit; line-height: inherit; width: auto; min-width: 2.75rem; min-height: 2.75rem; padding: 0; }
+.panel-top .booth-favorite[hidden] { display: none; }
+.booth-favorite svg { display: block; width: var(--favorite-glyph-width, 1em); height: var(--favorite-glyph-height, 1em); overflow: visible; transform: translateY(var(--favorite-glyph-offset, 0px)); }
+.booth-favorite-label { color: #757575; font-size: .7rem; font-weight: 400; white-space: nowrap; line-height: 1; }
+.booth-favorite:focus-visible { outline: 3px solid #ff6a13; outline-offset: 3px; }
+.booth-favorite-status { font-size: .85rem; color: #5c4b40; max-width: 19rem; }
 .visitor-ticket-status { display: block; margin-top: .3rem; color: #33485f; font-size: .82rem; }
 .booth-presentation { display: grid; gap: .85rem; }
 .presentation-visitor { margin: 0; color: #33485f; font-weight: 750; }

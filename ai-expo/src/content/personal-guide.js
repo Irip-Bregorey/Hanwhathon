@@ -59,13 +59,13 @@ export function recommendBooths(catalog, journal, options, type) {
   const ranked = [...eligible].sort((a, b) => Number(journal.stamps.has(a.key)) - Number(journal.stamps.has(b.key)));
   const cards = ranked.slice(0, options.count).map(item => ({ ...item, reason: typeReason(item, interest, type), reward: journal.rewards?.get(item.key) }));
   if (!cards.length) return {
-    answer: '조건에 맞는 부스가 없어요. ' + (options.unvisited && relevant.length
-      ? '관심 주제와 맞는 부스는 모두 방문했어요. 방문한 부스를 포함해 보세요.'
+    answer: '지금 조건에 꼭 맞는 부스를 찾지 못했어요. ' + (options.unvisited && relevant.length
+      ? '관심 주제와 맞는 부스는 모두 방문했어요. 괜찮으시면 방문한 부스도 함께 살펴볼까요?'
       : '전시 자료에서 관심 주제와 연결되는 부스를 찾지 못했어요. 다른 주제나 전체 부스를 살펴보세요.'),
     choices: ['방문한 곳도 포함해서 추천해줘', '조건 초기화하고 추천해줘'],
   };
   const filters = [interest?.label, options.unvisited ? '미방문 부스만' : null].filter(Boolean);
-  return { answer: (filters.length ? filters.join(' · ') + ' 조건으로 ' : '') + cards.length + '곳을 골랐어요.', cards };
+  return { answer: (filters.length ? filters.join(' · ') + ' 조건으로 ' : '') + cards.length + '곳을 골라 봤어요.', cards };
 }
 
 export function buildVisitReport(catalog, journal, { type, interest } = {}) {
@@ -85,7 +85,7 @@ export function buildVisitReport(catalog, journal, { type, interest } = {}) {
 }
 
 export function renderVisitReport(report, revision = '') {
-  if (!report.companies.length) return '찜한 계열사가 없어요. 부스 찾기에서 관심 기업을 찜하고 다시 만들어 보세요.';
+  if (!report.companies.length) return '찜한 계열사가 없어요. 부스 찾기에서 관심 있는 전시를 찜해 두면 보고서를 만들어 드릴게요.';
   const query = revision.replace(/\s+/g, '');
   const mentioned = report.companies.filter(company => query.includes(company.name.replace(/\s+/g, '')));
   const companies = mentioned.length ? mentioned : report.companies;

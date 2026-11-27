@@ -29,7 +29,7 @@ export function createAvatar(box, coat = '#397bc5') {
   return { avatar, limbs };
 }
 
-export function createWorld(canvas, box, onPosition, onBoothApproach) {
+export function createWorld(canvas, box, onPosition, onBoothApproach, onAdoptionHelp) {
   const motionPreference = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   const scene = new THREE.Scene();
   const indoorBackground = new THREE.Color('#101b2b');
@@ -93,11 +93,15 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
   function canMove(x, z) {
     const withinFloor = room.canWalk ? room.canWalk(x, z, radius) :
       Math.abs(x) + radius <= 12 && Math.abs(z) + radius <= 10; // Legacy floors are 24 × 20.
-    return withinFloor && room.colliders.every(({ min, max }) => {
+    return withinFloor && (room.admission?.canEnter(z, radius) ?? true) && room.colliders.every(({ min, max }) => {
       const nearestX = THREE.MathUtils.clamp(x, min.x, max.x);
       const nearestZ = THREE.MathUtils.clamp(z, min.z, max.z);
       return (nearestX - x) ** 2 + (nearestZ - z) ** 2 >= radius ** 2;
     });
+  }
+
+  function walkHeight(z) {
+    return room.admission?.heightAt(z) ?? 0;
   }
 
   function avoidBuilding(position) {
@@ -134,9 +138,10 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
   function targetUnderPointer() {
     let nearest = Infinity;
     let selected = null;
-    for (const target of [room.elevator, ...(room.booths ?? []), ...(room.seats ?? [])]) {
-      if (!target.interaction) continue;
-      const [intersection] = picker.intersectObjects(target.interaction.meshes, false);
+    for (const target of [room.elevator, ...(room.booths ?? []), ...(room.seats ?? []), ...(room.adoption ? [room.adoption.npc] : [])]) {
+      if (!target.interaction || room.admission?.allowsInteraction(target) === false) continue;
+      const [intersection] = picker.intersectObjects(target === room.adoption?.npc
+        ? target.interaction.meshes.filter(mesh => mesh.visible) : target.interaction.meshes, false);
       if (!intersection) continue;
       const distance = intersection.distance ** 2;
       if (distance < nearest) { nearest = distance; selected = target; }
@@ -172,13 +177,14 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
       clearRoute();
       route = path;
       onBoothApproach?.(booth);
-      return;
+      return true;
     }
+    return false;
   }
 
   function resetSeatPose() {
     seatingAnimation = null;
-    avatar.position.y = room.footOffset ?? 0;
+    avatar.position.y = walkHeight(avatar.position.z) + (room.footOffset ?? 0);
     for (const { leg, arm } of limbs) {
       leg.rotation.x = 0;
       arm.rotation.x = 0;
@@ -207,6 +213,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
   function moveToPointer(event) {
     if (!setPointerRay(event)) return;
     const target = targetUnderPointer();
+    if (target && target === room.adoption?.npc) { onAdoptionHelp?.(); return; }
     const sameSeat = target && target === audienceSeat;
     leaveAudienceSeat();
     if (sameSeat) return;
@@ -225,7 +232,13 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
       return;
     }
     if (target) { approachBooth(target); return; }
-    if (!picker.ray.intersectPlane(ground, groundHit) || !canMove(groundHit.x, groundHit.z)) return;
+    const hitLevel = picker.ray.intersectPlane(ground, groundHit) && walkHeight(groundHit.z) === 0;
+    if (room.admission) {
+      const [step] = picker.intersectObjects(room.admission.steps, false);
+      if (step && (!hitLevel || step.distance < picker.ray.origin.distanceTo(groundHit))) groundHit.copy(step.point);
+      else if (!hitLevel) return;
+    } else if (!hitLevel) return;
+    if (!canMove(groundHit.x, groundHit.z)) return;
     for (const obstacle of room.colliders) {
       if (picker.ray.intersectBox(obstacle, hit) &&
         picker.ray.origin.distanceToSquared(hit) < picker.ray.origin.distanceToSquared(groundHit)) return;
@@ -234,7 +247,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
     if (!nextRoute.length) return;
     clearRoute();
     route = nextRoute;
-    marker.position.set(groundHit.x, .035, groundHit.z);
+    marker.position.set(groundHit.x, walkHeight(groundHit.z) + .035, groundHit.z);
     marker.visible = true;
   }
 
@@ -244,7 +257,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
     const offset = 0.85;
     const rise = Math.sin(orbitPitch) * (distance + 0.55);
     const { x, z } = avatar.position;
-    look.set(x - Math.sin(orbitYaw) * offset, 1.1, z - Math.cos(orbitYaw) * offset);
+    look.set(x - Math.sin(orbitYaw) * offset, 1.1 + walkHeight(z), z - Math.cos(orbitYaw) * offset);
     // Shorten the camera arm along its line of sight so obstacles never rotate the view.
     cameraAnchor.set(x, look.y + rise * offset / (horizontalDistance + offset), z);
     desired.set(
@@ -270,6 +283,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
       const step = Math.min(remaining, distance);
       position.x += dx * step / distance;
       position.z += dz * step / distance;
+      position.y = walkHeight(position.z) + (room.footOffset ?? 0);
       moved += step;
       remaining -= step;
       if (step === distance) route.shift();
@@ -291,7 +305,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
     if (!seatingAnimation) return;
     seatingAnimation.elapsed += dt;
     const progress = THREE.MathUtils.smoothstep(seatingAnimation.elapsed, 0, .26);
-    avatar.position.y = (room.footOffset ?? 0) - .29 * progress;
+    avatar.position.y = walkHeight(avatar.position.z) + (room.footOffset ?? 0) - .29 * progress;
     for (const { leg, arm } of limbs) {
       leg.rotation.x = Math.PI / 2 * progress;
       arm.rotation.x = .25 * progress;
@@ -394,7 +408,10 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
         const { position } = companion.robot;
         position.z = Math.min(companionDeparture.exitZ, position.z + 2.8 * dt);
         if (position.z === companionDeparture.exitZ) companionDeparture = undefined;
-      } else companion.update(avatar.position, facing, dt);
+      } else {
+        companion.update(avatar.position, facing, dt);
+        companion.robot.position.y = walkHeight(companion.robot.position.z);
+      }
     }
     for (const booth of room.booths ?? []) booth.interaction?.update(now);
     room.update?.(now, { playerPosition: avatar.position, active,
@@ -402,7 +419,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
       elevatorRiding: Boolean(elevatorRide),
       reducedMotion: Boolean(motionPreference?.matches) });
     updateCamera();
-    room.view?.(camera, avatar.position, active);
+    room.view?.(camera, avatar.position, active && (room.admission?.allowsInteraction(room.elevator) ?? true));
     renderer.render(scene, camera);
     if (active) onPosition(avatar.position, route.length > 0);
   });
@@ -417,6 +434,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
       const nextRoute = findRoute(room.arrival);
       if (nextRoute.length) { clearRoute(); route = nextRoute; }
     },
+    approachBooth,
     dispose() {
       lifetime.abort();
       renderer.setAnimationLoop(null);
@@ -468,7 +486,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
         const { x, z } = avatar.position;
         facing = Math.atan2(x - booth.x, z - booth.z);
         avatar.rotation.y = chair.rotation.y = facing;
-        chair.position.set(x, 0, z);
+        chair.position.set(x, walkHeight(z), z);
         seatingAnimation = { elapsed: 0, onComplete };
         return;
       }
@@ -489,7 +507,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
       scene.background = room.background ?? indoorBackground;
       scene.add(room.group);
       const { x, z } = arriving ? (room.arrival ?? room.elevator) : room.spawn;
-      avatar.position.set(x, next.footOffset ?? 0, z);
+      avatar.position.set(x, walkHeight(z) + (next.footOffset ?? 0), z);
       orbitYaw = arriving ? (next.arrivalYaw ?? 0) : 0;
       orbitPitch = arriving ? (next.arrivalPitch ?? .37) : .37;
       facing = orbitYaw;
