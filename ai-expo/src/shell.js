@@ -247,8 +247,17 @@ function openLift(message = '') {
   const choices = element('div', '', { className: 'lift-grid' });
   const status = element('p', message);
   status.setAttribute('role', 'status');
+  const destinations = {
+    '1f': '1F',
+    '2f': '2F · 우주항공·방산 존',
+    '3f': '3F · 에너지·해양·소재 존',
+    '4f': '4F · 금융 존',
+    '5f': '5F · 테크·라이프 존',
+    roof: 'ROOF · 불꽃 전망대',
+  };
   for (const { id, label } of contract.floors) {
-    const choice = button(id === current.id ? `${label} · 현재 층` : label,
+    const destination = destinations[id] ?? label;
+    const choice = button(id === current.id ? `${destination} · 현재 층` : destination,
       () => moveFloor(id), { disabled: id === current.id });
     choice.dataset.floor = id;
     choices.append(choice);
