@@ -3,7 +3,7 @@ import './booth-presentation.css';
 import { createLuckyDrawForm, luckyDrawSlide } from './lucky-draw.js';
 
 export function createBoothPresentation(introduction, {
-  luckyDraw = false, activity, activityContext, visitorLabel, initialChapter, refreshForChapter, onView,
+  luckyDraw = false, activity, activityContext, visitorLabel, initialChapter, refreshForChapter, onView, embedded = false,
 } = {}) {
   const eventSlide = activity?.slide ?? (luckyDraw ? luckyDrawSlide : null);
   const slides = eventSlide ? [...introduction, eventSlide] : introduction;
@@ -42,6 +42,12 @@ export function createBoothPresentation(introduction, {
   contents.append(...chapters);
   if (visitorLabel) root.append(element('p', `방문 유형 · ${visitorLabel}`, { className: 'presentation-visitor' }));
   root.append(contents, slide, controls);
+  if (embedded) {
+    const scroller = element('div', '', { className: 'booth-info-scroll', tabIndex: 0 });
+    scroller.setAttribute('aria-label', '소개 자료');
+    scroller.append(...root.childNodes);
+    root.append(scroller, controls);
+  }
 
   let current = 0;
   function startActivity() {
@@ -112,7 +118,8 @@ export function createBoothPresentation(introduction, {
     next.disabled = index === slides.length - 1;
     position.textContent = `${index + 1} / ${slides.length}`;
     position.setAttribute('aria-label', `${slides.length}장 중 ${index + 1}번째, ${data.chapter}`);
-    root.closest('dialog')?.scrollTo(0, 0);
+    if (embedded) root.querySelector('.booth-info-scroll').scrollTop = 0;
+    else root.closest('dialog')?.scrollTo(0, 0);
   }
   show(Math.max(0, slides.findIndex(slide => slide.chapter === initialChapter)), false);
   return root;

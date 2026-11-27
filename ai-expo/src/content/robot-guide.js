@@ -9,6 +9,7 @@ const topics = [
   { id: 'elevator-location', answer: '엘리베이터는 전시장 오른쪽 뒤편에 있어요. 바닥의 주황색 안내선이 이어지는 문을 찾으세요.', sources: elevatorSources },
   { id: 'elevator', answer: elevatorHelp, sources: elevatorSources },
   { id: 'elevator-problem', answer: '엘리베이터 버튼이 비활성화되어 있으면 문 앞으로 더 가까이 가세요. 층 선택창에서는 현재 층을 제외한 목적지를 누르고 탑승이 끝날 때까지 기다리세요. 이동 실패 메시지가 나오면 목적지를 다시 선택해 보세요.', sources: elevatorSources },
+  { id: 'ballpark', answer: '1F 커리어 플레이그라운드에서 ‘야외 야구장’ 포털을 이용해 보세요. 야구장에서 1F로 돌아올 때는 ‘플레이그라운드 복귀’ 포털을 이용하시면 돼요.', sources: ['ai-expo/src/floors/1f/exhibition.js', 'ai-expo/src/floors/1f/eagles-park.js'] },
   { id: 'adoption', answer: '1F에서 엘리베이터를 정면으로 볼 때 왼쪽에 있는 동행 로봇 분양소로 가세요. 가까이에서 ‘분양받기’를 누르고 로봇 한 대를 골라 ‘분양 확정’을 누르세요.', sources: ['ai-expo/src/floors/1f/robot-adoption.js'] },
   { id: 'robot-hide', answer: '오른쪽 아래 로봇 얼굴을 눌러 채팅창을 열고 ‘동행 로봇 숨기기’를 누르세요. 채팅은 계속 사용할 수 있어요.', sources: ['ai-expo/src/guide-chat.js'] },
   { id: 'robot-show', answer: '채팅창에서 ‘동행 로봇 표시’를 누르세요. 로봇이 지금 있는 위치 근처에서 다시 따라와요.', sources: ['ai-expo/src/guide-chat.js'] },
@@ -20,6 +21,7 @@ const topics = [
   { id: 'group', answer: '한화그룹은 1952년에 출범했어요. 이 전시에서는 우주항공·방산, 에너지·해양·소재, 금융, 테크·라이프 분야를 살펴봐요. 1F 리셉션 소개자료에서 사업 분야를 확인할 수 있어요.', sources: ['README.md', 'docs/booths/1f/reception.md'], link: { label: '한화그룹 기업 소개', url: 'https://www.hanwha.co.kr/company/introduce.do' } },
 ];
 const topicPatterns = [
+  ['ballpark', /야구장|이글스파크|이글스야구/],
   ['robot-show', /^(?:다시보이게|다시표시|다시보려면)|(?:동행|옆에)?로봇.*(?:다시보|표시|나오게)/],
   ['robot-hide', /(?:동행|옆에)?로봇.*(?:숨기|숨겨|가리)|숨긴로봇/],
   ['adoption', /분양(?:소|받|장소|어디|방법)|로봇.*(?:어디서받|어디서얻|받는법|데려오)|(?:어디서|어떻게|어케)로봇받/],

@@ -1,0 +1,20 @@
+.eagles-drill { display: grid; gap: .72rem; }
+.eagles-meter {
+  position: relative;
+  height: 2rem;
+  margin: .2rem .75rem;
+  border: 1px solid #80ab8e;
+  border-radius: 1rem;
+  background: #234c38;
+}
+.eagles-zone { position: absolute; inset: 0 16% 0 63%; background: #ff6a13; }
+.eagles-ball {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.eagles-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.eagles-actions button { min-height: 2.75rem; }

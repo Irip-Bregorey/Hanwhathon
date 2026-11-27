@@ -1,4 +1,5 @@
 import { boothKey, visitDay } from '../visit-journal.js';
+import { resolveVisitorSlides } from '../visitor-ticket.js';
 
 export const interests = {
   data: { label: '데이터·AI', request: /데이터|인공지능|\bai\b|분석|영상|컴퓨터|코딩/i, evidence: /데이터|인공지능|영상|분석|카메라|\bAI\b/i },
@@ -13,10 +14,10 @@ export function companyFor(floorId, booth) {
   return { id: booth.companyId ?? booth.id, name: booth.companyId ? booth.name.split(' · ')[0] : booth.name };
 }
 
-export function exhibitionCatalog(floors) {
+export function exhibitionCatalog(floors, type) {
   return floors.flatMap(floor => floor.booths.map(booth => {
     const company = companyFor(floor.id, booth);
-    const slides = booth.slides ?? [];
+    const slides = type ? resolveVisitorSlides(booth, type) : booth.slides ?? [];
     const evidence = slides.flatMap(slide => [
       { title: slide.title, text: slide.summary },
       ...(slide.points ?? []),

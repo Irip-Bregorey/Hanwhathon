@@ -10,22 +10,22 @@ test('favorites enforce five across floors, allow removal at capacity and persis
   const favorites = createBoothFavorites(() => storage);
   let updates = 0;
   const unsubscribe = favorites.subscribe(() => updates++);
-  for (let i = 0; i < 5; i++) assert.equal(favorites.toggle((i + 1) + 'f', booth(i)).ok, true);
-  assert.deepEqual(favorites.toggle('roof', booth(6)), { ok: false, reason: 'limit' });
+  for (let i = 0; i < 5; i++) assert.equal(favorites.toggle((i % 4 + 2) + 'f', booth(i)).ok, true);
+  assert.deepEqual(favorites.toggle('5f', booth(6)), { ok: false, reason: 'limit' });
   assert.equal(updates, 5);
   assert.equal(favorites.list().length, 5);
-  assert.equal(favorites.toggle('1f', booth(0)).selected, false);
-  assert.equal(favorites.toggle('roof', booth(6)).selected, true);
+  assert.equal(favorites.toggle('2f', booth(0)).selected, false);
+  assert.equal(favorites.toggle('5f', booth(6)).selected, true);
   const restored = createBoothFavorites(() => storage);
   assert.deepEqual(restored.list(), favorites.list());
-  assert.equal(restored.has('1f', booth(0)), false);
-  assert.equal(restored.has('roof', booth(6)), true);
+  assert.equal(restored.has('2f', booth(0)), false);
+  assert.equal(restored.has('5f', booth(6)), true);
   assert.deepEqual([...values.keys()], [favoritesStorageKey]);
   const external = favorites.list();
   external[0].name = '변조';
   assert.notEqual(favorites.list()[0].name, '변조');
   unsubscribe();
-  favorites.toggle('roof', booth(6));
+  favorites.toggle('5f', booth(6));
   assert.equal(updates, 7);
 });
 
@@ -65,10 +65,23 @@ test('floor-qualified identities and names without IDs remain stable', () => {
   const favorites = createBoothFavorites(() => undefined);
   favorites.toggle('2f', booth(1));
   favorites.toggle('3f', booth(1));
-  favorites.toggle('roof', { name: '불꽃 전망대' });
+  favorites.toggle('5f', { name: '기술 전시' });
   assert.equal(favorites.list().length, 3);
-  assert.equal(favorites.has('roof', { name: '불꽃 전망대' }), true);
-  assert.equal(favorites.toggle('roof', { name: '불꽃 전망대' }).selected, false);
+  assert.equal(favorites.has('5f', { name: '기술 전시' }), true);
+  assert.equal(favorites.toggle('5f', { name: '기술 전시' }).selected, false);
+});
+
+test('1F and roof cannot be favorited and old selections from these floors are discarded', () => {
+  const saved = ['1f', 'roof', '2f', '5f'].map((floorId, i) => ({ floorId, ...booth(i) }));
+  const favorites = createBoothFavorites(() => ({ getItem: () => JSON.stringify(saved) }));
+  assert.deepEqual(favorites.list().map(item => item.floorId), ['2f', '5f']);
+  for (const floorId of ['1f', 'roof']) {
+    assert.deepEqual(favorites.toggle(floorId, booth(8)), { ok: false, reason: 'invalid' });
+    const room = { booths: [booth(8)], group: { add() { assert.fail('No heart on excluded floors'); } } };
+    const markers = createFavoriteMarkers(room, floorId, favorites);
+    markers.update(1000);
+    markers.dispose();
+  }
 });
 
 test('corrupt storage, duplicates and blocked storage retain a usable bounded list', () => {

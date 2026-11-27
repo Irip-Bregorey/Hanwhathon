@@ -7,6 +7,7 @@ import { addFourCutBooth } from './four-cut-booth.js';
 import { addHistoryWall } from './history-wall.js';
 import { addInterviewNpcs } from './interview-npcs.js';
 import { addReceptionEntry, lobbyEdge } from './reception-entry.js';
+import { addTravelPortal, ballparkPortal, playgroundPortal } from '../../travel-portal.js';
 
 const receptionPosition = { x: .85, z: 8.3 };
 const photoPosition = { x: 24, z: 6 };
@@ -118,8 +119,13 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
     }
   }
   const interviews = addInterviewNpcs(group);
+  const parkGate = addTravelPortal(group, {
+    ...playgroundPortal, name: '야외 야구장', destination: 'eagles-park',
+    arrival: { x: ballparkPortal.x + 2.35, z: ballparkPortal.z - .95, yaw: .09, pitch: .29 },
+  });
   return {
     admission,
+    portals: [parkGate],
     adoption: decorateRobotAdoption(group, block),
     update: interviews.update,
     view(camera, position, active) {

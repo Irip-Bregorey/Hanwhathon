@@ -2,6 +2,8 @@ import { decorateTechHall } from './exhibition.js';
 import { createDockActivity, createViewActivity } from './activities.js';
 import { roboticsSlides, visionSlides } from './slides.js';
 import { semitechBooth, resortBooth } from './additional-booths.js';
+import { createAudienceSlides } from '../../audience-slides.js';
+import { techAudience } from './audience-content.js';
 
 export default {
   name: '테크·라이프 존',
@@ -32,5 +34,11 @@ export default {
       }],
     },
     resortBooth,
-  ],
+  ].map(booth => ({ ...booth,
+    slides: booth.slides.map(slide => ({ ...slide,
+      summary: slide.summary.replace(' 방문 유형별 안내는 1F 안내데스크 연동 후 제공됩니다.', ''),
+      layout: slide.chapter.includes('FAQ') ? 'faq' : 'cardnews',
+    })),
+    slidesByVisitorType: createAudienceSlides({ name: booth.name, ...techAudience[booth.id] }),
+  })),
 };

@@ -127,7 +127,7 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
 
   async function buildAnswer(question, action, floors, signal) {
     const compact = question.replace(/\s+/g, '');
-    const entries = exhibitionCatalog(floors);
+    const entries = exhibitionCatalog(floors, getType());
     const record = journal.read();
     const savedBooths = getFavorites();
     record.favorites = new Set(entries.filter(item => savedBooths.some(saved => saved.id === item.id && saved.floorId === item.floor.id)).map(item => item.company.id));
@@ -204,9 +204,9 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
       }, { directory: answer.browse });
       if (answer.emptyReport) reply.append(button('부스 찾기', () => void ask('부스 찾기', 'browse')));
       if (answer.share === 'favorites') reply.append(button('찜한 부스 목록 보기', () => void ask('찜한 부스 목록', 'saved-list')));
-      if (answer.share) addShareDraft(reply, exhibitionCatalog(floors), () => {
+      if (answer.share) addShareDraft(reply, exhibitionCatalog(floors, getType()), () => {
         const record = journal.read();
-        record.favorites = new Set(exhibitionCatalog(floors).filter(item => favorites.has(item.floor.id, item)).map(item => item.company.id));
+        record.favorites = new Set(exhibitionCatalog(floors, getType()).filter(item => favorites.has(item.floor.id, item)).map(item => item.company.id));
         return record;
       }, answer.share);
       if (answer.retry) {
