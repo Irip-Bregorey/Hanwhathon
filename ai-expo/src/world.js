@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { findWalkRoute } from './navigation.js';
 export function createAvatar(box, coat = '#397bc5') {
   const avatar = new THREE.Group();
 
@@ -28,6 +29,7 @@ export function createAvatar(box, coat = '#397bc5') {
 }
 
 export function createWorld(canvas, box, onPosition, onBoothApproach) {
+  const motionPreference = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   const scene = new THREE.Scene();
   const indoorBackground = new THREE.Color('#101b2b');
   scene.background = indoorBackground;
@@ -110,41 +112,8 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
     marker.visible = false;
   }
 
-  function clearPath(from, to) {
-    const steps = Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / .15);
-    for (let step = 1; step <= steps; step++) {
-      if (!canMove(THREE.MathUtils.lerp(from.x, to.x, step / steps),
-        THREE.MathUtils.lerp(from.z, to.z, step / steps))) return false;
-    }
-    return true;
-  }
-
   function findRoute(goal) {
-    const start = { x: avatar.position.x, z: avatar.position.z };
-    if (clearPath(start, goal)) return [goal];
-    const queue = [start];
-    const visited = new Set(['0,0']);
-    const cell = .5;
-    start.column = start.row = 0;
-    for (let i = 0; i < queue.length; i++) {
-      const current = queue[i];
-      if (Math.hypot(current.x - goal.x, current.z - goal.z) <= cell * 2 && clearPath(current, goal)) {
-        const path = [goal];
-        for (let node = current; node.parent; node = node.parent) path.push(node);
-        return path.reverse();
-      }
-      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const column = current.column + dx;
-        const row = current.row + dz;
-        const key = `${column},${row}`;
-        if (visited.has(key)) continue;
-        const next = { column, row, x: start.x + column * cell, z: start.z + row * cell, parent: current };
-        if (!clearPath(current, next)) continue;
-        visited.add(key);
-        queue.push(next);
-      }
-    }
-    return [];
+    return findWalkRoute(avatar.position, goal, canMove);
   }
 
   function setPointerRay(event) {
@@ -414,7 +383,10 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
     if (pendingSeat && !route.length) takeAudienceSeat(pendingSeat);
     updateSeating(dt);
     for (const booth of room.booths ?? []) booth.interaction?.update(now);
-    room.update?.(now);
+    room.update?.(now, { playerPosition: avatar.position, active,
+      audienceSeatId: audienceSeat?.id,
+      elevatorRiding: Boolean(elevatorRide),
+      reducedMotion: Boolean(motionPreference?.matches) });
     updateCamera();
     room.view?.(camera, avatar.position, active);
     renderer.render(scene, camera);
