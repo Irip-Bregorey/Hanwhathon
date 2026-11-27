@@ -22,8 +22,8 @@ export const ticketActivity = {
     summary: '방문 목적을 선택하면 입장권에 유형이 표시됩니다. 이 데스크에서 유형을 변경할 수 있습니다.',
     points: [],
   },
-  render({ visitorTicket, returnToSlides, closeBooth }) {
-    const area = element('section', '', { className: 'lobby-activity' });
+  render({ visitorTicket, returnToSlides, closeBooth, admission = false }) {
+    const area = element('section', '', { className: admission ? 'lobby-activity admission-ticket' : 'lobby-activity' });
     const options = element('fieldset', '', { className: 'ticket-options' });
     options.append(element('legend', '방문 유형을 선택하세요'));
     const form = element('form', '', { className: 'ticket-form' });
@@ -31,8 +31,8 @@ export const ticketActivity = {
     status.setAttribute('aria-live', 'polite');
     const current = visitorTicket.getType();
     let selected = current;
-    const submit = element('button', current ? '입장권 변경' : '입장권 발급', {
-      type: 'submit', className: 'primary', disabled: !selected || selected === current,
+    const submit = element('button', admission ? '전시 입장' : current ? '입장권 변경' : '입장권 발급', {
+      type: 'submit', className: 'primary', disabled: !selected || (!admission && selected === current),
     });
 
     for (const [id, label] of Object.entries(visitorTicket.types)) {
@@ -45,8 +45,11 @@ export const ticketActivity = {
     }
     const exit = button('리셉션으로 돌아가기', closeBooth);
     const actions = element('div', '', { className: 'lobby-actions' });
-    actions.append(submit, returnButton(returnToSlides), exit);
-    form.append(options, status, actions);
+    actions.append(submit);
+    if (!admission) actions.append(returnButton(returnToSlides), exit);
+    form.append(options);
+    if (!admission) form.append(status);
+    form.append(actions);
     area.append(form);
 
     function showTicket(id, message) {
@@ -58,13 +61,19 @@ export const ticketActivity = {
 
     form.addEventListener('change', event => {
       selected = event.target.value;
-      submit.disabled = selected === visitorTicket.getType();
+      submit.disabled = !Object.hasOwn(visitorTicket.types, selected)
+        || (!admission && selected === visitorTicket.getType());
     });
     form.addEventListener('submit', event => {
       event.preventDefault();
-      if (!Object.hasOwn(visitorTicket.types, selected) || selected === visitorTicket.getType()) return;
+      if (!Object.hasOwn(visitorTicket.types, selected)) return;
       const previous = visitorTicket.getType();
+      if (!admission && selected === previous) return;
       visitorTicket.issue(selected);
+      if (admission) {
+        closeBooth();
+        return;
+      }
       showTicket(selected, previous ? '입장권 변경 완료' : '입장권 발급 완료');
       submit.textContent = '입장권 변경';
       submit.disabled = true;

@@ -6,8 +6,9 @@ import { addCareerCafe } from './cafe-space.js';
 import { addFourCutBooth } from './four-cut-booth.js';
 import { addHistoryWall } from './history-wall.js';
 import { addInterviewNpcs } from './interview-npcs.js';
+import { addReceptionEntry, lobbyEdge } from './reception-entry.js';
 
-const receptionPosition = { x: 2, z: 7 };
+const receptionPosition = { x: .85, z: 8.3 };
 const photoPosition = { x: 24, z: 6 };
 
 const ivory = '#fff3e6';
@@ -17,12 +18,14 @@ const orange = '#ff6a13';
 const blue = '#72afef';
 
 function lobby(group, block) {
-  box(0, -.017, 0, 37.8, .03, 31.8, '#eee4d8', group);
+  const floorCenter = (lobbyEdge - 16) / 2;
+  const floorDepth = lobbyEdge + 16;
+  box(0, -.105, floorCenter, 38, .21, floorDepth, '#eee4d8', group);
   for (const x of [-14, -8, -2, 4, 10, 16]) {
-    box(x, -.001, 0, .022, .006, 31.6, '#dbcebd', group);
+    box(x, .002, floorCenter, .022, .004, floorDepth, '#dbcebd', group);
   }
-  for (const z of [-12, -6, 0, 6, 12]) {
-    box(0, -.001, z, 37.6, .006, .022, '#dbcebd', group);
+  for (const z of [-12, -6, 0, 6]) {
+    box(0, .002, z, 37.6, .004, .022, '#dbcebd', group);
   }
   const backWallZ = -13.7;
   const backWallDepth = .35;
@@ -56,9 +59,9 @@ function describeExhibit(group, booth, name, accent) {
 
 function ticketDisplay(group, { x, z }) {
   box(x, 1.31, z, 1.5, .22, .85, navy, group);
-  for (const [i, color] of [orange, gold, '#71a9da', '#f0d9bb'].entries()) {
-    const card = box(x + (i - 1.5) * .36, 1.64, z, .27, .44, .07, color, group);
-    card.rotation.y = (i - 1.5) * .13;
+  for (const [i, color] of [orange, blue].entries()) {
+    const card = box(x + (i - .5) * .42, 1.64, z, .31, .44, .07, color, group);
+    card.rotation.y = (i - .5) * .18;
   }
 }
 
@@ -78,6 +81,7 @@ function cameraDisplay(group, { x, z }) {
 
 export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKioskInteraction }) {
   const historyWall = lobby(group, block);
+  const admission = addReceptionEntry(group);
   playground(group, block);
   const [reception, photo, fourCut] = booths;
   const cafe = booths.find(booth => booth.id === 'benson-career-cafe');
@@ -115,6 +119,7 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
   }
   const interviews = addInterviewNpcs(group);
   return {
+    admission,
     adoption: decorateRobotAdoption(group, block),
     update: interviews.update,
     view(camera, position, active) {

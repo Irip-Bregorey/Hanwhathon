@@ -1,8 +1,13 @@
 export const visitorTypes = Object.freeze({
   customer: '고객',
-  visitor: '일반 대중(방문객)',
+  visitor: '단순방문객',
   jobseeker: '취업준비생',
   'new-hire': '신규입사자',
+});
+
+export const receptionTicketTypes = Object.freeze({
+  jobseeker: visitorTypes.jobseeker,
+  visitor: visitorTypes.visitor,
 });
 
 const storageKey = 'hanwha-universe:visitor-type';
