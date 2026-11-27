@@ -7,6 +7,17 @@
 }
 
 .floor-experience :is(h3, p) { margin: .45rem 0; }
+.history-wall-dialog {
+  width: min(860px, calc(100% - 24px));
+  max-height: calc(100% - 28px);
+  overflow: auto;
+  padding: clamp(12px, 3vw, 26px);
+  border: 1px solid #596981;
+  border-radius: 1rem;
+  color: #fff9f4;
+  background: #111a29;
+}
+.history-wall-dialog::backdrop { background: #080b15d0; }
 .floor-experience a { color: #add1ff; text-decoration: underline; }
 .floor-experience .experience-control {
   min-height: 44px;

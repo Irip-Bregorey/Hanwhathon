@@ -1,30 +1,15 @@
 import * as THREE from 'three';
 import { box } from '../room.js';
+import { button, element } from '../../exhibit.js';
+import { timeActivity, dreamActivity } from './experiences/index.js';
 
-const x = -8;
-const z = 2.4;
-const width = 5.7;
+const x = -12.25;
+const width = 5.45;
 const height = 3.18;
-const centreY = 1.92;
+const centreY = 2.8;
 const title = '한화의 역사와 미래';
 
-function exhibitUrl() {
-  const configured = import.meta.env?.VITE_1F_HISTORY_URL?.trim();
-  if (configured) {
-    try {
-      const url = new URL(configured, location.href);
-      return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
-    } catch {
-      return null;
-    }
-  }
-  if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
-    return `http://${location.hostname}:3001/`;
-  }
-  return null;
-}
-
-function makePanel(openable) {
+function makePanel() {
   const canvas = document.createElement('canvas');
   canvas.width = 1280;
   canvas.height = 714;
@@ -62,36 +47,53 @@ function makePanel(openable) {
     draw.fillText(label, left, 476);
   }
 
-  draw.fillStyle = openable ? '#ff9f58' : '#dcd9d3';
+  draw.fillStyle = '#ff9f58';
   draw.fillRect(76, 541, 410, 83);
   draw.fillStyle = '#172a43';
   draw.font = '800 38px "Malgun Gothic", sans-serif';
-  draw.fillText(openable ? '전시 열기 ↗' : '전시 연결 준비 중', 106, 595, 350);
+  draw.fillText('전시 열기', 106, 595, 350);
 
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
   const material = new THREE.MeshBasicMaterial({ map });
   const panel = new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
   panel.name = '1f-history-wall';
-  panel.position.set(x, centreY, z + .171);
   return panel;
 }
 
-export function addHistoryWall(group, block) {
-  const url = exhibitUrl();
-  block(x, 1.85, z, width + .3, 3.7, .32, '#575049');
-  box(x, .1, z, width + .16, .2, .5, '#c6996d', group);
-  const panel = makePanel(Boolean(url));
+export function addHistoryWall(group, wallFaceZ) {
+  const frameDepth = .14;
+  box(x, centreY, wallFaceZ + frameDepth / 2, width + .24, height + .24, frameDepth, '#575049', group);
+  const panel = makePanel();
+  panel.position.set(x, centreY, wallFaceZ + frameDepth + .011);
   group.add(panel);
-  if (!url) return;
 
   const canvas = document.querySelector('#view');
-  const link = document.createElement('a');
-  link.className = 'history-wall-shortcut';
-  link.href = url;
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  link.textContent = `${title} 전시 열기 (새 탭)`;
+  const dialog = element('dialog', '', { className: 'history-wall-dialog', ariaLabel: title });
+  const content = element('div', '');
+  const close = () => dialog.close();
+  const opener = button(title + ' 전시 열기', () => {
+    document.body.append(dialog);
+    choose();
+    dialog.showModal();
+  }, { className: 'history-wall-shortcut' });
+  function choose() {
+    const choices = element('div', '', { className: 'floor-experience experience-actions' });
+    for (const activity of [timeActivity, dreamActivity]) {
+      choices.append(button(activity.startLabel, () => {
+        content.replaceChildren(activity.render({ returnToSlides: choose, closeBooth: close }));
+        content.querySelector('button')?.focus();
+      }, { className: 'experience-control' }));
+    }
+    content.replaceChildren(choices);
+    choices.querySelector('button')?.focus();
+  }
+  dialog.append(element('h2', title), button('닫기', close), content);
+  dialog.addEventListener('close', () => {
+    content.replaceChildren();
+    dialog.remove();
+    if (opener.isConnected) opener.focus();
+  });
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   let camera;
@@ -104,7 +106,7 @@ export function addHistoryWall(group, block) {
       1 - (event.clientY - rect.top) / rect.height * 2);
     raycaster.setFromCamera(pointer, camera);
     if (!raycaster.intersectObject(panel, false).length) return false;
-    const nearest = raycaster.intersectObjects(group.children, false).find(hit => hit.object.visible);
+    const nearest = raycaster.intersectObjects(group.children, true).find(hit => hit.object.visible);
     return nearest?.object === panel;
   }
 
@@ -113,7 +115,8 @@ export function addHistoryWall(group, block) {
     listeners = null;
     start = null;
     canvas.classList.remove('history-wall-hover');
-    link.remove();
+    if (dialog.open) close();
+    opener.remove();
   }
 
   return {
@@ -126,7 +129,7 @@ export function addHistoryWall(group, block) {
       if (listeners) return;
       listeners = new AbortController();
       const options = { capture: true, signal: listeners.signal };
-      document.querySelector('#hud nav').append(link);
+      document.querySelector('#hud nav').append(opener);
       canvas.addEventListener('pointermove', event => {
         if (start && event.pointerId === start.id
           && Math.hypot(event.clientX - start.x, event.clientY - start.y) >= 6) start = null;
@@ -143,7 +146,7 @@ export function addHistoryWall(group, block) {
         start = null;
         if (tap && hitsWall(event)) {
           event.stopImmediatePropagation();
-          link.click();
+          opener.click();
         }
       }, options);
       canvas.addEventListener('lostpointercapture', () => { start = null; }, options);

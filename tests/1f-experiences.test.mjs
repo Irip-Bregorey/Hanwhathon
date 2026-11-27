@@ -5,13 +5,11 @@ import { placeBooths, canWalk, walkAreas } from '../ai-expo/src/layout.js';
 import { events, tally } from '../ai-expo/src/floors/1f/experiences/history.ts';
 import { samples, starPosition, validateMessage } from '../ai-expo/src/floors/1f/experiences/wall-data.ts';
 
-test('both experiences register as playable booths alongside the original 1F booths', () => {
+test('the four-cut photo booth replaces the standalone history and dream booths', () => {
   const booths = placeBooths('1f', floor.booths);
-  assert.deepEqual(booths.map(booth => booth.id), ['reception', 'employee-badge-photo', 'time-travel', 'dream-wall']);
-  for (const booth of booths.slice(2)) {
-    assert.equal(typeof booth.activity.render, 'function');
-    assert.ok(canWalk(walkAreas('1f'), booth.x, booth.z + 2, .32));
-  }
+  assert.deepEqual(booths.map(booth => booth.id), ['reception', 'employee-badge-photo', 'hanwha-four-cut', 'benson-career-cafe']);
+  assert.equal(typeof booths[2].slides[0].createActivity, 'function');
+  assert.ok(canWalk(walkAreas('1f'), 31, 8, .32));
 });
 
 test('missions link to Hanwha and count one choice per year', () => {

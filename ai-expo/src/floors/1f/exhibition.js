@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { box, sign } from '../room.js';
+import { addRibbonSculpture } from './ribbon-sculpture.js';
+import { addCareerCafe } from './cafe-space.js';
 import { addHistoryWall } from './history-wall.js';
+import { addInterviewNpcs } from './interview-npcs.js';
 
 const receptionPosition = { x: 2, z: 7 };
 const photoPosition = { x: 24, z: 6 };
@@ -11,23 +14,6 @@ const gold = '#d49b66';
 const orange = '#ff6a13';
 const blue = '#72afef';
 
-function ribbon(group, block) {
-  const x = -5;
-  const z = -1.5;
-  block(x, .18, z, 5.4, .36, 3.8, '#d0bdaa');
-  box(x, .39, z, 5.25, .07, 3.65, '#ffeece', group);
-  const material = new THREE.MeshStandardMaterial({
-    color: orange, emissive: '#d04e12', emissiveIntensity: .27, metalness: .28, roughness: .32,
-  });
-  for (const [rx, ry, rz] of [[.18, .4, -.42], [-.38, -.62, .4], [.52, .72, .06]]) {
-    const loop = new THREE.Mesh(new THREE.TorusGeometry(1.41, .104, 12, 72), material);
-    loop.scale.set(1.08, 1.52, .65);
-    loop.position.set(x, 2.5, z);
-    loop.rotation.set(rx, ry, rz);
-    group.add(loop);
-  }
-}
-
 function lobby(group, block) {
   box(0, -.017, 0, 37.8, .03, 31.8, '#eee4d8', group);
   for (const x of [-14, -8, -2, 4, 10, 16]) {
@@ -36,14 +22,18 @@ function lobby(group, block) {
   for (const z of [-12, -6, 0, 6, 12]) {
     box(0, -.001, z, 37.6, .006, .022, '#dbcebd', group);
   }
-  block(-1, 2.8, -13.7, 23, 5.6, .35, '#d6c7ba');
-  box(-1, 4.8, -13.46, 20, .045, .12, gold, group);
-  sign(group, 'HANWHA UNIVERSE', -1, 3.45, -13.5, 13, 1.3, ivory, navy, ivory);
-  sign(group, '1F 웰컴 로비', -1, 2.1, -13.48, 5, .67, ivory, navy, ivory);
-  for (const x of [-12, -8, 6, 10]) {
-    box(x, 2.9, -13.44, .045, 4.4, .05, '#f9eee2', group);
+  const backWallZ = -13.7;
+  const backWallDepth = .35;
+  const wallFaceZ = backWallZ + backWallDepth / 2;
+  block(-2.875, 2.8, backWallZ, 26.75, 5.6, backWallDepth, '#d6c7ba');
+  box(-2.875, 4.85, wallFaceZ + .06, 25.75, .045, .12, gold, group);
+  sign(group, 'HANWHA UNIVERSE', .9, 3.45, wallFaceZ + .025, 12, 1.3, ivory, navy, ivory);
+  sign(group, '1F 웰컴 로비', .9, 2.1, wallFaceZ + .045, 5, .67, ivory, navy, ivory);
+  for (const x of [-15.65, -9.15, 7.5, 10]) {
+    box(x, 2.9, wallFaceZ + .07, .045, 4.4, .05, '#f9eee2', group);
   }
-  ribbon(group, block);
+  addRibbonSculpture(group, block);
+  return addHistoryWall(group, wallFaceZ);
 }
 
 function playground(group, block) {
@@ -85,36 +75,50 @@ function cameraDisplay(group, { x, z }) {
 }
 
 export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKioskInteraction }) {
-  lobby(group, block);
+  const historyWall = lobby(group, block);
   playground(group, block);
-  const [reception, photo, time, dream] = booths;
+  const [reception, photo, fourCut] = booths;
+  const cafe = booths.find(booth => booth.id === 'benson-career-cafe');
   Object.assign(reception, receptionPosition);
   Object.assign(photo, photoPosition);
-  Object.assign(time, { x: 30, z: 6 });
-  Object.assign(dream, { x: 36, z: 6 });
+  Object.assign(fourCut, { x: 31, z: 6 });
+  Object.assign(cafe, { x: 32, z: .7 });
 
   for (const booth of booths) {
+    if (booth === cafe) {
+      addCareerCafe(group, block, booth);
+      continue;
+    }
     const { x, z } = booth;
     const isReception = booth === reception;
-    const isPhoto = booth === photo;
-    const accent = isReception ? gold : booth.id === 'time-travel' ? orange : blue;
+    const isFourCut = booth === fourCut;
+    const accent = isReception ? gold : isFourCut ? orange : blue;
     const firstMesh = group.children.length;
     block(x, .55, z, kioskSize.width, 1.1, kioskSize.depth, navy);
     box(x, 1.08, z, kioskSize.width, .13, kioskSize.depth, ivory, group);
     box(x, .14, z, kioskSize.width + .06, .085, kioskSize.depth + .06, accent, group);
-    describeExhibit(group, booth, isReception ? '방문 유형 · 입장권' : isPhoto ? '아바타 · 기념 사원증' : booth.activity.slide.chapter, accent);
+    const description = isReception ? '방문 유형 · 입장권'
+      : isFourCut ? '한화네컷 · 사진 촬영' : '아바타 · 기념 사원증';
+    describeExhibit(group, booth, description, accent);
     if (isReception) ticketDisplay(group, booth);
-    else if (isPhoto) cameraDisplay(group, booth);
-    else {
-      const screen = box(x, 1.52, z - .44, 1.75, .76, .15, navy, group);
-      sign(group, booth.activity.slide.chapter, x, screen.position.y, z - .35, 1.68, .64, accent, navy, ivory);
-    }
+    else cameraDisplay(group, booth);
     if (addKioskInteraction) {
       addKioskInteraction(group, booth, kioskSize, accent, firstMesh);
     } else {
       // Keep the common slide deck discoverable on main while the integration PR is reviewed.
-      sign(group, isPhoto ? '한화인 사원증 포토부스' : booth.name, x, 3.65, z + .5, 3.8, .65, accent, navy, ivory);
+      sign(group, booth === photo ? '한화인 사원증 포토부스' : booth.name, x, 3.65, z + .5, 3.8, .65, accent, navy, ivory);
     }
   }
-  return addHistoryWall(group, block);
+  const interviews = addInterviewNpcs(group);
+  return {
+    update: interviews.update,
+    view(camera, position, active) {
+      historyWall.view(camera, position, active);
+      interviews.view(camera, active);
+    },
+    leave() {
+      historyWall.leave();
+      interviews.leave();
+    },
+  };
 }
