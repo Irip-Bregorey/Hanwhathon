@@ -80,7 +80,7 @@ export function matchTopic(q) {
   if (unknownDetail.test(q)) return undefined;
   const id = elevatorWord.test(q) && /안움직|안열|안되|안돼|눌렀는데|멈췄|실패/.test(q) ? 'elevator-problem' :
     elevatorWord.test(q) && location.test(q) ? 'elevator-location' :
-    (elevatorWord.test(q) && /타|이용|사용|열|눌러|버튼|가요|내리|층선택|어떻|어케/.test(q)) ||
+    (elevatorWord.test(q) && /타|이용|사용|열|눌러|버튼|가요|갈수|가려|이동|내리|층선택|어떻|어케/.test(q)) ||
       /층(?:이동|선택|바꾸).*(?:어떻|어케|방법)/.test(q) ? 'elevator' :
       topicPatterns.find(([, pattern]) => pattern.test(q))?.[0];
   return topics.find(topic => topic.id === id);
@@ -134,6 +134,9 @@ export function answerQuestion(question, { floors = [], type, previous, floorId 
   }
   if (onTicket) {
     const current = type ? `현재 입장권은 ${visitorTypes[type]}이에요.` : '현재 입장권은 미발급이에요.';
+    if (/사용|이용|적용/.test(q) && !/발급|바꾸|변경/.test(q)) {
+      return result('입장권은 전시 입장과 방문 유형별 부스 소개에 쓰여요. 유형별 자료가 있는 부스를 열면 현재 입장권에 맞는 내용이 자동으로 표시돼요. ' + current);
+    }
     if (/없이|안고르|미선택|없으면|없어도/.test(q)) {
       return result('전시를 둘러보려면 리셉션에서 입장권을 먼저 선택해 주세요. ' + ticketHelp);
     }
@@ -152,6 +155,7 @@ export function answerQuestion(question, { floors = [], type, previous, floorId 
     }
     return result(`${current} ${type ? '화면 상단에도 현재 유형이 표시돼요. 변경하려면 1F 리셉션 데스크를 이용하세요.' : ticketHelp}`);
   }
+  if (/부스는어떻게찾|부스찾는법/.test(q)) return result('AI 동행 상단의 ‘부스 찾기’에서 층을 고르고 부스 목록을 펼쳐 보세요. ‘부스 길 안내’로 이동을 시작할 수 있어요.');
   const floorMatch = q.match(floorPattern);
   const floorKey = floorMatch ? floorMatch[1] ? `${number[floorMatch[1]] ?? floorMatch[1]}f` : 'roof' : /(?:현재|지금|이)층|여기.*뭐/.test(q) ? floorId : undefined;
   const floor = floors.find(item => item.id === floorKey);
@@ -180,7 +184,7 @@ export function answerQuestion(question, { floors = [], type, previous, floorId 
   }
   if (floor) return result(location.test(q) ? `${floor.label} ${floor.name}은 엘리베이터에서 선택할 수 있어요. ${elevatorHelp}` :
     `${floor.label} ${floor.name}에는 ${floor.booths.map(booth => booth.name).join(', ')}이 있어요. 시설 표지 쪽으로 이동해 소개를 열어 보세요.`, { target: { id: floor.id, label: floor.label } });
-  if (/^(?:전체층|층별안내|층목록|층별부스|어떤층)/.test(q)) return result(floors.map(item => `${item.label} ${item.name}`).join(' · ') + '. ' + elevatorHelp);
+  if (/^(?:전체층|층별안내|층목록|층별부스|어떤층|각층)/.test(q)) return result(floors.map(item => `${item.label} · ${item.name}`).join('\n') + '\n\n' + elevatorHelp);
   const topic = routeTopic;
   if (topic) return result(topic.answer, { sources: topic.sources, topic: topic.id, link: topic.link });
   if (/^(?:어디|어떻|어케|거기|뭐|무엇|부스|설명|체험|도움|알려)(?:야|요|가|해|줘|있어)?$/.test(q)) return result('찾고 계신 층이나 회사가 있을까요? ‘한화오션 어디 있어?’ 또는 ‘5층 뭐 있어?’처럼 물어보세요.');

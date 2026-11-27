@@ -1,5 +1,6 @@
 import { button, element } from './exhibit.js';
-import { answerQuestion, suggestions } from './content/robot-guide.js';
+import { answerQuestion } from './content/robot-guide.js';
+import { followUpQuestions, initialQuestions, questionTopic, rememberQuestion, resolveFollowUp } from './content/chat-follow-ups.js';
 import { robotFace } from './robot-adoption-ui.js';
 import './guide-chat.css';
 
@@ -13,7 +14,7 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
   dialog.setAttribute('aria-labelledby', 'robot-chat-title');
   const title = element('h2', character.name, { id: 'robot-chat-title' });
   const identity = element('div', '', { className: 'robot-chat-identity' });
-  identity.append(robotFace(character), title);
+  identity.append(title);
   const close = button('닫기', () => dialog.close());
   const header = element('header', '', { className: 'robot-chat-header' });
   const toggle = button('', () => {
@@ -21,15 +22,33 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
     updateToggle();
   }, { className: 'robot-chat-toggle' });
   function updateToggle() {
-    toggle.textContent = isCompanionHidden() ? '동행 로봇 표시' : '동행 로봇 숨기기';
+    const hidden = isCompanionHidden();
+    toggle.setAttribute('aria-label', hidden ? '동행 로봇 표시' : '동행 로봇 숨기기');
+    toggle.setAttribute('aria-pressed', String(hidden));
+    toggle.title = toggle.getAttribute('aria-label');
   }
-  header.append(identity, close, toggle);
+  toggle.append(robotFace(character));
+  identity.prepend(toggle);
+  header.append(identity, close);
   const tools = element('nav', '', { className: 'personal-tools' });
   tools.setAttribute('aria-label', '개인 관람 기능');
-  for (const [label, action] of [['다음 부스 추천', 'recommend'], ['부스 찾기', 'browse'], ['AI 관람 보고서 만들기', 'report'], ['오늘 모은 방문 도장', 'stamps'], ['내가 찜한 계열사', 'favorites']]) {
-    tools.append(button(label, () => void ask(label, action)));
+  for (const [icon, label, fullLabel, action] of [
+    ['➜', '다음 부스', '다음 부스 추천', 'recommend'],
+    ['⌕', '부스 찾기', '부스 찾기', 'browse'],
+    ['▤', '관람 보고서', 'AI 관람 보고서 만들기', 'report'],
+    ['◆', '방문 도장', '오늘 모은 방문 도장', 'stamps'],
+    ['♥', '찜한 계열사', '내가 찜한 계열사', 'favorites'],
+  ]) {
+    const control = button('', () => void ask(fullLabel, action));
+    control.setAttribute('aria-label', fullLabel);
+    const glyph = element('span', icon, { className: 'personal-tool-icon' });
+    glyph.setAttribute('aria-hidden', 'true');
+    control.append(glyph, element('span', label));
+    tools.append(control);
   }
   const prompts = element('div', '', { className: 'robot-chat-prompts' });
+  prompts.setAttribute('role', 'group');
+  prompts.setAttribute('aria-label', '추천 질문');
   const log = element('div', '', { className: 'robot-chat-log', tabIndex: 0 });
   log.setAttribute('role', 'log');
   log.setAttribute('aria-label', '안내 대화');
@@ -46,7 +65,7 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
   input.setAttribute('aria-label', '질문');
   const send = element('button', '전송', { type: 'submit', className: 'primary' });
   form.append(input, send);
-  dialog.append(header, tools, prompts, log, form);
+  dialog.append(header, tools, log, prompts, form);
   const launcher = button('', () => open(), { className: 'robot-chat-launch personal-launch' });
   launcher.setAttribute('aria-label', 'AI 동행');
   launcher.setAttribute('aria-haspopup', 'dialog');
@@ -59,18 +78,23 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
   let session;
   let pending = false;
   let composing = false;
-  let quickQuestions;
+  let quickQuestions = initialQuestions;
+  let topicContext;
+  const answeredQuestions = new Set();
   let activeReply;
   let companion = false;
   let closeForRoute;
   let options = {};
   let recommending = false;
   let report;
-  const firstPrompts = ['데이터·AI 부스 추천해줘', '금융·보험 부스 추천해줘', '생활 서비스 부스 추천해줘'];
 
   function showPrompts() {
-    prompts.replaceChildren(...(quickQuestions ?? (log.children.length === 1 ? firstPrompts : suggestions(getType()))).map(question =>
-      button(question, () => void ask(question), { disabled: pending })));
+    prompts.replaceChildren(...quickQuestions.map(question => button(question, () => {
+      input.value = question;
+      input.focus();
+      input.setSelectionRange(question.length, question.length);
+    }, { disabled: pending, className: 'robot-question-chip' })));
+    prompts.hidden = quickQuestions.length === 0;
   }
 
   function getCatalog() {
@@ -107,7 +131,8 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
     const record = journal.read();
     const savedBooths = getFavorites();
     record.favorites = new Set(entries.filter(item => savedBooths.some(saved => saved.id === item.id && saved.floorId === item.floor.id)).map(item => item.company.id));
-    if (action === 'browse') return { answer: '마음에 드는 전시가 있으면 찜해 두거나 길 안내를 받아 보세요.', cards: entries };
+    if (action === 'saved-list') return { answer: savedBooths.length ? '찜한 부스에서 다시 보고 싶은 곳을 골라 보세요.' : '아직 찜한 부스가 없어요.', cards: entries.filter(item => favorites.has(item.floor.id, item)), browse: true };
+    if (action === 'browse') return { browse: true, answer: '어느 층을 둘러보고 싶으세요? 층을 고르면 부스 목록을 보여드릴게요.', cards: entries };
     const share = action === 'stamps' || action === 'favorites' ? action : /공유|초안|인스타/.test(compact) ? /도장/.test(compact) ? 'stamps' : /찜/.test(compact) ? 'favorites' : undefined : undefined;
     if (share) return { answer: '어디에 공유하고 싶으세요? 형식을 고르면 초안을 보여드릴게요.', share };
     const reportRequest = action === 'report' || /보고서.*(?:만들|생성|정리)|관람보고서/.test(compact);
@@ -122,7 +147,7 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
     }
 
     const favoriteAnswer = !action && !revision && answerFavorites(question, savedBooths);
-    if (favoriteAnswer && !/추천|보고서/.test(compact)) return { answer: favoriteAnswer, choices: ['내가 찜한 부스는 어디야?', '찜은 어떻게 해?'] };
+    if (favoriteAnswer && !/추천|보고서/.test(compact)) return { browse: true, cards: /어디|목록|보여/.test(compact) ? entries.filter(item => favorites.has(item.floor.id, item)) : [], answer: /어디|목록|보여/.test(compact) && savedBooths.length ? '찜한 부스 목록을 보여드릴게요.' : favoriteAnswer, choices: ['내가 찜한 부스는 어디야?', '찜은 어떻게 해?'] };
     const local = answerQuestion(question, { floors, type: getType(), floorId: getFloor(), previous });
     const { next, targeted } = recommendationOptions(question, options);
     const explicit = action === 'recommend' || /추천|관심.*(?:봐|보고|찾)|(?:직무|서비스|상품).*(?:보고싶|체험하고싶)|다음부스/.test(question.replace(/\s+/g, ''));
@@ -159,15 +184,26 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
       const floors = await getCatalog();
       if (signal.aborted) return;
       if (!floors.length) throw Error('Catalog unavailable');
-      const answer = await buildAnswer(question, action, floors, signal);
+      const resolved = action ? { question } : resolveFollowUp(question, topicContext);
+      const answer = resolved.choices
+        ? { answer: '어떤 이용 방법이 궁금하세요? 아래에서 골라 보셔도 좋아요.', choices: resolved.choices }
+        : await buildAnswer(resolved.question, action, floors, signal);
       if (signal.aborted) return;
-      quickQuestions = answer.choices;
+      const context = questionTopic(resolved.question ?? question, answer);
+      topicContext = context;
+      rememberQuestion(answeredQuestions, resolved.question ?? question, context);
+      try {
+        quickQuestions = followUpQuestions(context, { answered: answeredQuestions, choices: answer.choices, floors });
+      } catch {
+        quickQuestions = [];
+      }
       reply.textContent = answer.answer;
       if (answer.cards?.length) addBoothCards(reply, answer.cards, favorites, item => {
         closeForRoute = item;
         dialog.close();
-      });
+      }, { directory: answer.browse });
       if (answer.emptyReport) reply.append(button('부스 찾기', () => void ask('부스 찾기', 'browse')));
+      if (answer.share === 'favorites') reply.append(button('찜한 부스 목록 보기', () => void ask('찜한 부스 목록', 'saved-list')));
       if (answer.share) addShareDraft(reply, exhibitionCatalog(floors), () => {
         const record = journal.read();
         record.favorites = new Set(exhibitionCatalog(floors).filter(item => favorites.has(item.floor.id, item)).map(item => item.company.id));
@@ -231,5 +267,5 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
     }
     toggle.hidden = false;
     updateToggle();
-  }, refresh() { quickQuestions = undefined; showPrompts(); } };
+  }, refresh() { showPrompts(); } };
 }
