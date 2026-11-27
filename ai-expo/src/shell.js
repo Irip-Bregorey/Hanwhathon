@@ -8,6 +8,7 @@ import { createAdoptionForm } from './robot-adoption-ui.js';
 import { getRobotCharacter } from './robot-characters.js';
 import { createRobotSession } from './robot-session.js';
 import { createBoothPresentation } from './booth-presentation.js';
+import './booth-info-modal.css';
 import { getVisitorType, receptionTicketTypes, resolveVisitorSlides, setVisitorType, visitorTypes } from './visitor-ticket.js';
 import { createBoothFavorites, favoriteLimit, canFavoriteFloor } from './booth-favorites.js';
 import { createFavoriteMarkers } from './favorite-markers.js';
@@ -108,6 +109,7 @@ let seating = false;
 let moving = false;
 let admitted = false;
 let onboardingReception;
+let panelTrigger;
 const boothRevealDelay = 1000;
 
 function updateTicketStatus() {
@@ -213,12 +215,16 @@ function updatePosition(position, walking) {
   if (hint.textContent !== message) hint.textContent = message;
 }
 
-function openPanel(title, presentation = false) {
+function openPanel(title, presentation = false, boothInfo = false) {
   favoriteBooth = null;
   favoriteButton.hidden = favoriteStatus.hidden = true;
+  panelTrigger = null;
   setPortal(null);
   titleText.textContent = title;
   panel.classList.toggle('presentation-dialog', presentation);
+  panel.classList.toggle('booth-info-dialog', boothInfo);
+  closeButton.textContent = boothInfo ? '×' : '닫기';
+  closeButton.setAttribute('aria-label', boothInfo ? '팝업 닫기' : '닫기');
   body.replaceChildren();
   closeButton.hidden = !admitted;
   panel.setAttribute('closedby', admitted ? 'closerequest' : 'none');
@@ -236,7 +242,10 @@ panel.addEventListener('close', () => {
   world.setSeated(null);
   world.setActive(true);
   if (admitted && robotSession.current && !guideChat) enableCompanion();
-  canvas.focus();
+  const trigger = panelTrigger;
+  panelTrigger = null;
+  if (trigger instanceof HTMLElement && trigger.isConnected && !trigger.closest('[hidden]')) trigger.focus();
+  if (!trigger || document.activeElement !== trigger) canvas.focus();
 });
 panel.addEventListener('cancel', event => { if (!admitted || moving) event.preventDefault(); });
 closeButton.addEventListener('click', () => { if (admitted && !moving) panel.close(); });
@@ -310,18 +319,19 @@ async function moveFloor(id) {
 function sitAtBooth(booth = portalBooth) {
   if (!booth?.interaction || seating || moving || panel.open || welcome.hidden) return;
   seating = true;
+  const trigger = document.activeElement === sit ? boothButton : canvas;
   dismissedBooth = booth;
   setPortal(null);
   world.setActive(false);
   world.setSeated(booth, () => {
     setTimeout(() => {
       seating = false;
-      openBooth(booth);
+      openBooth(booth, trigger);
     }, boothRevealDelay);
   });
 }
 
-function openBooth(booth = nearbyBooth) {
+function openBooth(booth = nearbyBooth, trigger = document.activeElement) {
   if (!booth || panel.open || seating || moving) return;
   if (!admitted) {
     if (booth.id !== 'reception') return;
@@ -334,8 +344,10 @@ function openBooth(booth = nearbyBooth) {
   dismissedBooth = booth;
   const { slides, content, activity } = booth;
   const type = getVisitorType();
+  const boothInfo = ['2f', '3f', '4f', '5f', 'roof'].includes(current.id);
   const presentation = Boolean(slides?.length || booth.interaction || activity);
-  openPanel(booth.name, presentation);
+  openPanel(booth.name, presentation, boothInfo);
+  if (boothInfo) panelTrigger = trigger;
   favoriteBooth = canFavoriteFloor(current.id) ? booth : null;
   favoriteFloor = current.id;
   favoriteButton.hidden = favoriteStatus.hidden = !favoriteBooth;
@@ -343,26 +355,29 @@ function openBooth(booth = nearbyBooth) {
   alignFavoriteWithTitle();
   const selectedSlides = resolveVisitorSlides(booth, type);
   if (presentation) {
-    body.append(boothPresentation(booth, type, selectedSlides));
+    body.append(boothPresentation(booth, type, selectedSlides, undefined, boothInfo));
     return;
   }
   const description = element('p', content || '전시 자료를 준비하고 있습니다.');
   description.style.whiteSpace = 'pre-wrap';
-  body.append(description);
-  if (selectedSlides[0]?.note) body.append(element('p', selectedSlides[0].note));
+  const contentArea = boothInfo ? element('div', '', { className: 'booth-info-scroll' }) : body;
+  contentArea.append(description);
+  if (selectedSlides[0]?.note) contentArea.append(element('p', selectedSlides[0].note));
+  if (boothInfo) body.append(contentArea);
 }
 
-function boothPresentation(booth, type, slides, initialChapter) {
+function boothPresentation(booth, type, slides, initialChapter, embedded = false) {
   return createBoothPresentation(slides, {
     luckyDraw: booth.luckyDraw,
     activity: booth.activity,
     activityContext: { visitorTicket, closeBooth: () => panel.close() },
     visitorLabel: booth.slidesByVisitorType?.[type]?.length ? visitorTypes[type] : '',
     initialChapter,
+    embedded,
     refreshForChapter(chapter) {
       const updated = getVisitorType();
       if (updated === type) return false;
-      body.replaceChildren(boothPresentation(booth, updated, resolveVisitorSlides(booth, updated), chapter));
+      body.replaceChildren(boothPresentation(booth, updated, resolveVisitorSlides(booth, updated), chapter, embedded));
       panel.scrollTo(0, 0);
       body.querySelector('.presentation-contents [aria-current=step]')?.focus();
       return true;
