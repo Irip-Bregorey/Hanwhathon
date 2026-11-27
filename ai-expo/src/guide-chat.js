@@ -4,8 +4,9 @@ import { robotFace } from './robot-adoption-ui.js';
 import './guide-chat.css';
 
 import { endpoint, guideReply } from './guide-provider.js';
+import { answerFavorites } from './booth-favorites.js';
 
-export function createGuideChat({ character, isCompanionHidden, setCompanionHidden, readFloors, getType, getFloor, onOpen, onClose }) {
+export function createGuideChat({ character, isCompanionHidden, setCompanionHidden, readFloors, getType, getFloor, getFavorites = () => [], onOpen, onClose }) {
   const dialog = element('dialog', '', { className: 'robot-chat' });
   dialog.setAttribute('aria-labelledby', 'robot-chat-title');
   const title = element('h2', character.name, { id: 'robot-chat-title' });
@@ -55,7 +56,7 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
   let activeReply;
 
   function showPrompts() {
-    prompts.replaceChildren(...(quickQuestions ?? suggestions(getType())).map(question =>
+    prompts.replaceChildren(...(quickQuestions ?? [...suggestions(getType()), '내가 찜한 부스는 어디야?']).map(question =>
       button(question, () => void ask(question), { disabled: pending })));
   }
 
@@ -98,6 +99,13 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
     activeReply = reply;
     log.scrollTop = log.scrollHeight;
     try {
+      const favoriteAnswer = answerFavorites(question, getFavorites());
+      if (favoriteAnswer) {
+        quickQuestions = ['내가 찜한 부스는 어디야?', '찜은 어떻게 해?'];
+        reply.textContent = favoriteAnswer;
+        log.scrollTop = log.scrollHeight;
+        return;
+      }
       const floors = await catalog;
       if (signal.aborted) return;
       const local = answerQuestion(question, { floors, type: getType(), floorId: getFloor(), previous });

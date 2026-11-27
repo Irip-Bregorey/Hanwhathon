@@ -9,6 +9,8 @@ import { getRobotCharacter } from './robot-characters.js';
 import { createRobotSession } from './robot-session.js';
 import { createBoothPresentation } from './booth-presentation.js';
 import { getVisitorType, receptionTicketTypes, resolveVisitorSlides, setVisitorType, visitorTypes } from './visitor-ticket.js';
+import { createBoothFavorites, favoriteLimit } from './booth-favorites.js';
+import { createFavoriteMarkers } from './favorite-markers.js';
 
 const modules = import.meta.glob('./floors/*/index.js', { import: 'default' });
 const rooms = new Map();
@@ -23,6 +25,67 @@ const boothButton = $('#booth');
 const adoptionButton = button('분양받기', openAdoption, { hidden: true });
 boothButton.after(adoptionButton);
 const robotSession = createRobotSession();
+const favorites = createBoothFavorites();
+let favoriteBooth;
+let favoriteFloor;
+const favoriteButton = button('', toggleFavorite, { hidden: true, className: 'booth-favorite' });
+const favoriteIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+favoriteIcon.setAttribute('viewBox', '1 2 22 20');
+favoriteIcon.setAttribute('aria-hidden', 'true');
+favoriteIcon.setAttribute('focusable', 'false');
+const favoritePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+favoritePath.setAttribute('d', 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z');
+favoritePath.setAttribute('stroke', 'currentColor');
+favoritePath.setAttribute('stroke-width', '1.6');
+favoritePath.setAttribute('stroke-linejoin', 'round');
+favoriteIcon.append(favoritePath);
+favoriteButton.append(favoriteIcon, element('span', '찜하기', { className: 'booth-favorite-label' }));
+favoriteButton.setAttribute('aria-label', '부스 찜하기');
+const titleLine = element('div', '', { className: 'booth-title-line' });
+$('#panel-title').before(titleLine);
+const titleText = element('span', '');
+$('#panel-title').append(titleText, favoriteButton);
+// Match the ink bounds of a Hangul glyph instead of the font's line box.
+const titleMeasure = document.createElement('canvas').getContext('2d');
+function alignFavoriteWithTitle() {
+  if (favoriteButton.hidden || !panel.open) return;
+  const font = getComputedStyle(titleText);
+  titleMeasure.font = `${font.fontWeight} ${font.fontSize} ${font.fontFamily}`;
+  const metrics = titleMeasure.measureText('부');
+  const ascent = metrics.actualBoundingBoxAscent;
+  const descent = metrics.actualBoundingBoxDescent;
+  const height = ascent + descent;
+  if (!height) return;
+  const box = favoritePath.getBBox();
+  const width = box.width + 1.6;
+  const depth = box.height + 1.6;
+  favoriteIcon.setAttribute('viewBox', `${box.x - .8} ${box.y - .8} ${width} ${depth}`);
+  const offset = ((metrics.fontBoundingBoxAscent ?? ascent) - (metrics.fontBoundingBoxDescent ?? descent) - ascent + descent) / 2;
+  favoriteIcon.style.setProperty('--favorite-glyph-height', `${height}px`);
+  favoriteIcon.style.setProperty('--favorite-glyph-width', `${height * width / depth}px`);
+  favoriteIcon.style.setProperty('--favorite-glyph-offset', `${offset}px`);
+}
+addEventListener('resize', alignFavoriteWithTitle);
+document.fonts?.ready.then(alignFavoriteWithTitle);
+titleLine.append($('#panel-title'));
+const favoriteStatus = element('span', '', { className: 'booth-favorite-status', hidden: true });
+favoriteStatus.setAttribute('role', 'status');
+titleLine.append(favoriteStatus);
+function syncFavoriteButton() {
+  if (!favoriteBooth) return;
+  const selected = favorites.has(favoriteFloor, favoriteBooth);
+  favoritePath.setAttribute('fill', selected ? 'currentColor' : 'none');
+  favoriteButton.setAttribute('aria-pressed', String(selected));
+  favoriteButton.setAttribute('aria-label', favoriteBooth.name + (selected ? ' 찜 해제' : ' 찜하기'));
+  favoriteStatus.textContent = `찜 ${favorites.list().length}/${favoriteLimit}`;
+}
+function toggleFavorite() {
+  if (!favoriteBooth) return;
+  const result = favorites.toggle(favoriteFloor, favoriteBooth);
+  syncFavoriteButton();
+  if (!result.ok) favoriteStatus.textContent = '최대 5개까지 찜할 수 있어요. 기존 찜을 해제해 주세요.';
+  else favoriteStatus.textContent += result.selected ? ' · 찜했어요' : ' · 해제했어요';
+}
 const careerCafeEntry = $('#career-cafe-entry');
 const ticketStatus = element('span', '', { className: 'visitor-ticket-status' });
 ticketStatus.setAttribute('role', 'status');
@@ -84,7 +147,11 @@ async function readGuideFloors() {
 async function loadFloor(id) {
   if (!rooms.has(id)) {
     const floor = await modules[`./floors/${id}/index.js`]();
-    rooms.set(id, { id, name: floor.name, careerCafeUrl: floor.careerCafeUrl, room: createSharedRoom(id, floor) });
+    const room = createSharedRoom(id, floor);
+    const favoriteMarkers = createFavoriteMarkers(room, id, favorites, matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const updateRoom = room.update;
+    room.update = (now, context) => { updateRoom?.(now, context); favoriteMarkers.update(now); };
+    rooms.set(id, { id, name: floor.name, careerCafeUrl: floor.careerCafeUrl, room, favoriteMarkers });
   }
   return rooms.get(id);
 }
@@ -147,8 +214,10 @@ function updatePosition(position, walking) {
 }
 
 function openPanel(title, presentation = false) {
+  favoriteBooth = null;
+  favoriteButton.hidden = favoriteStatus.hidden = true;
   setPortal(null);
-  $('#panel-title').textContent = title;
+  titleText.textContent = title;
   panel.classList.toggle('presentation-dialog', presentation);
   body.replaceChildren();
   closeButton.hidden = !admitted;
@@ -258,6 +327,11 @@ function openBooth(booth = nearbyBooth) {
   const type = getVisitorType();
   const presentation = Boolean(slides?.length || booth.interaction || activity);
   openPanel(booth.name, presentation);
+  favoriteBooth = booth;
+  favoriteFloor = current.id;
+  favoriteButton.hidden = favoriteStatus.hidden = false;
+  syncFavoriteButton();
+  alignFavoriteWithTitle();
   const selectedSlides = resolveVisitorSlides(booth, type);
   if (presentation) {
     body.append(boothPresentation(booth, type, selectedSlides));
@@ -329,6 +403,7 @@ function enableCompanion(departure) {
     readFloors: readGuideFloors,
     getType: getVisitorType,
     getFloor: () => current.id,
+    getFavorites: () => favorites.list(),
     onOpen() {
       if (panel.open || moving || seating) return false;
       setPortal(null);
@@ -362,6 +437,7 @@ async function start() {
 addEventListener('pagehide', event => {
   if (event.persisted) return;
   world?.dispose();
+  for (const floor of rooms.values()) floor.favoriteMarkers.dispose();
   for (const { room } of rooms.values()) room.adoption?.dispose();
 });
 
