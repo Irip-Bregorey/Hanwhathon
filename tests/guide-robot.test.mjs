@@ -158,3 +158,16 @@ test('corrupt and unavailable session storage do not prevent in-page adoption', 
   blocked.setHidden(true);
   assert.deepEqual(blocked.current, { id: 'spark', hidden: true });
 });
+
+test('personal AI preferences accept validated filters and discard model-generated booth IDs', async () => {
+  const handler = createRobotGuideHandler({ enabled: true, key: 'mock', fetchAI: async (_url, options) => {
+    const payload = JSON.parse(options.body);
+    assert.equal(payload.input, '한 곳만 추천해줘');
+    assert.equal(payload.store, false);
+    return Response.json({ output: [{ type: 'message', content: [{
+      type: 'output_text', text: JSON.stringify({ interest: 'data', count: 1, unvisited: true, boothIds: ['invented'] }),
+    }] }] });
+  } });
+  const answer = await request(handler, 'POST', { question: '한 곳만 추천해줘', mode: 'preferences' });
+  assert.deepEqual(answer.preferences, { interest: 'data', count: 1, unvisited: true });
+});

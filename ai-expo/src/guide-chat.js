@@ -3,9 +3,11 @@ import { answerQuestion, suggestions } from './content/robot-guide.js';
 import { robotFace } from './robot-adoption-ui.js';
 import './guide-chat.css';
 
-import { endpoint, guideReply } from './guide-provider.js';
+import { buildVisitReport, exhibitionCatalog, recommendationOptions, recommendBooths, renderVisitReport } from './content/personal-guide.js';
+import { addBoothCards, addShareDraft } from './personal-chat-ui.js';
+import { endpoint, guidePreferences, guideReply } from './guide-provider.js';
 
-export function createGuideChat({ character, isCompanionHidden, setCompanionHidden, readFloors, getType, getFloor, onOpen, onClose }) {
+export function createGuideChat({ character, isCompanionHidden, setCompanionHidden, readFloors, getType, getFloor, journal, onRoute, onOpen, onClose }) {
   const dialog = element('dialog', '', { className: 'robot-chat' });
   dialog.setAttribute('aria-labelledby', 'robot-chat-title');
   const title = element('h2', character.name, { id: 'robot-chat-title' });
@@ -21,6 +23,11 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
     toggle.textContent = isCompanionHidden() ? '동행 로봇 표시' : '동행 로봇 숨기기';
   }
   header.append(identity, close, toggle);
+  const tools = element('nav', '', { className: 'personal-tools' });
+  tools.setAttribute('aria-label', '개인 관람 기능');
+  for (const [label, action] of [['다음 부스 추천', 'recommend'], ['부스 찾기', 'browse'], ['AI 관람 보고서 만들기', 'report'], ['오늘 모은 방문 도장', 'stamps'], ['내가 찜한 계열사', 'favorites']]) {
+    tools.append(button(label, () => void ask(label, action)));
+  }
   const prompts = element('div', '', { className: 'robot-chat-prompts' });
   const log = element('div', '', { className: 'robot-chat-log', tabIndex: 0 });
   log.setAttribute('role', 'log');
@@ -32,18 +39,18 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
     log.append(row);
     return content;
   }
-  robotReply(`안녕하세요! 동행 로봇 ${character.name}예요. 층별 전시, 입장권, 이용 방법을 물어보세요.`);
+  robotReply('어떤 전시에 관심 있으세요? 관심 분야를 고르거나 관람 목적을 직접 말해 주세요.');
   const form = element('form', '', { className: 'robot-chat-form' });
   const input = element('input', '', { placeholder: '한국어로 질문하기', maxLength: 300, required: true });
   input.setAttribute('aria-label', '질문');
   const send = element('button', '전송', { type: 'submit', className: 'primary' });
   form.append(input, send);
-  dialog.append(header, prompts, log, form);
-  const launcher = button('', open, { className: 'robot-chat-launch' });
-  launcher.setAttribute('aria-label', '안내 로봇에게 질문하기');
+  dialog.append(header, tools, prompts, log, form);
+  const launcher = button('', () => open(), { className: 'robot-chat-launch personal-launch' });
+  launcher.setAttribute('aria-label', 'AI 동행');
   launcher.setAttribute('aria-haspopup', 'dialog');
   launcher.setAttribute('aria-expanded', 'false');
-  launcher.append(robotFace(character));
+  launcher.append(robotFace(character), element('span', 'AI 동행'));
 
   let previous;
   let catalog;
@@ -53,27 +60,37 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
   let composing = false;
   let quickQuestions;
   let activeReply;
+  let companion = false;
+  let closeForRoute;
+  let options = {};
+  let recommending = false;
+  let report;
+  const firstPrompts = ['데이터·AI 부스 추천해줘', '금융·보험 부스 추천해줘', '생활 서비스 부스 추천해줘'];
 
   function showPrompts() {
-    prompts.replaceChildren(...(quickQuestions ?? suggestions(getType())).map(question =>
+    prompts.replaceChildren(...(quickQuestions ?? (log.children.length === 1 ? firstPrompts : suggestions(getType()))).map(question =>
       button(question, () => void ask(question), { disabled: pending })));
   }
 
-  function open() {
+  function getCatalog() {
+    catalog ??= readFloors().catch(error => { catalog = undefined; throw error; });
+    return catalog;
+  }
+
+  function open(action) {
     if (session || !onOpen()) return;
     session = new AbortController();
-    catalog ??= readFloors().catch(() => {
-      catalog = undefined;
-      return [];
-    });
+
     capabilities ??= fetch(endpoint, { signal: AbortSignal.timeout(2500) })
       .then(async response => response.ok && (await response.json()).enabled === true)
       .catch(() => false);
+    toggle.hidden = !companion;
     updateToggle();
     showPrompts();
     dialog.showModal();
     launcher.setAttribute('aria-expanded', 'true');
     close.focus();
+    if (action === 'report') void ask('AI 관람 보고서 만들기', action);
   }
 
   function resetPending() {
@@ -83,7 +100,44 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
     showPrompts();
   }
 
-  async function ask(value) {
+  async function buildAnswer(question, action, floors, signal) {
+    const compact = question.replace(/\s+/g, '');
+    const entries = exhibitionCatalog(floors);
+    const record = journal.read();
+    if (action === 'browse') return { answer: '관심 있는 계열사를 찜하거나 부스로 이동해 보세요.', cards: entries };
+    const share = action === 'stamps' || action === 'favorites' ? action : /공유|초안|인스타/.test(compact) ? /도장/.test(compact) ? 'stamps' : /찜/.test(compact) ? 'favorites' : undefined : undefined;
+    if (share) return { answer: '공유할 형식을 선택하고 초안을 확인하세요.', share };
+    const reportRequest = action === 'report' || /보고서.*(?:만들|생성|정리)|관람보고서/.test(compact);
+    const revision = report && /쉽게|짧게|간단|비교|차이|다시|수정|요약|자세히/.test(question) &&
+      !/추천|엘베|엘리베이터/.test(question);
+    if (reportRequest || revision) {
+      if (reportRequest) report = buildVisitReport(entries, record, { type: getType(), interest: options.interest });
+      return {
+        answer: renderVisitReport(report, reportRequest ? '' : question),
+        emptyReport: !report.companies.length,
+      };
+    }
+
+    const local = answerQuestion(question, { floors, type: getType(), floorId: getFloor(), previous });
+    const { next, targeted } = recommendationOptions(question, options);
+    const explicit = action === 'recommend' || /추천|관심.*(?:봐|보고|찾)|(?:직무|서비스|상품).*(?:보고싶|체험하고싶)|다음부스/.test(question.replace(/\s+/g, ''));
+    const followUp = (recommending || /^(?:데이터|금융|보험|설계|로봇|일상|환경|에너지)$/.test(compact)) && targeted && !local.topic && !local.target;
+    if (explicit || followUp) {
+      let retry = false;
+      if (action !== 'recommend' && await capabilities && !signal.aborted) {
+        const remote = await guidePreferences(question, { signal });
+        retry = remote.failed;
+        if (!targeted && remote.preferences) Object.assign(next, remote.preferences);
+      }
+      options = next;
+      recommending = true;
+      return { ...recommendBooths(entries, record, options, getType()), retry };
+    }
+    if (local.target) previous = local.target;
+    return guideReply(local, question, { enabled: local.topic && await capabilities, signal });
+  }
+
+  async function ask(value, action) {
     const question = value.trim();
     if (!question || pending || !dialog.open) return;
     const { signal } = session;
@@ -92,28 +146,44 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
     form.setAttribute('aria-busy', 'true');
     showPrompts();
     input.value = '';
-    const questionLine = element('p', question, { className: 'robot-chat-question' });
-    log.append(questionLine);
+    log.append(element('p', question, { className: 'robot-chat-question' }));
     const reply = robotReply('답변을 확인하는 중…');
     activeReply = reply;
     log.scrollTop = log.scrollHeight;
     try {
-      const floors = await catalog;
+      const floors = await getCatalog();
       if (signal.aborted) return;
-      const local = answerQuestion(question, { floors, type: getType(), floorId: getFloor(), previous });
-      if (local.target) previous = local.target;
-      const answer = await guideReply(local, question, { enabled: local.topic && await capabilities, signal });
+      if (!floors.length) throw Error('Catalog unavailable');
+      const answer = await buildAnswer(question, action, floors, signal);
       if (signal.aborted) return;
       quickQuestions = answer.choices;
       reply.textContent = answer.answer;
+      if (answer.cards?.length) addBoothCards(reply, answer.cards, journal, item => {
+        closeForRoute = item;
+        dialog.close();
+      });
+      if (answer.emptyReport) reply.append(button('부스 찾기', () => void ask('부스 찾기', 'browse')));
+      if (answer.share) addShareDraft(reply, exhibitionCatalog(floors), journal, answer.share);
+      if (answer.retry) {
+        input.value = question;
+        reply.append(element('p', 'AI 연결에 실패해 확인된 전시 자료로 안내했어요.'), button('AI 다시 시도', () => void ask(question, action)));
+      }
       if (answer.link) {
         reply.append(element('a', answer.link.label, {
           href: answer.link.url, target: '_blank', rel: 'noopener noreferrer',
         }));
       }
-      log.scrollTop = log.scrollHeight;
+    } catch {
+      if (!signal.aborted) {
+        input.value = question;
+        reply.textContent = '지금은 답변을 만들지 못했어요. 그대로 다시 시도할 수 있어요.';
+        reply.append(button('다시 시도', () => void ask(question, action)));
+      }
     } finally {
-      if (!signal.aborted) resetPending();
+      if (!signal.aborted) {
+        resetPending();
+        log.scrollTop = log.scrollHeight;
+      }
     }
   }
 
@@ -136,8 +206,21 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
     composing = false;
     launcher.setAttribute('aria-expanded', 'false');
     onClose();
-    launcher.focus({ preventScroll: true });
+    if (closeForRoute) {
+      const destination = closeForRoute;
+      closeForRoute = undefined;
+      onRoute(destination);
+    } else launcher.focus({ preventScroll: true });
   });
 
-  return { dialog, launcher, refresh() { quickQuestions = undefined; showPrompts(); } };
+  return { dialog, launcher, open, setCharacter(next) {
+    character = next;
+    companion = true;
+    title.textContent = next.name;
+    for (const root of [launcher, header, log]) {
+      for (const face of root.querySelectorAll('.robot-face')) face.replaceWith(robotFace(next));
+    }
+    toggle.hidden = false;
+    updateToggle();
+  }, refresh() { quickQuestions = undefined; showPrompts(); } };
 }

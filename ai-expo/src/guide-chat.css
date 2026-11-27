@@ -122,3 +122,16 @@
   .robot-chat-header > button { padding-inline: .55rem; }
   .robot-chat[open] { min-height: min(29rem, calc(100dvh - 1.5rem)); }
 }
+
+.robot-chat-launch.personal-launch { width: auto; min-width: 7.5rem; height: 3.25rem; border-radius: 2rem; padding: 0 .75rem; display: flex; gap: .45rem; justify-content: center; }
+.personal-launch .robot-face { font-size: 1.08rem; }
+.personal-tools { display: flex; flex-wrap: wrap; gap: .3rem; }
+.robot-chat[open] { grid-template-rows: auto auto auto minmax(5rem, 1fr) auto; }
+.robot-chat .personal-tools button, .robot-chat .personal-booth-card button { font-size: .78rem; padding-inline: .45rem; }
+.personal-booth-list { list-style: none; padding: 0; margin: .55rem 0 0; display: grid; gap: .45rem; }
+.personal-booth-card, .personal-share-card { padding: .5rem; background: var(--paper); border: 1px solid var(--line); border-radius: .45rem; }
+.personal-booth-card p, .personal-share p { margin: .2rem 0; }
+.personal-share { display: grid; gap: .4rem; }
+.personal-share-card { background: #192d46; color: white; border-color: #e65b16; }
+.personal-share textarea { width: 100%; min-width: 0; font: inherit; }
+.booth-journal { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin: .5rem 0; }

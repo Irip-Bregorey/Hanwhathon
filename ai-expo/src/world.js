@@ -408,6 +408,15 @@ export function createWorld(canvas, box, onPosition, onBoothApproach) {
   });
 
   return {
+    approachExhibit(booth) {
+      leaveAudienceSeat();
+      approachBooth(booth);
+    },
+    approachElevator() {
+      leaveAudienceSeat();
+      const nextRoute = findRoute(room.arrival);
+      if (nextRoute.length) { clearRoute(); route = nextRoute; }
+    },
     dispose() {
       lifetime.abort();
       renderer.setAnimationLoop(null);

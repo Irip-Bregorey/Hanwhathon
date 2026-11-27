@@ -19,3 +19,16 @@ export async function guideReply(local, question, { enabled, fetchReply = fetch,
   }
   return local;
 }
+
+export async function guidePreferences(question, { signal, fetchReply = fetch } = {}) {
+  try {
+    const timeout = AbortSignal.timeout(8000);
+    const response = await fetchReply(endpoint, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question, mode: 'preferences' }),
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    });
+    if (response.ok) return { preferences: (await response.json()).preferences };
+  } catch { /* The local recommendation is still available. */ }
+  return { failed: true };
+}
