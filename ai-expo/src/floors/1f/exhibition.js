@@ -3,6 +3,7 @@ import { box, sign } from '../room.js';
 import { decorateRobotAdoption } from './robot-adoption.js';
 import { addRibbonSculpture } from './ribbon-sculpture.js';
 import { addCareerCafe } from './cafe-space.js';
+import { addFourCutBooth } from './four-cut-booth.js';
 import { addHistoryWall } from './history-wall.js';
 import { addInterviewNpcs } from './interview-npcs.js';
 
@@ -90,16 +91,18 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
       addCareerCafe(group, block, booth);
       continue;
     }
+    if (booth === fourCut) {
+      addFourCutBooth(group, block, booth);
+      continue;
+    }
     const { x, z } = booth;
     const isReception = booth === reception;
-    const isFourCut = booth === fourCut;
-    const accent = isReception ? gold : isFourCut ? orange : blue;
+    const accent = isReception ? gold : blue;
     const firstMesh = group.children.length;
     block(x, .55, z, kioskSize.width, 1.1, kioskSize.depth, navy);
     box(x, 1.08, z, kioskSize.width, .13, kioskSize.depth, ivory, group);
     box(x, .14, z, kioskSize.width + .06, .085, kioskSize.depth + .06, accent, group);
-    const description = isReception ? '방문 유형 · 입장권'
-      : isFourCut ? '한화네컷 · 사진 촬영' : '아바타 · 기념 사원증';
+    const description = isReception ? '방문 유형 · 입장권' : '아바타 · 기념 사원증';
     describeExhibit(group, booth, description, accent);
     if (isReception) ticketDisplay(group, booth);
     else cameraDisplay(group, booth);
