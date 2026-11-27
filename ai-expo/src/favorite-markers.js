@@ -1,7 +1,9 @@
 import * as THREE from 'three';
+import { canFavoriteFloor } from './booth-favorites.js';
 
 // A solid beveled heart has real depth, including when viewed from behind.
 export function createFavoriteMarkers(room, floorId, favorites, reducedMotion = false) {
+  if (!canFavoriteFloor(floorId)) return { update() {}, dispose() {} };
   const shape = new THREE.Shape();
   shape.moveTo(0, .22);
   shape.bezierCurveTo(-.22, .58, -.62, .45, -.53, .1);

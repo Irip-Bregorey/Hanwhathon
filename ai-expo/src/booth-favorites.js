@@ -1,6 +1,7 @@
 export const favoriteLimit = 5;
 export const favoritesStorageKey = 'hanwha-universe:booth-favorites';
-const floors = new Set(['1f', '2f', '3f', '4f', '5f', 'roof']);
+const floors = new Set(['2f', '3f', '4f', '5f']);
+export const canFavoriteFloor = floorId => floors.has(floorId);
 export const favoriteKey = (floorId, booth) => JSON.stringify([floorId, booth.id ?? booth.name]);
 
 export function createBoothFavorites(readStorage = () => globalThis.sessionStorage) {
@@ -42,7 +43,7 @@ export function answerFavorites(question, entries) {
   const q = question.normalize('NFKC').replace(/\s/g, '');
   if (!/찜|즐겨찾기|좋아요|하트|관심부스/.test(q)) return null;
   if (/어떻게|누르는|누르려|추가방법|찜하는|최대|몇개까지|취소방법/.test(q)) {
-    return '부스에 착석해 소개자료를 열고 최상단 제목 옆 하트를 누르세요. 최대 5개까지 찜할 수 있고, 주황색 하트를 다시 누르면 해제돼요. 찜한 부스 위에도 주황색 하트가 보여요.';
+    return '2~5층 부스에 착석해 소개자료를 열고 최상단 제목 옆 하트를 누르세요. 최대 5개까지 찜할 수 있고, 주황색 하트를 다시 누르면 해제돼요. 찜한 부스 위에도 주황색 하트가 보여요.';
   }
   if (!entries.length) return '아직 찜한 부스가 없어요. 부스 소개자료의 제목 옆 하트를 눌러 최대 5개를 골라 보세요.';
   return `찜한 부스는 ${entries.length}개예요.\n` + entries.map((entry, index) =>
