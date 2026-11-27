@@ -42,7 +42,7 @@ test('solid 3D hearts float above booths, follow favorites and dispose their res
   assert.ok(heart.geometry.boundingBox.max.z - heart.geometry.boundingBox.min.z > .2);
   assert.equal(heart.material.color.getHexString(), 'ff6a13');
   assert.equal(heart.material.map, null, 'no bitmap or white outline');
-  assert.deepEqual(heart.position.toArray(), [2, 5.1, -3]);
+  assert.deepEqual(heart.position.toArray(), [2, 5, -3]);
   assert.equal(heart.visible, false);
   favorites.toggle('3f', booth(1));
   assert.equal(heart.visible, false, 'another floor with the same ID is separate');

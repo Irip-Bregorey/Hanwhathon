@@ -17,7 +17,7 @@ export function createFavoriteMarkers(room, floorId, favorites, reducedMotion = 
   const markers = room.booths.map(booth => {
     const heart = new THREE.Mesh(geometry, material);
     heart.scale.setScalar(.5);
-    heart.position.set(booth.x, 5.1, booth.z);
+    heart.position.set(booth.x, 5, booth.z);
     room.group.add(heart);
     return { booth, heart };
   });
@@ -28,8 +28,8 @@ export function createFavoriteMarkers(room, floorId, favorites, reducedMotion = 
     if (reducedMotion) return;
     markers.forEach(({ heart }, index) => {
       if (!heart.visible) return;
-      heart.position.y = 5.1 + Math.sin(now * .0015 + index) * .12;
-      heart.rotation.y = now * .0004;
+      heart.position.y = 5 + Math.sin(now * .0015 + index) * .12;
+      heart.rotation.y = now * .00045;
     });
   }, dispose() {
     unsubscribe();
