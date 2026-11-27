@@ -35,6 +35,11 @@ button:focus-visible,input:focus-visible,select:focus-visible { outline:2px soli
 #hud small { background:#292927ed; color:#fff; padding:.38rem .66rem; border-radius:.25rem }
 #hud nav { display:flex; flex-wrap:wrap; gap:.4rem; pointer-events:auto }
 #hud nav button:disabled { opacity:.76; color:#655d56 }
+#career-cafe-entry:not([hidden]) { display:inline-flex; align-items:center; min-height:2.75rem; padding:.55rem .9rem; border:1px solid var(--orange); border-radius:.35rem; text-decoration:none; touch-action:manipulation }
+#career-cafe-entry { background:#7fade3; color:#253746; font-weight:800 }
+#career-cafe-entry:not([hidden]) { border-color:#7fade3 }
+#career-cafe-entry:hover { background:#aacbf0 }
+#career-cafe-entry:focus-visible { outline:2px solid #253746; outline-offset:2px }
 #location { color:var(--orange-dark) }
 #profile { margin-left:.65rem; font-size:.8rem; color:var(--muted) }
 dialog { width:min(94vw,54rem); max-height:91dvh; padding:clamp(.95rem,3vw,1.85rem); background:var(--paper); color:var(--ink); border:1px solid var(--line); border-top:.35rem solid var(--orange); border-radius:.45rem; box-shadow:0 24px 70px #16151570 }

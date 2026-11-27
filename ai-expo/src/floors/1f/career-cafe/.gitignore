@@ -1,0 +1,4 @@
+.env
+*.sqlite*
+/brand/*
+!/brand/README.md

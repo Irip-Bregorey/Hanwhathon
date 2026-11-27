@@ -17,6 +17,17 @@
 .ticket-option small { display: block; margin-top: .25rem; color: #e4efff; font-weight: 500; }
 .ticket-result { display: flex; flex-wrap: wrap; align-items: center; gap: .38rem .9rem; color: #ffe0b8; }
 .ticket-result strong { padding: .4rem .75rem; color: #172a43; background: #ffdfbc; border-radius: .35rem; }
+canvas.history-wall-hover, canvas.interview-npc-hover { cursor: pointer; }
+.history-wall-shortcut {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: .45rem .75rem;
+  border-radius: .35rem;
+  color: #172a43;
+  background: #fff6eb;
+  outline: 2px solid #db6822;
+}
 .lobby-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .lobby-actions > * { min-height: 2.75rem; }
 .photo-activity {
