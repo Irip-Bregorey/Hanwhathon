@@ -121,7 +121,7 @@ function drawGrandstand(group, colliders) {
   }
 }
 
-function timingDrill({ title, ready, action, hit, early, late, duration, onResult }) {
+function timingDrill({ title, ready, action, duration, onResult }) {
   return {
     startLabel: title + ' 시작',
     slide: { chapter: '체험', title, summary: '공이 주황색 구간에 들어오면 버튼을 누르세요.', points: [] },
@@ -139,13 +139,8 @@ function timingDrill({ title, ready, action, hit, early, late, duration, onResul
         motion = null;
         const success = position >= .63 && position <= .84;
         if (!content.isConnected) return;
-        if (onResult) {
-          onResult(success ? 'home-run' : 'out');
-          closeBooth();
-          return;
-        }
-        result.textContent = success ? hit : position < .63 ? early : late;
-        control.textContent = ready;
+        onResult(success ? 'home-run' : 'out');
+        closeBooth();
       };
       const control = button(ready, () => {
         if (motion) {
@@ -200,15 +195,12 @@ export function createEaglesPark() {
   const scoreboard = addEaglesScoreboard(group);
   const updateCheerleaders = addEaglesCheerleaders(group, colliders);
   const returnGate = addTravelPortal(group, {
-    ...ballparkPortal, name: '플레이그라운드 복귀', destination: '1f',
+    ...ballparkPortal, name: 'Hanwha Playground 복귀', destination: '1f',
     arrival: { x: playgroundPortal.x + 2.3, z: playgroundPortal.z + .95, yaw: Math.PI - .16, pitch: .39 },
   });
   const booths = [
     addStation(group, home, 'eagles-batting', '시타 체험', '홈플레이트에서 스윙하고, 전광판에서 홈런이나 아웃 결과를 확인하세요.', {
       ready: '투구 받기', action: '스윙', duration: 1280, onResult: scoreboard.play,
-    }),
-    addStation(group, mound, 'eagles-pitching', '시구 체험', '마운드에서 홈플레이트를 향해 첫 공을 던져 보세요.', {
-      ready: '투구 준비', action: '던지기', hit: '스트라이크!', early: '릴리스가 빨랐어요.', late: '릴리스가 늦었어요.', duration: 1520,
     }),
   ];
   return {

@@ -1,0 +1,24 @@
+.benson-experience { display:grid; grid-template-columns:minmax(11rem,.85fr) minmax(0,1.4fr); gap:.8rem; }
+.benson-preview { display:grid; justify-items:center; align-content:center; gap:.55rem; min-height:13rem; padding:1rem; border-radius:.7rem; color:#253746; background:#dceaff; }
+.benson-cup { position:relative; width:8rem; padding-top:4.2rem; }
+.benson-cup-body { display:grid; place-items:center; position:relative; width:100%; height:5rem; background:linear-gradient(105deg,#6699d6,#9dc8f0 45%,#76a8e0); clip-path:polygon(3% 0,97% 0,82% 100%,18% 100%); border-top:.35rem solid #f1e6b2; }
+.benson-cup-body img { width:72%; }
+.benson-cup--cone .benson-cup-body { width:6.8rem; height:6rem; margin:auto; clip-path:polygon(0 0,100% 0,53% 100%,47% 100%); border-top:0; background:repeating-linear-gradient(45deg,transparent 0 .4rem,#a96d394f .42rem .56rem),repeating-linear-gradient(-45deg,#e7ad6c 0 .4rem,#b3784255 .42rem .56rem),#cd9552; }
+.benson-cup--cone .benson-cup-body img { display:none; }
+.benson-scoops { position:absolute; inset:0 0 auto; height:5rem; display:flex; align-items:end; justify-content:center; }
+.benson-scoop,.benson-swatch { border-radius:48% 49% 42% 44%; background:radial-gradient(ellipse at 37% 22%,#ffffff68,transparent 48%),radial-gradient(circle at 74% 65%,var(--scoop-shade),transparent 34%),var(--scoop-color); box-shadow:inset 0 -.2rem .4rem #4827133b; }
+.benson-scoop { width:4.4rem; height:4.4rem; }
+.benson-scoop + .benson-scoop { margin-left:-1.15rem; transform:translateY(.2rem); }
+.benson-status { text-align:center; margin:0; font-size:.85rem; font-weight:750; color:#253746; }
+.benson-menu { min-width:0; }
+.benson-containers { display:flex; gap:.4rem; padding:0; border:0; margin:0 0 .6rem; }
+.benson-containers legend { font-size:.9rem; font-weight:750; margin-bottom:.3rem; }
+.benson-containers button[aria-pressed=true] { color:#253746; background:#cce5ff; }
+.benson-flavors { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem; border:0; padding:0; margin:0; }
+.benson-flavors legend { margin-bottom:.42rem; font-size:.9rem; font-weight:750; }
+.benson-flavor { display:grid; grid-template-columns:1.6rem minmax(0,1fr); align-items:center; gap:.38rem; text-align:left; min-height:3.2rem; padding:.4rem; color:#253746; background:#fff8e5; }
+.benson-flavor[aria-pressed=true] { background:#dbeaff; outline:2px solid #7fade3; outline-offset:-2px; }
+.benson-flavor small { display:block; line-height:1.25; font-size:.72rem; margin-top:.15rem; }
+.benson-swatch { width:1.47rem; height:1.47rem; }
+.benson-actions { display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.65rem; }
+@media(max-width:680px){ .benson-experience {grid-template-columns:1fr;} }

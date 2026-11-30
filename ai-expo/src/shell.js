@@ -3,6 +3,7 @@ import { box } from './floors/room.js';
 import { contract } from './layout.js';
 import { createSharedRoom } from './shared-room.js';
 import { createWorld } from './world.js';
+import { createFloorMap } from './floor-map.js';
 import { createGuideChat } from './guide-chat.js';
 import { readBoothFloors } from './booth-catalog.js';
 import { createBoothSpecialist } from './booth-specialist.js';
@@ -14,8 +15,8 @@ import { robotCharacters, getRobotCharacter } from './robot-characters.js';
 import { createRobotSession } from './robot-session.js';
 import { createBoothPresentation } from './booth-presentation.js';
 import './booth-info-modal.css';
-import { getVisitorType, receptionTicketTypes, resolveVisitorSlides, setVisitorType, visitorTypes } from './visitor-ticket.js';
-import { getVisitorProfile, setVisitorProfile, profileSignature } from './visitor-profile.js';
+import { getVisitorType, resolveVisitorSlides, setVisitorType, visitorTypes } from './visitor-ticket.js';
+import { getVisitorProfile, profileSignature } from './visitor-profile.js';
 import { createBoothFavorites, favoriteLimit, canFavoriteFloor } from './booth-favorites.js';
 import { createFavoriteMarkers } from './favorite-markers.js';
 import { createReportDownload } from './report-download.js';
@@ -121,7 +122,20 @@ function toggleFavorite() {
   if (!result.ok) favoriteStatus.textContent = '최대 5개까지 찜할 수 있어요. 기존 찜을 해제해 주세요.';
   else favoriteStatus.textContent += result.selected ? ' · 찜했어요' : ' · 해제했어요';
 }
-const careerCafeEntry = $('#career-cafe-entry');
+const bensonEntry = $('#benson-entry');
+const mapButton = button('🗺', () => {
+  if (!admitted || moving || seating || document.querySelector('dialog[open]')) return;
+  showFloorMap(mapButton);
+}, { className: 'floor-map-launch', hidden: true, title: '층별 안내도' });
+mapButton.setAttribute('aria-label', '층별 안내도 열기');
+document.querySelector('main').append(mapButton);
+bensonEntry.addEventListener('click', () => {
+  if (!admitted || panel.open || moving || seating || guideChat?.dialog.open) return;
+  const cafe = current.room.booths.find(booth => booth.id === 'benson-career-cafe');
+  if (!cafe) return;
+  if (nearbyBooth === cafe) openBooth(cafe);
+  else world.approachBooth(cafe);
+});
 const ticketStatus = element('span', '', { className: 'visitor-ticket-status' });
 ticketStatus.setAttribute('role', 'status');
 $('#location').after(ticketStatus);
@@ -152,25 +166,26 @@ function updateTicketStatus() {
   ticketStatus.textContent = `입장권 · ${admitted ? visitorTypes[getVisitorType()] ?? '미발급' : '미발급'}`;
 }
 
-const visitorTicket = {
-  getProfile: getVisitorProfile,
-  setProfile: setVisitorProfile,
-  types: receptionTicketTypes,
-  getType() {
-    const type = getVisitorType();
-    return Object.hasOwn(receptionTicketTypes, type) ? type : null;
-  },
-  issue(id) {
-    setVisitorType(id);
+let playerMapPosition;
+
+function showFloorMap(trigger) {
+  openPanel('층별 안내도');
+  panelTrigger = trigger;
+  body.append(createFloorMap(current.id, playerMapPosition, loadFloor));
+}
+
+function receiveFloorMap() {
+  if (!admitted) {
+    setVisitorType(getVisitorType() ?? 'jobseeker');
     admitted = true;
     current.room.admission?.setAdmitted(true);
-    careerCafeEntry.hidden = !current.careerCafeUrl;
+    bensonEntry.hidden = current.id !== '1f';
+    mapButton.hidden = false;
     updateTicketStatus();
     guideChat?.refresh();
-    const label = body.querySelector('.presentation-visitor');
-    if (label) label.textContent = `방문 유형 · ${visitorTypes[id]}`;
-  },
-};
+  }
+  showFloorMap(mapButton);
+}
 
 async function readGuideFloors() {
   return (await readBoothFloors()).map(floor => ({
@@ -190,7 +205,7 @@ async function loadFloor(id) {
     const favoriteMarkers = createFavoriteMarkers(room, id, favorites, matchMedia('(prefers-reduced-motion: reduce)').matches);
     const updateRoom = room.update;
     room.update = (now, context) => { updateRoom?.(now, context); favoriteMarkers.update(now); };
-    rooms.set(id, { id, name: floor.name, careerCafeUrl: floor.careerCafeUrl, room, favoriteMarkers });
+    rooms.set(id, { id, name: floor.name, room, favoriteMarkers });
   }
   return rooms.get(id);
 }
@@ -206,9 +221,7 @@ function installFloor(floor, arriving, entry) {
   world.setRoom(floor.room, arriving, entry);
   const label = floor.label ?? contract.floors.find(item => item.id === floor.id).label;
   $('#location').textContent = `${label} · ${floor.name}`;
-  careerCafeEntry.hidden = !admitted || !floor.careerCafeUrl;
-  if (floor.careerCafeUrl) careerCafeEntry.href = floor.careerCafeUrl;
-  else careerCafeEntry.removeAttribute('href');
+  bensonEntry.hidden = !admitted || floor.id !== '1f';
   updateTicketStatus();
 }
 
@@ -225,6 +238,7 @@ function setPortal(booth) {
 }
 
 function updatePosition(position, walking) {
+  playerMapPosition = { x: position.x, z: position.z };
   if (onboardingReception && !walking) {
     const reception = onboardingReception;
     onboardingReception = null;
@@ -288,7 +302,7 @@ function openPanel(title, presentation = false, boothInfo = false) {
   closeButton.hidden = !admitted;
   panel.setAttribute('closedby', admitted ? 'closerequest' : 'none');
   world.setActive(false);
-  panel.showModal();
+  if (!panel.open) panel.showModal();
 }
 
 panel.addEventListener('close', () => {
@@ -434,12 +448,14 @@ function sitAtBooth(booth = portalBooth) {
 
 function openBooth(booth = nearbyBooth, trigger = document.activeElement) {
   if (!booth || panel.open || seating || moving) return;
-  if (!admitted) {
-    if (booth.id !== 'reception') return;
-    hint.textContent = '관심 정보와 설명 깊이를 설정하고 입장권을 발급받으세요.';
+  if (!admitted && booth.id !== 'reception') return;
+  if (booth.id === 'reception') {
+    dismissedBooth = booth;
+    hint.textContent = '리셉션에서 층별 안내도를 받아 주세요.';
     openPanel(booth.name);
-    body.append(booth.activity.render({ visitorTicket, admission: true, closeBooth: () => panel.close() }));
-    (body.querySelector('input:checked') ?? body.querySelector('input'))?.focus();
+    const receive = button(admitted ? '층별 안내도 보기' : '층별 안내도 받기', receiveFloorMap, { className: 'primary' });
+    body.append(receive);
+    receive.focus();
     return;
   }
   dismissedBooth = booth;
@@ -449,7 +465,7 @@ function openBooth(booth = nearbyBooth, trigger = document.activeElement) {
   const presentation = Boolean(slides?.length || booth.interaction || activity);
   openPanel(booth.name, presentation, boothInfo);
   if (boothInfo) panelTrigger = trigger;
-  if (booth.id !== 'employee-badge-photo') {
+  if (booth.id !== 'employee-badge-photo' && booth.id !== 'benson-career-cafe') {
     specialistTarget = { floorId: current.id, booth };
     specialistButton.hidden = false;
   }
@@ -482,7 +498,7 @@ function boothPresentation(booth, type, slides, initialChapter, embedded = false
     onView: slide => recordBoothView(booth, slide),
     luckyDraw: booth.luckyDraw,
     activity: booth.activity,
-    activityContext: { visitorTicket, closeBooth: () => panel.close() },
+    activityContext: { closeBooth: () => panel.close() },
     visitorLabel: booth.slidesByVisitorType?.[type]?.length ? visitorTypes[type] : '',
     initialChapter,
     embedded,

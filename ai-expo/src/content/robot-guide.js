@@ -1,6 +1,6 @@
 import { receptionTicketTypes, visitorTypes } from '../visitor-ticket.js';
 
-export const ticketHelp = '접속하면 1F 리셉션으로 자동 이동해 취업준비생과 단순방문객 중 하나를 선택해요. 입장 후 유형을 바꾸려면 1F 리셉션의 ‘입장권 발급’ 메뉴를 열어 주세요.';
+export const ticketHelp = '접속하면 1F 리셉션으로 자동 이동해 층별 안내도를 받을 수 있어요. 입장 후에는 오른쪽 아래 지도 버튼을 누르면 현재 층의 안내도가 열려요.';
 const elevatorHelp = '주황색 바닥 안내선이 이어지는 엘리베이터 문 앞으로 가세요. 엘리베이터 버튼이 활성화되면 누르거나 E 키를 눌러 층을 고르세요.';
 const boothHelp = '부스에 가까이 가서 멈추세요. 착석 안내가 뜨는 부스에서는 ‘착석하기’를 누르면 소개자료가 열려요. 착석 안내가 없는 부스는 가까이에서 ‘부스 보기’ 또는 E 키를 사용하세요.';
 
@@ -9,7 +9,7 @@ const topics = [
   { id: 'elevator-location', answer: '엘리베이터는 전시장 오른쪽 뒤편에 있어요. 바닥의 주황색 안내선이 이어지는 문을 찾으세요.', sources: elevatorSources },
   { id: 'elevator', answer: elevatorHelp, sources: elevatorSources },
   { id: 'elevator-problem', answer: '엘리베이터 버튼이 비활성화되어 있으면 문 앞으로 더 가까이 가세요. 층 선택창에서는 현재 층을 제외한 목적지를 누르고 탑승이 끝날 때까지 기다리세요. 이동 실패 메시지가 나오면 목적지를 다시 선택해 보세요.', sources: elevatorSources },
-  { id: 'ballpark', answer: '1F 커리어 플레이그라운드에서 ‘야외 야구장’ 포털을 이용해 보세요. 야구장에서 1F로 돌아올 때는 ‘플레이그라운드 복귀’ 포털을 이용하시면 돼요.', sources: ['ai-expo/src/floors/1f/exhibition.js', 'ai-expo/src/floors/1f/eagles-park.js'] },
+  { id: 'ballpark', answer: '1F Hanwha Playground에서 ‘야외 야구장’ 포털을 이용해 보세요. 야구장에서 1F로 돌아올 때는 ‘Hanwha Playground 복귀’ 포털을 이용하시면 돼요.', sources: ['ai-expo/src/floors/1f/exhibition.js', 'ai-expo/src/floors/1f/eagles-park.js'] },
   { id: 'adoption', answer: '1F에서 엘리베이터를 정면으로 볼 때 왼쪽에 있는 동행 로봇 분양소로 가세요. 가까이에서 ‘분양받기’를 누르고 로봇 한 대를 골라 ‘분양 확정’을 누르세요.', sources: ['ai-expo/src/floors/1f/robot-adoption.js'] },
   { id: 'robot-hide', answer: '오른쪽 아래 로봇 얼굴을 눌러 채팅창을 열고 ‘동행 로봇 숨기기’를 누르세요. 채팅은 계속 사용할 수 있어요.', sources: ['ai-expo/src/guide-chat.js'] },
   { id: 'robot-show', answer: '채팅창에서 ‘동행 로봇 표시’를 누르세요. 로봇이 지금 있는 위치 근처에서 다시 따라와요.', sources: ['ai-expo/src/guide-chat.js'] },
@@ -151,11 +151,11 @@ export function answerQuestion(question, { floors = [], type, previous, floorId 
       const wantsFit = /나한테|나에게|맞아|추천/.test(q) && !/차이|달라|뭘봐|뭘볼/.test(q);
       const details = example && !wantsFit ? '\n\n4F 한화손해보험 예시\n' + selected.map(id => typeExample(example.booth, id)).join('\n\n') : '';
       const sameBooth = found && found !== example && !found.booth.slidesByVisitorType ? `${found.booth.name}에는 공통 소개가 표시돼요. ` : '';
-      const change = /바꾸|변경/.test(q) ? ' 유형은 1F 리셉션 데스크의 입장권 발급 메뉴에서 변경하세요.' : '';
+      const change = /바꾸|변경/.test(q) ? ' 현재 행사에서는 기본 입장권을 발급해요.' : '';
       const next = wantsFit ? ' 원하는 관점을 골라 1F 리셉션에서 발급받으세요.' : '';
       return result(`${current} ${overview}${change}${next} ${sameBooth}${details}`.trim(), { sources: ['Contents.md', 'docs/booths/4f/hanwha-general-insurance.md'] });
     }
-    return result(`${current} ${type ? '화면 상단에도 현재 유형이 표시돼요. 변경하려면 1F 리셉션 데스크를 이용하세요.' : ticketHelp}`);
+    return result(`${current} ${type ? '화면 상단에도 현재 유형이 표시돼요.' : ticketHelp}`);
   }
   if (/부스는어떻게찾|부스찾는법/.test(q)) return result('AI 동행 상단의 ‘부스 찾기’에서 층을 고르고 부스 목록을 펼쳐 보세요. ‘부스 길 안내’로 이동을 시작할 수 있어요.');
   const floorMatch = q.match(floorPattern);
