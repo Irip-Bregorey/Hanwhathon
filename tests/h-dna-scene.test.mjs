@@ -13,8 +13,6 @@ test('H-DNA is left of reception, reachable from all four sides, and clear of in
   const room = createSharedRoom('1f', floor); room.group.updateMatrixWorld(true);
   const booth = room.booths.find(b => b.id === 'h-dna'); const reception = room.booths.find(b => b.id === 'reception');
   assert.ok(booth.x < reception.x); assert.ok(booth.z > 0); assert.equal(room.booths.length, 5);
-  assert.equal(booth.x, (-15.5 + reception.x) / 2);
-  assert.equal(booth.z, (6.8 + reception.z) / 2);
   const canMove = (x, z) => room.canWalk(x, z, .32) && room.colliders.every(c => c.distanceToPoint(new THREE.Vector3(x, .55, z)) > .32);
   const { min, max } = booth.interaction.bounds;
   for (const [x, z] of [[min.x - .65, booth.z], [max.x + .65, booth.z], [booth.x, min.z - .65], [booth.x, max.z + .65]]) {

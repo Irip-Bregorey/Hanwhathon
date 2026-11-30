@@ -19,6 +19,9 @@ test('all six floors reserve a walkable arrival and elevator approach', async ()
 
 test('1F has a continuous pedestrian gate and rejects shortcuts and the outer edge', () => {
   const areas = walkAreas('1f');
+  const area = ([left, right, front, back]) => (right - left) * (back - front);
+  assert.equal(area(areas[0]), area(areas[2]));
+  assert.equal(canWalk(areas, -10, 2, radius), false);
   for (let x = 18; x <= 20; x += .05) assert.ok(canWalk(areas, x, 2, radius));
   assert.equal(canWalk(areas, 19, 8, radius), false);
   assert.equal(canWalk(areas, 39, 2, radius), false);

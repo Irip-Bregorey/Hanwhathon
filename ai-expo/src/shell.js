@@ -449,8 +449,10 @@ function openBooth(booth = nearbyBooth, trigger = document.activeElement) {
   const presentation = Boolean(slides?.length || booth.interaction || activity);
   openPanel(booth.name, presentation, boothInfo);
   if (boothInfo) panelTrigger = trigger;
-  specialistTarget = { floorId: current.id, booth };
-  specialistButton.hidden = false;
+  if (booth.id !== 'employee-badge-photo') {
+    specialistTarget = { floorId: current.id, booth };
+    specialistButton.hidden = false;
+  }
   favoriteBooth = canFavoriteFloor(current.id) ? booth : null;
   favoriteFloor = current.id;
   favoriteButton.hidden = favoriteStatus.hidden = !favoriteBooth;

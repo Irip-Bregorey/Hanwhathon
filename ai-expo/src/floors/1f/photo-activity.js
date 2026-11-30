@@ -2,7 +2,7 @@ import { button, element } from '../../exhibit.js';
 import { createBadgeCamera } from './badge-camera.js';
 import { initialCrop, portraitCrop } from './badge-crop.js';
 import { makeBadgeDownload } from './badge-png.js';
-import { badgeChoices, badgeSize, drawBadge } from './badge.js';
+import { badgeChoices, badgePortraitFrame, badgeSize, drawBadge } from './badge.js';
 
 const assetBase = () => `${import.meta.env.BASE_URL}floors/1f/`;
 let badgeFont;
@@ -33,21 +33,20 @@ function makeChoice({ key, required, options, initial = '' }) {
   return select;
 }
 
-export const photoActivity = {
-  startLabel: '포토부스 체험 시작',
-  slide: {
-    chapter: '포토부스 체험',
-    title: '나만의 한화인 사원증 만들기',
-    summary: '사진을 찍거나 아바타를 고른 뒤, 이름과 담고 싶은 정보를 선택해 세로형 기념 카드를 만드세요.',
-    points: [],
-  },
-  render({ returnToSlides, closeBooth }) {
+export const photoExperience = {
+  chapter: '포토부스 체험',
+  title: '나만의 한화인 사원증 만들기',
+  summary: '사진을 찍거나 아바타를 고른 뒤, 이름과 담고 싶은 정보를 선택해 세로형 기념 카드를 만드세요.',
+  points: [],
+  createActivity(closeBooth) {
     const area = element('section', '', { className: 'lobby-activity photo-activity' });
     const stage = element('figure', '', { className: 'badge-preview-area' });
     const matte = element('div', '', { className: 'badge-preview-matte' });
     const canvas = element('canvas', '', { width: badgeSize.width, height: badgeSize.height, className: 'badge-preview' });
     canvas.setAttribute('role', 'img');
-    matte.append(canvas);
+    const preview = element('div', '', { className: 'badge-preview-card' });
+    preview.append(canvas);
+    matte.append(preview);
     stage.append(matte, element('figcaption', '54 × 85.6 mm · 1080 × 1712 px · 508 DPI', {
       className: 'badge-print-spec',
     }));
@@ -90,7 +89,6 @@ export const photoActivity = {
     status.setAttribute('role', 'status');
     const actions = element('div', '', { className: 'lobby-actions' });
     const finish = element('button', '기념 카드 완성', { type: 'submit', className: 'primary', disabled: true });
-    const back = button('소개자료로 돌아가기', returnToSlides);
     let photo = null;
     let locked = false;
     const camera = createBadgeCamera(area, portrait => {
@@ -98,6 +96,14 @@ export const photoActivity = {
       resetCrop();
       updatePreview();
     });
+    const { x, y, width, height } = badgePortraitFrame;
+    Object.assign(camera.video.style, {
+      left: `${200 * x / badgeSize.width}%`,
+      top: `${200 * y / badgeSize.height}%`,
+      width: `${200 * width / badgeSize.width}%`,
+      height: `${200 * height / badgeSize.height}%`,
+    });
+    preview.append(camera.video);
     const portraitEditor = element('fieldset', '', { className: 'badge-portrait-editor' });
     portraitEditor.append(element('legend', '인물 사진'), camera.root, labelled('아바타', choices.avatar), cropFields);
     const logo = new Image();
@@ -143,7 +149,7 @@ export const photoActivity = {
 
     function edit(message = '') {
       setLocked(false);
-      actions.replaceChildren(finish, back);
+      actions.replaceChildren(finish);
       status.textContent = message;
     }
 
@@ -168,7 +174,7 @@ export const photoActivity = {
           camera.reset();
           edit();
           nameInput.focus();
-        }), button('포토부스로 돌아가기', closeBooth), back);
+        }), button('포토부스로 돌아가기', closeBooth));
         status.textContent = value ? `기념 카드 완성. ${value.description}` : '기념 카드가 완성되었습니다.';
         download.focus();
       } catch {
@@ -181,6 +187,7 @@ export const photoActivity = {
     area.append(stage, form);
     resetCrop();
     edit();
+    queueMicrotask(() => { void camera.start(); });
     return area;
   },
 };

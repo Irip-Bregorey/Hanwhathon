@@ -8,8 +8,9 @@ import { addHistoryWall } from './history-wall.js';
 import { addInterviewNpcs } from './interview-npcs.js';
 import { addReceptionEntry, lobbyEdge } from './reception-entry.js';
 import { addTravelPortal, ballparkPortal, playgroundPortal } from '../../travel-portal.js';
+import { lobbyBounds } from '../../layout.js';
 
-const receptionPosition = { x: .85, z: 8.3 };
+const receptionPosition = { x: 9, z: 8.3 };
 const photoPosition = { x: 24, z: 6 };
 
 const ivory = '#fff3e6';
@@ -19,23 +20,26 @@ const orange = '#ff6a13';
 const blue = '#72afef';
 
 function lobby(group, block) {
-  const floorCenter = (lobbyEdge - 16) / 2;
-  const floorDepth = lobbyEdge + 16;
-  box(0, -.105, floorCenter, 38, .21, floorDepth, '#eee4d8', group);
-  for (const x of [-14, -8, -2, 4, 10, 16]) {
+  const [left, right, back] = lobbyBounds;
+  const floorCenter = (lobbyEdge + back) / 2;
+  const floorDepth = lobbyEdge - back;
+  const width = right - left;
+  const centre = (left + right) / 2;
+  box(centre, -.105, floorCenter, width, .21, floorDepth, '#eee4d8', group);
+  for (const x of [3, 7, 11, 15]) {
     box(x, .002, floorCenter, .022, .004, floorDepth, '#dbcebd', group);
   }
-  for (const z of [-12, -6, 0, 6]) {
-    box(0, .002, z, 37.6, .004, .022, '#dbcebd', group);
+  for (const z of [-4, 0, 4, 8]) {
+    box(centre, .002, z, width, .004, .022, '#dbcebd', group);
   }
-  const backWallZ = -13.7;
+  const backWallZ = back + .16;
   const backWallDepth = .35;
   const wallFaceZ = backWallZ + backWallDepth / 2;
-  block(-2.875, 2.8, backWallZ, 26.75, 5.6, backWallDepth, '#d6c7ba');
-  box(-2.875, 4.85, wallFaceZ + .06, 25.75, .045, .12, gold, group);
-  sign(group, 'HANWHA UNIVERSE', .9, 3.45, wallFaceZ + .025, 12, 1.3, ivory, navy, ivory);
-  sign(group, '1F 웰컴 로비', .9, 2.1, wallFaceZ + .045, 5, .67, ivory, navy, ivory);
-  for (const x of [-15.65, -9.15, 7.5, 10]) {
+  block(8.9, 2.8, backWallZ, 19.8, 5.6, backWallDepth, '#d6c7ba');
+  box(8.9, 4.85, wallFaceZ + .06, 19.2, .045, .12, gold, group);
+  sign(group, 'HANWHA UNIVERSE', 9.25, 4.12, wallFaceZ + .025, 6.2, .94, ivory, navy, ivory);
+  sign(group, '1F 웰컴 로비', 9.25, 3.14, wallFaceZ + .045, 3.4, .52, ivory, navy, ivory);
+  for (const x of [-.5, 5.85, 15.7, 18.25]) {
     box(x, 2.9, wallFaceZ + .07, .045, 4.4, .05, '#f9eee2', group);
   }
   addRibbonSculpture(group, block);
@@ -87,7 +91,7 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
   const [reception, photo, fourCut] = booths;
   const cafe = booths.find(booth => booth.id === 'benson-career-cafe');
   const hdna = booths.find(booth => booth.id === 'h-dna');
-  if (hdna) Object.assign(hdna, { x: (-15.5 + receptionPosition.x) / 2, z: (6.8 + receptionPosition.z) / 2 });
+  if (hdna) Object.assign(hdna, { x: 3.6, z: 5.2 });
   Object.assign(reception, receptionPosition);
   Object.assign(photo, photoPosition);
   Object.assign(fourCut, { x: 31, z: 6 });

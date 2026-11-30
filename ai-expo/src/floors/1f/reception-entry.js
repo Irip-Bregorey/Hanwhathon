@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import { box } from '../room.js';
+import { lobbyBounds } from '../../layout.js';
 
-const width = 38;
+const [left, right, , entryEnd] = lobbyBounds;
+const centre = (left + right) / 2;
+const width = right - left;
 const riser = .17;
 export const lobbyEdge = 10.4;
 const tread = .55;
@@ -9,21 +12,20 @@ const checkpoint = 9.5;
 
 export function addReceptionEntry(group) {
   const steps = [];
-  const entryEnd = 16;
   for (let index = 0; index < 3; index++) {
     const start = lobbyEdge + index * tread;
     const end = index === 2 ? entryEnd : start + tread;
     const y = -(index + 1) * riser;
-    steps.push(box(0, y - .31, (start + end) / 2, width, .62, end - start,
+    steps.push(box(centre, y - .31, (start + end) / 2, width, .62, end - start,
       index === 2 ? '#c8beb2' : '#d9c9b8', group));
-    box(0, y + .002, start + .035, width - .2, .004, .06, '#b56333', group);
+    box(centre, y + .002, start + .035, width - .2, .004, .06, '#b56333', group);
   }
 
-  const barrier = box(0, .47, checkpoint, width, .94, .04, '#f6a471', group);
+  const barrier = box(centre, .47, checkpoint, width, .94, .04, '#f6a471', group);
   barrier.material = new THREE.MeshBasicMaterial({
     color: '#f6a471', opacity: .18, transparent: true, depthWrite: false,
   });
-  const edge = box(0, .942, checkpoint, width, .016, .042, '#db824b', group);
+  const edge = box(centre, .942, checkpoint, width, .016, .042, '#db824b', group);
 
   let admitted = false;
   return {

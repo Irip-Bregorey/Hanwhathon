@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { box, sign } from './floors/room.js';
 import { createElevator } from './elevator.js';
 import { addKioskInteraction } from './kiosk-interaction.js';
-import { canWalk, contract, kioskSize, placeBooths, walkAreas } from './layout.js';
+import { canWalk, contract, kioskSize, lobbyElevator, placeBooths, walkAreas } from './layout.js';
 import { createAmbientVisitors } from './ambient-visitors.js';
 
 export function createSharedRoom(id, floor) {
@@ -26,9 +26,12 @@ export function createSharedRoom(id, floor) {
       .rotation.y = -Math.PI / 2;
   }
   const label = contract.floors.find(floor => floor.id === id).label;
-  const [arrivalX, , arrivalZ] = contract.elevator.arrival;
-  const elevator = createElevator(group, colliders, label, contract.elevator);
-  box(elevator.x, .015, -1, .14, .03, 15, '#ff6a13', group);
+  const elevatorLayout = id === '1f' ? lobbyElevator : contract.elevator;
+  const [arrivalX, , arrivalZ] = elevatorLayout.arrival;
+  const elevator = createElevator(group, colliders, label, elevatorLayout);
+  const lineStart = elevator.z + .6;
+  const lineLength = id === '1f' ? 6.5 - lineStart : 15;
+  box(elevator.x, .015, 6.5 - lineLength / 2, .14, .03, lineLength, '#ff6a13', group);
 
   const booths = placeBooths(id, floor.booths);
   let decoration;

@@ -96,7 +96,7 @@ test('1F animates five interview NPCs in the left zone with no background crowd'
   const positions = interviews.map(npc => npc.position.clone());
   room.update(100);
   interviews.forEach((npc, index) => {
-    assert.ok(npc.position.x < 0);
+    assert.ok(npc.position.x < 6 && room.canWalk(npc.position.x, npc.position.z, .3));
     assert.ok(!npc.position.equals(positions[index]));
   });
 });
@@ -118,6 +118,8 @@ test('the three lowered entrance levels lead to reception before allowing access
   assert.equal(admission.allowsInteraction(room.elevator), false);
   admission.setAdmitted(true);
   assert.ok(findWalkRoute(approach, room.arrival, canMove).length);
+  const [playground] = room.portals;
+  assert.ok(findWalkRoute(room.arrival, { x: playground.x, z: playground.z + 1.45 }, canMove).length);
   assert.equal(admission.allowsInteraction(room.elevator), true);
 });
 

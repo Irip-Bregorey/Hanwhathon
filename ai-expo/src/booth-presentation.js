@@ -39,10 +39,13 @@ export function createBoothPresentation(introduction, {
   const position = element('span', '', { className: 'presentation-position' });
   position.setAttribute('role', 'status');
   controls.append(previous, position, next);
-  const chapters = slides.map(({ chapter }, index) => button(chapter, () => show(index)));
+  const chapters = slides.map(({ chapter }, index) => button(chapter, () => {
+    if (slides.length > 1) show(index);
+  }));
   contents.append(...chapters);
   if (visitorLabel) root.append(element('p', `방문 유형 · ${visitorLabel}`, { className: 'presentation-visitor' }));
   root.append(contents, slide, controls);
+  controls.hidden = slides.length === 1;
   if (embedded) {
     const scroller = element('div', '', { className: 'booth-info-scroll', tabIndex: 0 });
     scroller.setAttribute('aria-label', '소개 자료');
