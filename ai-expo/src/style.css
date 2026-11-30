@@ -34,11 +34,15 @@ button:focus-visible,input:focus-visible,select:focus-visible { outline:2px soli
 #hud .demo-label { margin:0 0 .25rem; font-size:.76rem }
 #hud small { background:#292927ed; color:#fff; padding:.38rem .66rem; border-radius:.25rem }
 #hud nav { display:flex; flex-wrap:wrap; gap:.4rem; pointer-events:auto }
-#hud .report-download { pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; max-width: min(100%, 37rem); }
-.report-download-button { min-height: 44px; border: 0; background: var(--orange); color: #fff; }
-.report-download-button:hover { background: #c94d0c; }
-.report-download-status { color: var(--muted); font-size: .82rem; line-height: 1.45; }
+#hud > .report-download { position: fixed; top: 1rem; right: 1rem; pointer-events: auto; display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; max-width: min(60vw, 23rem); padding: 0; border: 0; border-radius: 0; background: transparent; }
+.report-download-button { min-height: 44px; border: 0; background: #ff9250; color: #382011; box-shadow: 0 3px 12px #7d350d18; }
+.report-download-button:hover { background: #ffab77; }
+.report-download-status { color: #fff; background: #292927e8; border-radius: .35rem; padding: .4rem .6rem; font-size: .82rem; line-height: 1.45; }
 .report-download-status:empty { display: none; }
+@media(max-width:700px) {
+  #hud { padding-top: 3.25rem; }
+  #hud > .report-download { top: .5rem; right: .5rem; max-width: calc(100% - 1rem); }
+}
 #hud nav button:disabled { opacity:.76; color:#655d56 }
 #career-cafe-entry:not([hidden]) { display:inline-flex; align-items:center; min-height:2.75rem; padding:.55rem .9rem; border:1px solid var(--orange); border-radius:.35rem; text-decoration:none; touch-action:manipulation }
 #career-cafe-entry { background:#7fade3; color:#253746; font-weight:800 }

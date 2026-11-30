@@ -37,6 +37,16 @@ test('ticket choices produce different interests from the actual slides and pres
   }
 });
 
+test('report keeps product relationships, whole audience cards and useful FAQs instead of first sentences only', () => {
+  const report = buildFavoritesReport(selected.slice(0, 1), floors, 'jobseeker', date);
+  const [entry] = report.entries;
+  assert.match(entry.overview, /K9.*K10/);
+  assert.ok(entry.businesses.some(point => /K9에 탄약을 보급/.test(point.text)));
+  assert.ok(entry.focusPoints.some(point => /구성도·비교표·질문 목록/.test(point.text)));
+  assert.ok(entry.faq.some(point => /K9.*K10/.test(point.title)));
+  assert.ok(entry.sources.every(source => source.url.startsWith('https://')));
+});
+
 test('download button handles empty selection, uses a click-time snapshot, and recovers after errors', async t => {
   const original = globalThis.document;
   t.after(() => { globalThis.document = original; });
@@ -91,9 +101,9 @@ test('actual Korean PDFs use one/two pages for 1-5 booths and contain source ann
     const bytes = await createFavoritesPdf(report, font);
     assert.equal(Buffer.from(bytes).subarray(0, 4).toString(), '%PDF');
     const document = await PDFDocument.load(bytes);
-    assert.equal(document.getPageCount(), Math.ceil(count / 3));
+    assert.equal(document.getPageCount(), count <= 2 ? 1 : 2);
     assert.equal(document.getTitle(), '나만의 한화 종합 보고서');
-    assert.equal(document.getPages().reduce((n, page) => n + page.node.Annots().size(), 0), count * 2);
+    assert.ok(document.getPages().reduce((n, page) => n + page.node.Annots().size(), 0) >= count * 2);
     assert.ok(bytes.byteLength < 3000000, 'PDF remains bounded with a complete Korean font');
   }
   await assert.rejects(createFavoritesPdf({ entries: [] }, font), RangeError);

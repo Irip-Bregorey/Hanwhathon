@@ -2,7 +2,6 @@ import { canFavoriteFloor, favoriteKey, favoriteLimit } from './booth-favorites.
 import { resolveVisitorSlides, visitorTypes } from './visitor-ticket.js';
 
 const clean = text => String(text ?? '').replace(/\s+/g, ' ').trim();
-const firstSentence = text => clean(text).match(/^.*?[.!?](?:\s|$)/)?.[0]?.trim() || clean(text);
 const official = source => {
   try { return new URL(source?.url).protocol === 'https:' ? { label: source.label || '공식 자료', url: source.url } : null; }
   catch { return null; }
@@ -28,13 +27,29 @@ export function buildFavoritesReport(favorites, floors, type, date = new Date())
     const next = slides.find(slide => /공식 다음 행동|다음 행동/.test(slide.chapter));
     const intro = slides[0];
     const points = cards?.points ?? [];
-    const focusPoints = type === 'jobseeker' ? [points[1], points[2]] : [points[0], points[2] ?? points[1]];
-    const focus = [...new Set(focusPoints.filter(Boolean).map(point => `${clean(point.title)}: ${firstSentence(point.text)}`))].join(' ');
+    const focus = [...new Set(points.map(point => `${clean(point.title)}: ${clean(point.text)}`))].join(' ');
     const overview = clean(intro?.points?.[0]?.text || intro?.summary || booth.content);
     const source = official(cards?.source) ?? slides.map(slide => official(slide.source)).find(Boolean);
+    const common = booth.slides ?? [];
+    const businessSlide = common.find(slide => /사업부 소개|회사 소개|사업 소개|^소개$/.test(slide.chapter)) ?? common[0];
+    const businessPoints = [...(businessSlide?.points ?? []), ...common.filter(slide => /전시 관람|전시·FAQ|기초 용어/.test(slide.chapter)).flatMap(slide => slide.points ?? [])];
+    const businesses = [...new Map(businessPoints.filter(point => clean(point.text) !== overview && !/^(대표 사업|전시물|관람 포인트)$/.test(point.title))
+      .map(point => [clean(point.text), { title: clean(point.title), text: clean(point.text) }])).values()].slice(0, 4);
+    const faqSlide = slides.find(slide => slide.chapter === 'FAQ');
+    const termsSlide = common.find(slide => /기초 용어|전시 관람|전시·FAQ/.test(slide.chapter));
+    const terms = (termsSlide?.points ?? []).filter(point => !businesses.some(item => item.text === clean(point.text))).slice(0, 3).map(point => ({ title: clean(point.title), text: clean(point.text) }));
+    const focusPoints = points.filter(point => clean(point.text) !== overview)
+      .map(point => ({ title: clean(point.title), text: clean(point.text) }));
+    const sources = [...new Map([source, official(next?.source), ...common.map(slide => official(slide.source))]
+      .filter(Boolean).map(item => [item.url, item])).values()].slice(0, 3);
     entries.push({ id: booth.id ?? booth.name, floorId: floor.id, name: booth.name,
-      overview: [firstSentence(overview), firstSentence(points[0]?.text)].filter((value, index, all) => value && all.indexOf(value) === index).join(' '),
+      overview,
       focus: focus || overview,
+      businesses, terms,
+      focusPoints,
+      faq: faqSlide?.points?.filter(point => clean(point.text) !== overview && !focusPoints.some(item => item.text === clean(point.text))).slice(0, 2).map(point => ({ title: clean(point.title), text: clean(point.text) })) ?? [],
+      action: focusPoints.some(point => point.text === clean(next?.summary)) ? '' : clean(next?.summary), sources,
+      diagram: businesses.slice(0, 3).map(point => point.title),
       source, next: official(next?.source),
     });
     if (entries.length === favoriteLimit) break;

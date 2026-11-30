@@ -36,12 +36,12 @@ export async function createFavoritesPdf(report, fontBytes) {
   pdf.setAuthor('HANWHA UNIVERSE');
   pdf.setSubject('찜한 부스만 모은 입장권별 관람 요약');
   const pages = [];
-  for (let i = 0; i < report.entries.length; i += 3) pages.push(report.entries.slice(i, i + 3));
+  if (report.entries.length <= 2) pages.push(report.entries);
+  else {
+    const first = Math.ceil(report.entries.length / 2);
+    pages.push(report.entries.slice(0, first), report.entries.slice(first));
+  }
   const draw = (page, text, x, y, size = 10, color = ink) => page.drawText(safe(text), { x, y, size, font, color });
-  const paragraph = (page, text, x, y, width, maxLines, size = 10.2) => {
-    const lines = wrapReportText(safe(text), font, size, width, maxLines);
-    lines.forEach((line, i) => draw(page, line, x, y - i * 14.5, size));
-  };
   const link = (page, text, url, x, y) => {
     draw(page, text, x, y, 8.5, blue);
     const annotation = pdf.context.register(pdf.context.obj({
@@ -50,34 +50,72 @@ export async function createFavoritesPdf(report, fontBytes) {
     }));
     page.node.addAnnot(annotation);
   };
+  let itemNumber = 0;
   pages.forEach((entries, pageIndex) => {
     const page = pdf.addPage([595.28, 841.89]);
     page.drawRectangle({ x: 0, y: 833, width: 595.28, height: 9, color: orange });
     draw(page, 'HANWHA UNIVERSE / MY EXHIBITION NOTES', 40, 798, 9, orange);
-    draw(page, report.title, 40, 764, 24);
-    draw(page, `${report.typeLabel} 관점  |  찜한 부스 ${report.entries.length}곳  |  ${report.day}`, 40, 740, 10, muted);
-    draw(page, '선택한 부스의 핵심 소개와 관심 내용을 한눈에 정리했습니다.', 40, 718, 10, muted);
+    draw(page, report.title, 40, 770, 23);
+    draw(page, `${report.typeLabel} 관점  |  찜한 부스 ${report.entries.length}곳  |  ${report.day}`, 40, 747, 9.5, muted);
+    const count = entries.length;
+    const cardHeight = (650 - (count - 1) * 14) / count;
+    const size = count === 1 ? 10.6 : count === 2 ? 10.2 : 9.6;
+    const leading = count === 1 ? 14.6 : count === 2 ? 13 : 11.8;
     entries.forEach((entry, index) => {
-      const top = 695 - index * 199;
-      page.drawRectangle({ x: 40, y: top - 185, width: 515.28, height: 185, color: pale, borderColor: border, borderWidth: .6 });
-      draw(page, `${String(pageIndex * 3 + index + 1).padStart(2, '0')}  /  ${entry.floorId.toUpperCase()}`, 55, top - 18, 8.5, orange);
+      const top = 720 - index * (cardHeight + 14);
+      const bottom = top - cardHeight;
+      page.drawRectangle({ x: 40, y: bottom, width: 515.28, height: cardHeight, color: pale, borderColor: border, borderWidth: .6 });
+      draw(page, `${String(++itemNumber).padStart(2, '0')}  /  ${entry.floorId.toUpperCase()}`, 55, top - 17, 8.5, orange);
       let titleSize = 14;
       while (font.widthOfTextAtSize(safe(entry.name), titleSize) > 481 && titleSize > 9) titleSize -= .5;
-      draw(page, entry.name, 55, top - 40, titleSize);
-      paragraph(page, entry.overview, 55, top - 62, 483, 2);
-      draw(page, report.focusLabel, 55, top - 103, 8.5, muted);
-      paragraph(page, entry.focus, 55, top - 120, 483, 3);
-      if (entry.source) link(page, '공식 사업 자료', entry.source.url, 55, top - 174);
-      if (entry.next) link(page, report.type === 'jobseeker' ? '공식 채용·직무 정보' : '사례 더 알아보기', entry.next.url, 174, top - 174);
+      draw(page, entry.name, 55, top - 38, titleSize);
+      // A source-derived keyword infographic, rather than an unrelated stock image.
+      const diagram = entry.diagram ?? [];
+      const diagramY = count === 1 ? top - 72 : top - 17;
+      const diagramX = count === 1 ? 55 : 244;
+      const diagramWidth = count === 1 ? 483 : 294;
+      diagram.forEach((label, i) => {
+        const width = diagramWidth / diagram.length - 5;
+        const x = diagramX + i * diagramWidth / diagram.length;
+        page.drawRectangle({ x, y: diagramY - 4, width, height: 16, color: rgb(1, .90, .81) });
+        const text = wrapReportText(safe(label), font, 7.2, width - 10, 1)[0] ?? '';
+        draw(page, text, x + 5, diagramY + 1, 7.2, orange);
+      });
+      let cursor = top - (count === 1 ? 98 : 57);
+      const section = (label, text, maxLines) => {
+        if (!text || !maxLines) return;
+        const available = Math.floor((cursor - (bottom + 26) - 14) / leading);
+        if (available < 1) return;
+        draw(page, label, 55, cursor, 8, muted);
+        const lines = wrapReportText(safe(text), font, size, 483, Math.min(maxLines, available));
+        lines.forEach((line, i) => draw(page, line, 55, cursor - 12 - i * leading, size));
+        cursor -= 14 + lines.length * leading;
+      };
+      section('회사·사업부 이해', entry.overview, count === 1 ? 4 : count === 2 ? 3 : 2);
+      section('대표 사업·제품과 중요한 개념', (entry.businesses ?? []).map(point => `${point.title}: ${point.text}`).join(' '), count === 1 ? 6 : count === 2 ? 3 : 2);
+      let focused = entry.focusPoints ?? [];
+      if (count === 3 && report.type === 'jobseeker' && focused.length > 2) focused = [focused[0], focused.at(-1)];
+      if (focused.length) {
+        draw(page, report.focusLabel, 55, cursor, 8, muted);
+        cursor -= 12;
+        const totalLines = count === 1 ? 11 : count === 2 ? 6 : 4;
+        const perPoint = Math.max(1, Math.floor(totalLines / focused.length));
+        for (const point of focused) {
+          const title = /결과|과제/.test(point.title) ? '결과물' : point.title;
+          const lines = wrapReportText(safe(`${title}: ${point.text}`), font, size, 483, perPoint);
+          lines.forEach((line, i) => draw(page, line, 55, cursor - i * leading, size));
+          cursor -= lines.length * leading;
+        }
+        cursor -= 2;
+      } else section(report.focusLabel, entry.focus, count === 1 ? 11 : count === 2 ? 6 : 4);
+      section('꼭 알아둘 질문', (entry.faq ?? []).map(point => `${point.title} ${point.text}`).join(' '), count === 1 ? 4 : count === 2 ? 2 : 0);
+      section('기초 용어·관람 메모', (entry.terms ?? []).map(point => `${point.title}: ${point.text}`).join(' '), count === 1 ? 3 : 0);
+      section('다음에 확인할 내용', entry.action, count === 1 ? 2 : 0);
+      if (entry.source) link(page, '공식 사업 자료', entry.source.url, 55, bottom + 12);
+      if (entry.next) link(page, report.type === 'jobseeker' ? '공식 채용·직무 정보' : '공식 사례 더 알아보기', entry.next.url, 174, bottom + 12);
+      const extra = entry.sources?.find(item => item.url !== entry.source?.url && item.url !== entry.next?.url);
+      if (extra) link(page, '추가 제품·사례 출처', extra.url, 344, bottom + 12);
     });
-    if (entries.length < 3) {
-      const top = 695 - entries.length * 199;
-      draw(page, '다음 탐험을 위한 메모', 40, top - 12, 12, orange);
-      paragraph(page, report.type === 'jobseeker'
-        ? '관심 직무의 업무·역량·지원 요건을 공식 채용정보에서 비교하고, 부스에서 살펴본 결과물 중 직접 만들어 볼 것을 하나 골라 보세요.'
-        : '관심 있는 제품이나 서비스가 생활 속 어디에서 쓰이는지 떠올려 보세요. 다시 보고 싶은 부스의 공식 사례 링크를 열어 전시 모형과 비교해 보세요.',
-      40, top - 34, 515, 3);
-    }
     page.drawLine({ start: { x: 40, y: 53 }, end: { x: 555, y: 53 }, thickness: .5, color: border });
     draw(page, '찜한 부스 소개자료 기반 요약 · 상세 정보는 공식 출처에서 확인하세요.', 40, 36, 8, muted);
     draw(page, `${pageIndex + 1} / ${pages.length}`, 524, 36, 8, muted);
