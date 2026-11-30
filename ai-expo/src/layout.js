@@ -2,8 +2,8 @@ import contract from '../../config/floor-contract.json' with { type: 'json' };
 
 export { contract };
 export const kioskSize = { width: 3.5, depth: 2 };
-export const lobbyBounds = [-1, 19, -8, 14];
-export const lobbyElevator = { ...contract.elevator, anchor: [14, 0, -5.9], arrival: [14, 0, -3.9] };
+export const lobbyBounds = [-19, 19, -16, 16];
+export const lobbyElevator = contract.elevator;
 
 export function walkAreas(id) {
   if (id === '1f') return [

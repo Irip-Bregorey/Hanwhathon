@@ -15,8 +15,8 @@ import { robotCharacters, getRobotCharacter } from './robot-characters.js';
 import { createRobotSession } from './robot-session.js';
 import { createBoothPresentation } from './booth-presentation.js';
 import './booth-info-modal.css';
-import { getVisitorType, resolveVisitorSlides, setVisitorType, visitorTypes } from './visitor-ticket.js';
-import { getVisitorProfile, profileSignature } from './visitor-profile.js';
+import { getVisitorType, receptionTicketTypes, resolveVisitorSlides, setVisitorType, visitorTypes } from './visitor-ticket.js';
+import { getVisitorProfile, setVisitorProfile, profileSignature } from './visitor-profile.js';
 import { createBoothFavorites, favoriteLimit, canFavoriteFloor } from './booth-favorites.js';
 import { createFavoriteMarkers } from './favorite-markers.js';
 import { createReportDownload } from './report-download.js';
@@ -174,18 +174,26 @@ function showFloorMap(trigger) {
   body.append(createFloorMap(current.id, playerMapPosition, loadFloor));
 }
 
-function receiveFloorMap() {
-  if (!admitted) {
-    setVisitorType(getVisitorType() ?? 'jobseeker');
+const visitorTicket = {
+  getProfile: getVisitorProfile,
+  setProfile: setVisitorProfile,
+  types: receptionTicketTypes,
+  getType() {
+    const type = getVisitorType();
+    return Object.hasOwn(receptionTicketTypes, type) ? type : null;
+  },
+  issue(id) {
+    setVisitorType(id);
     admitted = true;
     current.room.admission?.setAdmitted(true);
     bensonEntry.hidden = current.id !== '1f';
     mapButton.hidden = false;
     updateTicketStatus();
     guideChat?.refresh();
-  }
-  showFloorMap(mapButton);
-}
+    const label = body.querySelector('.presentation-visitor');
+    if (label) label.textContent = `방문 유형 · ${visitorTypes[id]}`;
+  },
+};
 
 async function readGuideFloors() {
   return (await readBoothFloors()).map(floor => ({
@@ -275,8 +283,8 @@ function updatePosition(position, walking) {
   });
   if (nearbyBooth !== dismissedBooth) dismissedBooth = null;
   setPortal(admitted && !walking && !panel.open && !seating && nearbyBooth?.interaction && !nearbyBooth.standing && nearbyBooth !== dismissedBooth ? nearbyBooth : null);
-  boothButton.hidden = !admitted || !nearbyBooth;
-  const boothLabel = nearbyBooth?.standing ? '체험 열기' : '부스 보기';
+  boothButton.hidden = !admitted || !nearbyBooth || Boolean(nearbyBooth.openOnClick);
+  const boothLabel = nearbyBooth?.openLabel ?? (nearbyBooth?.standing ? '체험 열기' : '부스 보기');
   if (boothButton.textContent !== boothLabel) boothButton.textContent = boothLabel;
   const controls = '바닥 클릭 이동 · 드래그 회전 · 휠 확대/축소';
   const message = travelError || current.room.statusMessage?.() || (!admitted ? '리셉션으로 이동하는 중…' :
@@ -448,14 +456,17 @@ function sitAtBooth(booth = portalBooth) {
 
 function openBooth(booth = nearbyBooth, trigger = document.activeElement) {
   if (!booth || panel.open || seating || moving) return;
-  if (!admitted && booth.id !== 'reception') return;
-  if (booth.id === 'reception') {
-    dismissedBooth = booth;
-    hint.textContent = '리셉션에서 층별 안내도를 받아 주세요.';
+  if (!admitted) {
+    if (booth.id !== 'reception') return;
+    hint.textContent = '관심 정보와 설명 깊이를 설정하고 입장권을 발급받으세요.';
     openPanel(booth.name);
-    const receive = button(admitted ? '층별 안내도 보기' : '층별 안내도 받기', receiveFloorMap, { className: 'primary' });
-    body.append(receive);
-    receive.focus();
+    body.append(booth.activity.render({ visitorTicket, admission: true, closeBooth: () => panel.close() }));
+    (body.querySelector('input:checked') ?? body.querySelector('input'))?.focus();
+    return;
+  }
+  if (booth.id === 'floor-map-guide') {
+    dismissedBooth = booth;
+    showFloorMap(trigger);
     return;
   }
   dismissedBooth = booth;
@@ -498,7 +509,7 @@ function boothPresentation(booth, type, slides, initialChapter, embedded = false
     onView: slide => recordBoothView(booth, slide),
     luckyDraw: booth.luckyDraw,
     activity: booth.activity,
-    activityContext: { closeBooth: () => panel.close() },
+    activityContext: { visitorTicket, closeBooth: () => panel.close() },
     visitorLabel: booth.slidesByVisitorType?.[type]?.length ? visitorTypes[type] : '',
     initialChapter,
     embedded,
@@ -618,7 +629,7 @@ async function start() {
     const floor = await loadFloor('1f');
     world = createWorld(canvas, box, updatePosition, booth => {
       if (dismissedBooth === booth) dismissedBooth = null;
-    }, openAdoptionHelp);
+    }, openAdoptionHelp, booth => openBooth(booth, canvas));
     installFloor(floor, false);
     world.setActive(true);
     installGuideChat();

@@ -17,7 +17,7 @@ test('common portals and the playground stay on the agreed walking plane', () =>
   assert.deepEqual(elevator.arrival, [14, walkingY, -7]);
   assert.equal(elevator.doorFaces, '+Z');
   assert.equal(elevator.arrivalFaces, elevator.doorFaces);
-  assert.deepEqual(firstFloor.entry, [9, walkingY, 13]);
+  assert.deepEqual(firstFloor.entry, [0, walkingY, 13]);
   assert.deepEqual(firstFloor.playgroundGate, [18.5, walkingY, 2]);
   assert.deepEqual(firstFloor.playgroundCenter, [29, walkingY, 0]);
 });

@@ -3,11 +3,11 @@ import { createAvatar } from '../../world.js';
 import { box, sign } from '../room.js';
 
 const interviews = [
-  { company: '한화에어로스페이스', topic: '인재개발팀', video: 'iaEWW-RqSaI', x: 4.1, z: 8.9, width: .8, depth: .65, pace: .57, color: '#f26d34' },
-  { company: '한화호텔앤드리조트', topic: '사내 크리에이터', video: '_2S0u3JT73s', x: 1.2, z: 9.1, width: .65, depth: .75, pace: .52, color: '#8867ad' },
-  { company: '한화오션', topic: '전공과 직무 이야기', video: 'vtBUEXYMHtw', x: 1.2, z: 1.8, width: .8, depth: .8, pace: .64, color: '#297fbc' },
-  { company: '한화솔루션', topic: 'PE생산팀 엔지니어', video: 'U5G8oNgGc_4', x: 1.8, z: -1.5, width: .65, depth: 1, pace: .55, color: '#348464' },
-  { company: '한화에어로스페이스', topic: '신입사원 이야기', video: '4qZCmIud4vM', x: 4.3, z: -4.5, width: .7, depth: .7, pace: .60, color: '#b45a47' },
+  { company: '한화에어로스페이스', topic: '인재개발팀', video: 'iaEWW-RqSaI', x: -3.2, z: 9, width: 1.8, depth: 1.4, pace: .57, color: '#f26d34' },
+  { company: '한화호텔앤드리조트', topic: '사내 크리에이터', video: '_2S0u3JT73s', x: -11.7, z: 8, width: 2, depth: 1.5, pace: .52, color: '#8867ad' },
+  { company: '한화오션', topic: '전공과 직무 이야기', video: 'vtBUEXYMHtw', x: -15, z: 3, width: 1.25, depth: 1.7, pace: .64, color: '#297fbc' },
+  { company: '한화솔루션', topic: 'PE생산팀 엔지니어', video: 'U5G8oNgGc_4', x: -12, z: -3, width: 1.8, depth: 1.35, pace: .55, color: '#348464' },
+  { company: '한화에어로스페이스', topic: '신입사원 이야기', video: '4qZCmIud4vM', x: -6, z: -5, width: 1.45, depth: 1.7, pace: .60, color: '#b45a47' },
 ];
 
 export function addInterviewNpcs(group) {

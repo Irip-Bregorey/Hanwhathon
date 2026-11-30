@@ -29,7 +29,15 @@ export function createAvatar(box, coat = '#397bc5') {
   return { avatar, limbs };
 }
 
-export function createWorld(canvas, box, onPosition, onBoothApproach, onAdoptionHelp) {
+// Direct-open exhibits keep the player's position; regular booths retain approach movement.
+export function activateBooth(booth, { open, approach, stop }) {
+  if (!booth) return false;
+  if (booth.openOnClick && open) { stop(); open(booth); }
+  else approach(booth);
+  return true;
+}
+
+export function createWorld(canvas, box, onPosition, onBoothApproach, onAdoptionHelp, onBoothActivate) {
   const motionPreference = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   const scene = new THREE.Scene();
   const indoorBackground = new THREE.Color('#101b2b');
@@ -231,7 +239,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach, onAdoption
       if (path.length) { clearRoute(); route = path; }
       return;
     }
-    if (target) { approachBooth(target); return; }
+    if (activateBooth(target, { open: onBoothActivate, approach: approachBooth, stop: clearRoute })) return;
     const hitLevel = picker.ray.intersectPlane(ground, groundHit) && walkHeight(groundHit.z) === 0;
     if (room.admission) {
       const [step] = picker.intersectObjects(room.admission.steps, false);
