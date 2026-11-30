@@ -135,7 +135,8 @@ test('report narration removes visitor instructions while preserving them as lab
     const [entry] = buildFavoritesReport([{ floorId: floor.id, id: booth.id }], floors, type, date).entries;
     const displayed = entry.sections.flatMap(section => [section.summary, section.note, section.caption, ...section.points.map(point => point.text)]).join('\n');
     assert.deepEqual(displayed.match(/[가-힣]+세요/g) ?? [], [], booth.id);
-    assert.doesNotMatch(displayed, /체험|게임|미션|럭키드로우|경품|가상|학습/);
+    assert.doesNotMatch(displayed, /체험|게임|미션|럭키드로우|경품|가상|학습|전시|관람|아래 자료/);
+    assert.ok(entry.sections.every(section => !/전시|관람|더 살펴보기|더 알아보기/.test(section.title)));
     assert.ok(entry.sections.length > 0);
   }
 });

@@ -6,7 +6,8 @@ import { presentationDeck } from './booth-slide-data.js';
 const clean = text => String(text ?? '').replace(/\s+/g, ' ').trim();
 const activity = slide => Boolean(slide.createActivity || slide.event) || /체험|게임|미션|럭키드로우/.test(`${slide.chapter} ${slide.title}`);
 const companyText = text => clean(text).split(/(?<=[.!?])\s+/).filter(sentence =>
-  !/체험|게임|미션|럭키드로우|경품|모형|전시물|관람|가상|학습|포트폴리오|착석|버튼|새 탭|처음 보는 기술|자주 묻는 질문을 모|세요|십시오|봅시다/.test(sentence)
+  !/체험|게임|미션|럭키드로우|경품|모형|전시|관람|가상|학습|포트폴리오|착석|버튼|새 탭|처음 보는 기술|자주 묻는 질문을 모|세요|십시오|봅시다/.test(sentence)
+  && !/아래\s*(?:공식\s*)?자료|(?:자료|페이지|홈페이지|사이트|링크|브로슈어|공식 안내|공식 공고|한화인).{0,45}(?:볼 수|확인할 수|찾을 수|읽을 수|이어서|연결|확인합니다)/.test(sentence)
   && !sentence.endsWith('?')).join(' ');
 const official = source => {
   try { return new URL(source?.url).protocol === 'https:' ? { label: source.label || '공식 자료', url: source.url } : null; }
@@ -30,9 +31,10 @@ export function buildFavoritesReport(favorites, floors, type, date = new Date())
     const { floor, booth } = found;
     const slides = presentationDeck(resolveVisitorSlides(booth, type), booth).slides;
     const sections = slides.filter(slide => !activity(slide)).map(slide => ({
-      chapter: clean(slide.chapter), title: clean(slide.title),
+      chapter: clean(slide.chapter), title: /전시|관람|더 살펴보기|더 알아보기/.test(slide.title)
+        ? `${booth.name} · 핵심 사업 정보` : clean(slide.title),
       sourceSummary: clean(slide.summary), summary: reportProse(companyText(slide.summary), slide.chapter),
-      points: (slide.points ?? []).filter(point => !/체험|미션|관람|볼 포인트|모형|학습|직접 만들어|스스로 만들어|가상 업무|과제|포트폴리오/.test(point.title))
+      points: (slide.points ?? []).filter(point => !/체험|미션|전시|관람|볼 포인트|모형|학습|직접 만들어|스스로 만들어|가상 업무|과제|포트폴리오|어디서|어디에서|어떤 자료|더 알아보기|더 살펴보기/.test(point.title))
         .map(point => ({ title: clean(point.title), sourceText: clean(point.text),
           text: reportProse(companyText(point.text), point.title), source: official(point.source) })).filter(point => point.text),
       caption: '', note: '', source: official(slide.source),

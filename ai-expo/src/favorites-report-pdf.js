@@ -46,7 +46,7 @@ export async function createFavoritesPdf(report, fontBytes, boldFontBytes) {
     const lines = wrapReportText(safe(entry.name), boldFont, 17, 485);
     const bandHeight = 32 + lines.length * 23;
     page.drawRectangle({ x: 32, y: 66, width: 531, height: 660,
-      color: rgb(.99, .98, .965), borderColor: rgb(.90, .88, .85), borderWidth: .7 });
+      color: rgb(.98, .98, .98) });
     page.drawRectangle({ x: 32, y: 726 - bandHeight, width: 531, height: bandHeight, color: rgb(1, .92, .85) });
     page.drawRectangle({ x: 32, y: 726 - bandHeight, width: 4, height: bandHeight, color: orange });
     draw(`${String(number).padStart(2, '0')} / ${entry.floorId.toUpperCase()}${continuation ? '  ·  계속' : ''}`, 50, 710, 8.5, orange, boldFont);
@@ -87,7 +87,6 @@ export async function createFavoritesPdf(report, fontBytes, boldFontBytes) {
     collect(entry.next);
     for (const section of entry.sections) {
       ensure(65);
-      page.drawLine({ start: { x: 50, y: cursor + 5 }, end: { x: 545, y: cursor + 5 }, thickness: .5, color: border });
       paragraph(section.title, { size: 13, leading: 18, gap: 8, bold: true });
       paragraph(section.summary);
       for (const point of section.points) {
