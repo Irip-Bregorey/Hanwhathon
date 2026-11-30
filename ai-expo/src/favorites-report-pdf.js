@@ -83,10 +83,11 @@ export async function createFavoritesPdf(report, fontBytes, boldFontBytes) {
     newPage();
     const sources = new Map();
     const collect = source => { if (source) sources.set(source.url, source); };
-    for (const [sectionIndex, section] of entry.sections.entries()) {
+    collect(entry.source);
+    collect(entry.next);
+    for (const section of entry.sections) {
       ensure(65);
       page.drawLine({ start: { x: 50, y: cursor + 5 }, end: { x: 545, y: cursor + 5 }, thickness: .5, color: border });
-      paragraph(`${sectionIndex + 1}. ${section.chapter}`, { size: 8.5, color: orange, leading: 13, gap: 2 });
       paragraph(section.title, { size: 13, leading: 18, gap: 8, bold: true });
       paragraph(section.summary);
       for (const point of section.points) {

@@ -4,6 +4,10 @@ import { reportProse } from './report-prose.js';
 import { presentationDeck } from './booth-slide-data.js';
 
 const clean = text => String(text ?? '').replace(/\s+/g, ' ').trim();
+const activity = slide => Boolean(slide.createActivity || slide.event) || /체험|게임|미션|럭키드로우/.test(`${slide.chapter} ${slide.title}`);
+const companyText = text => clean(text).split(/(?<=[.!?])\s+/).filter(sentence =>
+  !/체험|게임|미션|럭키드로우|경품|모형|전시물|관람|가상|학습|포트폴리오|착석|버튼|새 탭|처음 보는 기술|자주 묻는 질문을 모|세요|십시오|봅시다/.test(sentence)
+  && !sentence.endsWith('?')).join(' ');
 const official = source => {
   try { return new URL(source?.url).protocol === 'https:' ? { label: source.label || '공식 자료', url: source.url } : null; }
   catch { return null; }
@@ -25,13 +29,14 @@ export function buildFavoritesReport(favorites, floors, type, date = new Date())
     if (!found) { missing++; continue; }
     const { floor, booth } = found;
     const slides = presentationDeck(resolveVisitorSlides(booth, type), booth).slides;
-    const sections = slides.map(slide => ({
+    const sections = slides.filter(slide => !activity(slide)).map(slide => ({
       chapter: clean(slide.chapter), title: clean(slide.title),
-      sourceSummary: clean(slide.summary), summary: reportProse(slide.summary, slide.chapter),
-      points: (slide.points ?? []).map(point => ({ title: clean(point.title), sourceText: clean(point.text),
-        text: reportProse(point.text, point.title), source: official(point.source) })),
-      caption: reportProse(slide.image?.caption), note: reportProse(slide.note), source: official(slide.source),
-    }));
+      sourceSummary: clean(slide.summary), summary: reportProse(companyText(slide.summary), slide.chapter),
+      points: (slide.points ?? []).filter(point => !/체험|미션|관람|볼 포인트|모형|학습|직접 만들어|스스로 만들어|가상 업무|과제|포트폴리오/.test(point.title))
+        .map(point => ({ title: clean(point.title), sourceText: clean(point.text),
+          text: reportProse(companyText(point.text), point.title), source: official(point.source) })).filter(point => point.text),
+      caption: '', note: '', source: official(slide.source),
+    })).filter(section => section.summary || section.points.length);
     const cards = slides.find(slide => slide.chapter === '카드뉴스') ?? slides.find(slide => slide.points?.length);
     const next = slides.find(slide => /공식 다음 행동|다음 행동/.test(slide.chapter));
     const intro = slides[0];

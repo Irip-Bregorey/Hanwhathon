@@ -10,8 +10,6 @@ import fourth from '../ai-expo/src/floors/4f/index.js';
 import fifth from '../ai-expo/src/floors/5f/index.js';
 import { createReportDownload } from '../ai-expo/src/report-download.js';
 import { reportProse } from '../ai-expo/src/report-prose.js';
-import { resolveVisitorSlides as resolveForTest } from '../ai-expo/src/visitor-ticket.js';
-import { presentationDeck } from '../ai-expo/src/booth-slide-data.js';
 
 const floors = [{ id: '2f', booths: placeDivisionBooths() }, { id: '3f', booths: third },
   { id: '4f', booths: fourth.booths }, { id: '5f', booths: fifth.booths }];
@@ -137,9 +135,8 @@ test('report narration removes visitor instructions while preserving them as lab
     const [entry] = buildFavoritesReport([{ floorId: floor.id, id: booth.id }], floors, type, date).entries;
     const displayed = entry.sections.flatMap(section => [section.summary, section.note, section.caption, ...section.points.map(point => point.text)]).join('\n');
     assert.deepEqual(displayed.match(/[가-힣]+세요/g) ?? [], [], booth.id);
-    const original = presentationDeck(resolveForTest(booth, type), booth).slides;
-    assert.equal(entry.sections.length, original.length);
-    assert.equal(entry.sections.reduce((n, section) => n + section.points.length, 0), original.reduce((n, slide) => n + slide.points.length, 0));
+    assert.doesNotMatch(displayed, /체험|게임|미션|럭키드로우|경품|가상|학습/);
+    assert.ok(entry.sections.length > 0);
   }
 });
 
