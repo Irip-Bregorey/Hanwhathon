@@ -17,6 +17,7 @@ import './booth-info-modal.css';
 import { getVisitorType, receptionTicketTypes, resolveVisitorSlides, setVisitorType, visitorTypes } from './visitor-ticket.js';
 import { createBoothFavorites, favoriteLimit, canFavoriteFloor } from './booth-favorites.js';
 import { createFavoriteMarkers } from './favorite-markers.js';
+import { createReportDownload } from './report-download.js';
 
 const modules = import.meta.glob('./floors/*/index.js', { import: 'default' });
 const rooms = new Map();
@@ -38,13 +39,12 @@ boothButton.after(travelButton);
 const robotSession = createRobotSession();
 const journal = createVisitJournal();
 const specialistHistory = createSpecialistHistory();
-const exit = button('퇴장·보고서', () => guideChat?.open('report'), { hidden: true });
-boothButton.parentElement.append(exit);
 let routeDestination;
 const routeStatus = element('small', '', { hidden: true });
 routeStatus.setAttribute('role', 'status');
 hint.after(routeStatus);
 const favorites = createBoothFavorites();
+$('#hud').prepend(createReportDownload({ favorites, readFloors: readGuideFloors, getType: getVisitorType }));
 let favoriteBooth;
 let favoriteFloor;
 const favoriteButton = button('', toggleFavorite, { hidden: true, className: 'booth-favorite' });
@@ -168,6 +168,12 @@ const visitorTicket = {
     if (label) label.textContent = `방문 유형 · ${visitorTypes[id]}`;
   },
 };
+
+async function readGuideFloors() {
+  return (await readBoothFloors()).map(floor => ({
+    ...floor, booths: rooms.get(floor.id)?.room.booths ?? floor.booths,
+  }));
+}
 
 async function loadFloor(id) {
   if (!rooms.has(id)) {
@@ -555,7 +561,6 @@ function enableCompanion(departure) {
   world.setCompanion(character, hidden, departure);
   guideChat.setCharacter(character);
   guideChat.launcher.hidden = false;
-  exit.hidden = false;
 }
 
 function installGuideChat() {
@@ -569,7 +574,7 @@ function installGuideChat() {
       robotSession.setHidden(value);
       world.setCompanion(getRobotCharacter(robotSession.current.id), value);
     },
-    readFloors: readBoothFloors,
+    readFloors: readGuideFloors,
     getType: getVisitorType,
     getFloor: () => current.id,
     getFavorites: () => favorites.list(),
@@ -583,7 +588,6 @@ function installGuideChat() {
   });
   document.querySelector('main').append(guideChat.launcher, guideChat.dialog);
   guideChat.launcher.hidden = true;
-  exit.hidden = true;
 }
 
 async function start() {
@@ -613,6 +617,5 @@ addEventListener('pagehide', event => {
   for (const { room } of rooms.values()) room.adoption?.dispose();
 });
 
-document.addEventListener('hanwha:request-visit-report', () => guideChat?.open('report'));
 
 void start();
