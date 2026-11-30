@@ -2,12 +2,13 @@ import { button, element } from './exhibit.js';
 import { buildFavoritesReport } from './favorites-report-model.js';
 
 async function loadPdfAssets() {
-  const [{ createFavoritesPdf }, response] = await Promise.all([
+  const [{ createFavoritesPdf }, response, boldResponse] = await Promise.all([
     import('./favorites-report-pdf.js'),
     fetch(new URL(import.meta.env.BASE_URL + 'fonts/NanumGothic-Regular.ttf', document.baseURI)),
+    fetch(new URL(import.meta.env.BASE_URL + 'fonts/NanumGothic-Bold.ttf', document.baseURI)),
   ]);
-  if (!response.ok) throw Error('Font unavailable');
-  return { createPdf: createFavoritesPdf, fontBytes: await response.arrayBuffer() };
+  if (!response.ok || !boldResponse.ok) throw Error('Font unavailable');
+  return { createPdf: createFavoritesPdf, fontBytes: await response.arrayBuffer(), boldFontBytes: await boldResponse.arrayBuffer() };
 }
 
 function savePdf(bytes, filename) {
@@ -31,10 +32,10 @@ export function createReportDownload({ favorites, readFloors, getType, loadAsset
     download.setAttribute('aria-busy', 'true');
     status.textContent = '찜한 부스의 PDF를 만드는 중…';
     try {
-      const [floors, { createPdf, fontBytes }] = await Promise.all([readFloors(), loadAssets()]);
+      const [floors, { createPdf, fontBytes, boldFontBytes }] = await Promise.all([readFloors(), loadAssets()]);
       const report = buildFavoritesReport(selected, floors, type);
       if (report.missing) throw Error('Some booth content is unavailable');
-      const bytes = await createPdf(report, fontBytes);
+      const bytes = await createPdf(report, fontBytes, boldFontBytes);
       save(bytes, report.filename);
       status.textContent = `찜한 부스 ${report.entries.length}곳의 PDF 다운로드를 시작했어요.`;
     } catch {

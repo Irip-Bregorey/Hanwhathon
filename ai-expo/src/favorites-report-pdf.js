@@ -23,11 +23,12 @@ export function wrapReportText(text, font, size, width) {
   return lines;
 }
 
-export async function createFavoritesPdf(report, fontBytes) {
+export async function createFavoritesPdf(report, fontBytes, boldFontBytes) {
   if (!report.entries.length || report.entries.length > 5) throw new RangeError('Select one to five booths');
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
   const font = await pdf.embedFont(fontBytes);
+  const boldFont = boldFontBytes ? await pdf.embedFont(boldFontBytes) : font;
   const supported = new Set(font.getCharacterSet());
   const safe = text => [...String(text ?? '')].map(char => supported.has(char.codePointAt(0))
     ? char : `[U+${char.codePointAt(0).toString(16).toUpperCase()}]`).join('');
@@ -35,35 +36,41 @@ export async function createFavoritesPdf(report, fontBytes) {
   pdf.setAuthor('HANWHA UNIVERSE');
   pdf.setSubject('찜한 부스의 현재 카드 내용에 기반한 관람 보고서');
   let page, cursor, entry, number;
-  const draw = (text, x, y, size = 10.5, color = ink) => page.drawText(safe(text), { x, y, size, font, color });
+  const draw = (text, x, y, size = 10.5, color = ink, face = font) => page.drawText(safe(text), { x, y, size, font: face, color });
   const newPage = (continuation = false) => {
     page = pdf.addPage([595.28, 841.89]);
     page.drawRectangle({ x: 0, y: 833, width: 595.28, height: 9, color: orange });
     draw('HANWHA UNIVERSE / MY EXHIBITION REPORT', 40, 798, 9, orange);
-    draw(report.title, 40, 770, 22);
-    draw(`${report.typeLabel} 관점  |  찜한 부스 ${report.entries.length}곳  |  ${report.day}`, 40, 746, 9.5, muted);
-    const heading = `${String(number).padStart(2, '0')} / ${entry.floorId.toUpperCase()}  ${entry.name}${continuation ? ' (계속)' : ''}`;
-    const lines = wrapReportText(safe(heading), font, 14, 515);
-    lines.forEach((line, i) => draw(line, 40, 716 - i * 19, 14));
-    cursor = 716 - lines.length * 19 - 16;
+    draw(report.title, 40, 766, 26, ink, boldFont);
+    draw(`${report.typeLabel} 관점  |  찜한 부스 ${report.entries.length}곳  |  ${report.day}`, 40, 740, 9.5, muted);
+    const lines = wrapReportText(safe(entry.name), boldFont, 17, 485);
+    const bandHeight = 32 + lines.length * 23;
+    page.drawRectangle({ x: 32, y: 66, width: 531, height: 660,
+      color: rgb(.99, .98, .965), borderColor: rgb(.90, .88, .85), borderWidth: .7 });
+    page.drawRectangle({ x: 32, y: 726 - bandHeight, width: 531, height: bandHeight, color: rgb(1, .92, .85) });
+    page.drawRectangle({ x: 32, y: 726 - bandHeight, width: 4, height: bandHeight, color: orange });
+    draw(`${String(number).padStart(2, '0')} / ${entry.floorId.toUpperCase()}${continuation ? '  ·  계속' : ''}`, 50, 710, 8.5, orange, boldFont);
+    lines.forEach((line, i) => draw(line, 50, 686 - i * 23, 17, ink, boldFont));
+    cursor = 726 - bandHeight - 24;
   };
   const ensure = height => { if (cursor - height < 80) newPage(true); };
-  const paragraph = (text, { size = 10.5, color = ink, leading = 15.5, gap = 7 } = {}) => {
-    const lines = wrapReportText(safe(text), font, size, 515);
+  const paragraph = (text, { size = 10.5, color = ink, leading = 15.5, gap = 7, bold = false } = {}) => {
+    const face = bold ? boldFont : font;
+    const lines = wrapReportText(safe(text), face, size, 495);
     for (const line of lines) {
       ensure(leading);
-      page.drawText(line, { x: 40, y: cursor, size, font, color });
+      page.drawText(line, { x: 50, y: cursor, size, font: face, color });
       cursor -= leading;
     }
     if (lines.length) cursor -= gap;
   };
   const sourceLink = source => {
-    const lines = wrapReportText(safe(`${source.label} | ${source.url}`), font, 8.5, 515);
+    const lines = wrapReportText(safe(`${source.label} | ${source.url}`), font, 8.5, 495);
     for (const line of lines) {
       ensure(13);
-      page.drawText(line, { x: 40, y: cursor, size: 8.5, font, color: blue });
+      page.drawText(line, { x: 50, y: cursor, size: 8.5, font, color: blue });
       page.node.addAnnot(pdf.context.register(pdf.context.obj({
-        Type: 'Annot', Subtype: 'Link', Rect: [40, cursor - 2, 40 + font.widthOfTextAtSize(line, 8.5), cursor + 10],
+        Type: 'Annot', Subtype: 'Link', Rect: [50, cursor - 2, 50 + font.widthOfTextAtSize(line, 8.5), cursor + 10],
         Border: [0, 0, 0], A: { Type: 'Action', S: 'URI', URI: PDFString.of(source.url) },
       })));
       cursor -= 13;
@@ -78,13 +85,13 @@ export async function createFavoritesPdf(report, fontBytes) {
     const collect = source => { if (source) sources.set(source.url, source); };
     for (const [sectionIndex, section] of entry.sections.entries()) {
       ensure(65);
-      page.drawLine({ start: { x: 40, y: cursor + 5 }, end: { x: 555, y: cursor + 5 }, thickness: .5, color: border });
+      page.drawLine({ start: { x: 50, y: cursor + 5 }, end: { x: 545, y: cursor + 5 }, thickness: .5, color: border });
       paragraph(`${sectionIndex + 1}. ${section.chapter}`, { size: 8.5, color: orange, leading: 13, gap: 2 });
-      paragraph(section.title, { size: 12, leading: 17, gap: 8 });
+      paragraph(section.title, { size: 13, leading: 18, gap: 8, bold: true });
       paragraph(section.summary);
       for (const point of section.points) {
         ensure(40);
-        paragraph(point.title, { size: 10.5, color: orange, leading: 15.5, gap: 2 });
+        paragraph(point.title, { size: 10.5, color: orange, leading: 15.5, gap: 2, bold: true });
         paragraph(point.text);
         collect(point.source);
       }
@@ -95,7 +102,7 @@ export async function createFavoritesPdf(report, fontBytes) {
     }
     if (sources.size) {
       ensure(50);
-      paragraph('공식 출처', { size: 12, color: orange, leading: 17, gap: 8 });
+      paragraph('공식 출처', { size: 13, color: orange, leading: 18, gap: 8, bold: true });
       for (const source of sources.values()) sourceLink(source);
     }
   }

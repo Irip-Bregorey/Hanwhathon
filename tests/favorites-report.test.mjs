@@ -99,9 +99,10 @@ test('download button handles empty selection, uses a click-time snapshot, and r
 test('actual Korean PDFs flow all booth cards onto as many pages as needed', async () => {
   const { PDFDocument } = createRequire(new URL('../ai-expo/package.json', import.meta.url))('pdf-lib');
   const font = readFileSync(new URL('../ai-expo/public/fonts/NanumGothic-Regular.ttf', import.meta.url));
+  const bold = readFileSync(new URL('../ai-expo/public/fonts/NanumGothic-Bold.ttf', import.meta.url));
   for (let count = 1; count <= 5; count++) {
     const report = buildFavoritesReport(selected.slice(0, count), floors, 'jobseeker', date);
-    const bytes = await createFavoritesPdf(report, font);
+    const bytes = await createFavoritesPdf(report, font, bold);
     assert.equal(Buffer.from(bytes).subarray(0, 4).toString(), '%PDF');
     const document = await PDFDocument.load(bytes);
     assert.ok(document.getPageCount() >= count);
