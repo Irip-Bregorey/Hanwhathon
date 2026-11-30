@@ -22,7 +22,7 @@ export function createSharedRoom(id, floor) {
   if (id === '1f') {
     const [gateX, , gateZ] = contract.firstFloor.playgroundGate;
     box(gateX, .01, gateZ, 2, .02, 3.6, '#f7bc8e', group);
-    sign(group, '커리어 플레이그라운드', gateX, 2.8, gateZ, 3.6, .65, '#ff6a13')
+    sign(group, 'Hanwha Playground', gateX, 2.8, gateZ, 3.6, .65, '#ff6a13')
       .rotation.y = -Math.PI / 2;
   }
   const label = contract.floors.find(floor => floor.id === id).label;

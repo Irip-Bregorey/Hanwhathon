@@ -1,17 +1,16 @@
-import { ticketActivity } from './activities.js';
 import { photoExperience } from './photo-activity.js';
 import { receptionSlides, receptionVisitorSlides } from './slides.js';
 import { decorateWelcomeFloor } from './exhibition.js';
 import { createHdnaExperience } from './h-dna/ui.js';
+import { bensonExperience } from './benson.js';
 
-const { VITE_CAREER_CAFE_URL, BASE_URL = '/' } = import.meta.env ?? {};
-const careerCafeUrl = VITE_CAREER_CAFE_URL?.trim() || `${BASE_URL}career-cafe/`;
+if (import.meta.env) void import('./activities.css');
+const { BASE_URL = '/' } = import.meta.env ?? {};
 
 export default {
-  name: '웰컴 로비 & 커리어 플레이그라운드',
+  name: '웰컴 로비 & Hanwha Playground',
   arrivalYaw: Math.PI / 2,
   decorate: decorateWelcomeFloor,
-  careerCafeUrl,
   booths: [
     // Reception remains first because the entrance and existing decorators use its slot.
     {
@@ -19,7 +18,6 @@ export default {
       name: '리셉션 데스크',
       slides: receptionSlides,
       slidesByVisitorType: receptionVisitorSlides,
-      activity: ticketActivity,
     },
     {
       id: 'employee-badge-photo',
@@ -50,24 +48,9 @@ export default {
     },
     {
       id: 'benson-career-cafe',
-      name: 'BENSON CAREER CAFÉ',
-      slides: [{
-        chapter: '커리어 카페',
-        title: '오늘의 커리어 고민, 한 스쿱 어때?',
-        summary: '관심 있는 커리어 메뉴에서 답을 찾거나 HR에 질문을 남겨보세요.',
-        points: [],
-        createActivity() {
-          const link = document.createElement('a');
-          link.className = 'presentation-source';
-          if (careerCafeUrl) {
-            link.href = careerCafeUrl;
-            link.textContent = '벤슨 커리어 카페 입장 →';
-          } else {
-            link.textContent = '카페 주소 미설정';
-          }
-          return link;
-        },
-      }],
+      name: '벤슨 아이스크림 카페',
+      standing: true,
+      slides: [bensonExperience],
     },
   ],
 };

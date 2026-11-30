@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { box, sign } from '../room.js';
 import { decorateRobotAdoption } from './robot-adoption.js';
 import { addRibbonSculpture } from './ribbon-sculpture.js';
-import { addCareerCafe } from './cafe-space.js';
+import { addBensonCafe } from './cafe-space.js';
 import { addFourCutBooth } from './four-cut-booth.js';
 import { addHistoryWall } from './history-wall.js';
 import { addInterviewNpcs } from './interview-npcs.js';
@@ -53,7 +53,7 @@ function playground(group, block) {
   box(19, 3.18, 2, .22, .16, 4.2, ivory, group);
   box(29.5, .007, 6, 15.2, .015, 4.7, '#cddfeb', group);
   block(30, 2, -10.7, 17, 4, .22, '#cfdae3');
-  sign(group, 'CAREER PLAYGROUND', 30, 2.55, -10.55, 12, 1, '#d7eafe', navy, ivory);
+  sign(group, 'Hanwha Playground', 30, 2.55, -10.55, 12, 1, '#d7eafe', navy, ivory);
 }
 
 function describeExhibit(group, booth, name, accent) {
@@ -99,7 +99,7 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
 
   for (const booth of booths) {
     if (booth === cafe) {
-      addCareerCafe(group, block, booth);
+      addBensonCafe(group, block, booth);
       continue;
     }
     if (booth === fourCut) {
