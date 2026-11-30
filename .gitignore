@@ -9,3 +9,4 @@ __pycache__/
 Thumbs.db
 /output/pdf/report-*.pdf
 /output/pdf/report-*.png
+/output/pdf/report-*.json

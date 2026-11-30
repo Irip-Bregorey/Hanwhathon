@@ -1,5 +1,7 @@
 import { canFavoriteFloor, favoriteKey, favoriteLimit } from './booth-favorites.js';
 import { resolveVisitorSlides, visitorTypes } from './visitor-ticket.js';
+import { reportProse } from './report-prose.js';
+import { presentationDeck } from './booth-slide-data.js';
 
 const clean = text => String(text ?? '').replace(/\s+/g, ' ').trim();
 const official = source => {
@@ -22,7 +24,14 @@ export function buildFavoritesReport(favorites, floors, type, date = new Date())
     const found = catalog.get(key);
     if (!found) { missing++; continue; }
     const { floor, booth } = found;
-    const slides = resolveVisitorSlides(booth, type);
+    const slides = presentationDeck(resolveVisitorSlides(booth, type), booth).slides;
+    const sections = slides.map(slide => ({
+      chapter: clean(slide.chapter), title: clean(slide.title),
+      sourceSummary: clean(slide.summary), summary: reportProse(slide.summary, slide.chapter),
+      points: (slide.points ?? []).map(point => ({ title: clean(point.title), sourceText: clean(point.text),
+        text: reportProse(point.text, point.title), source: official(point.source) })),
+      caption: reportProse(slide.image?.caption), note: reportProse(slide.note), source: official(slide.source),
+    }));
     const cards = slides.find(slide => slide.chapter === '카드뉴스') ?? slides.find(slide => slide.points?.length);
     const next = slides.find(slide => /공식 다음 행동|다음 행동/.test(slide.chapter));
     const intro = slides[0];
@@ -50,7 +59,7 @@ export function buildFavoritesReport(favorites, floors, type, date = new Date())
       faq: faqSlide?.points?.filter(point => clean(point.text) !== overview && !focusPoints.some(item => item.text === clean(point.text))).slice(0, 2).map(point => ({ title: clean(point.title), text: clean(point.text) })) ?? [],
       action: focusPoints.some(point => point.text === clean(next?.summary)) ? '' : clean(next?.summary), sources,
       diagram: businesses.slice(0, 3).map(point => point.title),
-      source, next: official(next?.source),
+      source, next: official(next?.source), sections,
     });
     if (entries.length === favoriteLimit) break;
   }

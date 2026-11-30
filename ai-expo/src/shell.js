@@ -160,7 +160,7 @@ async function readGuideFloors() {
   const custom = { '2f': placeDivisionBooths, '3f': () => industryBooths };
   return Promise.all([...contract.floors].reverse().map(async ({ id, label }) => {
     const floor = await modules[`./floors/${id}/index.js`]();
-    return { id, label, name: floor.name, booths: custom[id]?.() ?? floor.booths };
+    return { id, label, name: floor.name, booths: rooms.get(id)?.room.booths ?? custom[id]?.() ?? floor.booths };
   }));
 }
 

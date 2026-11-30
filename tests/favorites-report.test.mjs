@@ -3,12 +3,15 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { buildFavoritesReport } from '../ai-expo/src/favorites-report-model.js';
-import { createFavoritesPdf } from '../ai-expo/src/favorites-report-pdf.js';
+import { createFavoritesPdf, wrapReportText } from '../ai-expo/src/favorites-report-pdf.js';
 import { placeDivisionBooths } from '../ai-expo/src/floors/2f/divisions.js';
 import { booths as third } from '../ai-expo/src/floors/3f/booths.js';
 import fourth from '../ai-expo/src/floors/4f/index.js';
 import fifth from '../ai-expo/src/floors/5f/index.js';
 import { createReportDownload } from '../ai-expo/src/report-download.js';
+import { reportProse } from '../ai-expo/src/report-prose.js';
+import { resolveVisitorSlides as resolveForTest } from '../ai-expo/src/visitor-ticket.js';
+import { presentationDeck } from '../ai-expo/src/booth-slide-data.js';
 
 const floors = [{ id: '2f', booths: placeDivisionBooths() }, { id: '3f', booths: third },
   { id: '4f', booths: fourth.booths }, { id: '5f', booths: fifth.booths }];
@@ -93,7 +96,7 @@ test('download button handles empty selection, uses a click-time snapshot, and r
   assert.equal(saves.length, 1, 'no invalid file on error');
 });
 
-test('actual Korean PDFs use one/two pages for 1-5 booths and contain source annotations', async () => {
+test('actual Korean PDFs flow all booth cards onto as many pages as needed', async () => {
   const { PDFDocument } = createRequire(new URL('../ai-expo/package.json', import.meta.url))('pdf-lib');
   const font = readFileSync(new URL('../ai-expo/public/fonts/NanumGothic-Regular.ttf', import.meta.url));
   for (let count = 1; count <= 5; count++) {
@@ -101,10 +104,53 @@ test('actual Korean PDFs use one/two pages for 1-5 booths and contain source ann
     const bytes = await createFavoritesPdf(report, font);
     assert.equal(Buffer.from(bytes).subarray(0, 4).toString(), '%PDF');
     const document = await PDFDocument.load(bytes);
-    assert.equal(document.getPageCount(), count <= 2 ? 1 : 2);
+    assert.ok(document.getPageCount() >= count);
     assert.equal(document.getTitle(), '나만의 한화 종합 보고서');
     assert.ok(document.getPages().reduce((n, page) => n + page.node.Annots().size(), 0) >= count * 2);
     assert.ok(bytes.byteLength < 3000000, 'PDF remains bounded with a complete Korean font');
   }
   await assert.rejects(createFavoritesPdf({ entries: [] }, font), RangeError);
+});
+
+test('card edits, additions and removals are reflected on the next report without separate report manuscripts', () => {
+  const booth = { id: 'live', name: '실시간 카드', slides: [{ chapter: '사업 소개', title: '회사 개요',
+    summary: '현재 제품에 대한 설명입니다.', points: [{ title: '제품', text: '변경 전 제품입니다.' }] }] };
+  const catalog = [{ id: '2f', booths: [booth] }];
+  const saved = [{ floorId: '2f', id: 'live' }];
+  assert.equal(buildFavoritesReport(saved, catalog, 'visitor', date).entries[0].sections[0].points[0].text, '변경 전 제품입니다.');
+  booth.slides[0].points[0].text = '변경된 카드 본문입니다. 마지막 문장까지 유지되는 내용입니다.';
+  booth.slides.push({ chapter: '추가 카드', title: '새로운 제목', summary: '새로 추가된 문단입니다.', points: [] });
+  const next = buildFavoritesReport(saved, catalog, 'visitor', date).entries[0];
+  assert.equal(next.sections.length, 2);
+  assert.match(next.sections[0].points[0].text, /마지막 문장까지/);
+  assert.equal(next.sections[1].summary, '새로 추가된 문단입니다.');
+  booth.slides.splice(0, 1);
+  assert.equal(buildFavoritesReport(saved, catalog, 'visitor', date).entries[0].sections[0].title, '새로운 제목');
+});
+
+test('report narration removes visitor instructions while preserving them as labelled learning items', () => {
+  assert.equal(reportProse('측정값은 5.5kg입니다. 공정 버전은 v2.1입니다.'), '측정값은 5.5kg입니다. 공정 버전은 v2.1입니다.');
+  assert.equal(reportProse('K9과 K10을 나란히 비교해 보세요.'), '학습·검토 항목은 K9과 K10을 나란히 비교하는 것입니다.');
+  assert.equal(reportProse('차체와 이동부를 살펴보세요.', '전시 관람'), '관람 항목은 차체와 이동부를 살펴보는 것입니다.');
+  for (const floor of floors) for (const booth of floor.booths) for (const type of ['visitor', 'jobseeker']) {
+    const [entry] = buildFavoritesReport([{ floorId: floor.id, id: booth.id }], floors, type, date).entries;
+    const displayed = entry.sections.flatMap(section => [section.summary, section.note, section.caption, ...section.points.map(point => point.text)]).join('\n');
+    assert.deepEqual(displayed.match(/[가-힣]+세요/g) ?? [], [], booth.id);
+    const original = presentationDeck(resolveForTest(booth, type), booth).slides;
+    assert.equal(entry.sections.length, original.length);
+    assert.equal(entry.sections.reduce((n, section) => n + section.points.length, 0), original.reduce((n, slide) => n + slide.points.length, 0));
+  }
+});
+
+test('long paragraphs preserve their ending and flow past two pages without ellipses', async () => {
+  const { PDFDocument } = createRequire(new URL('../ai-expo/package.json', import.meta.url))('pdf-lib');
+  const font = readFileSync(new URL('../ai-expo/public/fonts/NanumGothic-Regular.ttf', import.meta.url));
+  const body = '현재 카드의 상세 사업 설명과 업무 결과물에 대한 본문입니다. '.repeat(500) + '마지막 문장까지 포함된 내용입니다.';
+  const lines = wrapReportText(body, { widthOfTextAtSize: value => value.length * 6 }, 10, 500);
+  assert.equal(lines.join('').replace(/\s/g, ''), body.replace(/\s/g, ''));
+  assert.ok(!lines.some(line => line.includes('…')));
+  const report = buildFavoritesReport(selected.slice(0, 1), floors, 'visitor', date);
+  report.entries[0].sections = [{ chapter: '긴 카드', title: '전체 본문 검증', summary: body, points: [] }];
+  const document = await PDFDocument.load(await createFavoritesPdf(report, font));
+  assert.ok(document.getPageCount() > 2);
 });

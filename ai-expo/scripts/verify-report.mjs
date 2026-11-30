@@ -16,5 +16,6 @@ const font = readFileSync(new URL('../public/fonts/NanumGothic-Regular.ttf', imp
 for (const [label, count, type] of [['one-booth', 1, 'visitor'], ['five-booths', 5, 'jobseeker'], ['three-booths', 3, 'visitor']]) {
   const report = buildFavoritesReport(favorites.slice(0, count), floors, type);
   writeFileSync(new URL(`report-${label}.pdf`, dir), await createFavoritesPdf(report, font));
+  writeFileSync(new URL(`report-${label}.json`, dir), JSON.stringify(report));
   console.log(`report-${label}.pdf: ${count} booths, ${type}`);
 }
