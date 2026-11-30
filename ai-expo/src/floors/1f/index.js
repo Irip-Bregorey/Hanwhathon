@@ -49,6 +49,23 @@ export default {
       slides: [{ chapter: 'H-DNA 인재 유형 테스트', title: 'FIND YOUR H-DNA', summary: '내 안에 숨겨진 한화 DNA를 찾아서', points: [], createActivity(closeBooth) { return createHdnaExperience({ onHome: closeBooth }); } }],
     },
     {
+      id: 'interview-booth',
+      name: '면접부스',
+      slides: [{
+        chapter: '1F 커리어 체험',
+        title: '면접부스',
+        summary: '지원 직무에 맞춘 한국어 모의 면접을 다섯 문항으로 연습하고 피드백을 받아 보세요.',
+        points: [],
+        createActivity() {
+          const link = document.createElement('a');
+          link.className = 'presentation-source';
+          link.href = `${BASE_URL}interview.html`;
+          link.textContent = '면접부스 입장 →';
+          return link;
+        },
+      }],
+    },
+    {
       id: 'benson-career-cafe',
       name: 'BENSON CAREER CAFÉ',
       slides: [{

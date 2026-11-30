@@ -1,0 +1,171 @@
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { mkdirSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { audioFormats, createInterviewAI } from './interview-ai.js';
+
+const referencePath = new URL('../../docs/booths/1f/interview-reference.md', import.meta.url);
+const hash = token => createHash('sha256').update(token).digest('hex');
+const sessionId = /^[a-f0-9-]{36}$/;
+
+class RequestError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function readBody(req, limit) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req.iterator({ destroyOnReturn: false })) {
+    size += chunk.length;
+    if (size > limit) {
+      req.resume();
+      throw new RequestError(413, '요청 크기가 너무 큽니다.');
+    }
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
+}
+
+async function readJson(req) {
+  if (req.headers['content-type']?.split(';')[0] !== 'application/json') throw new RequestError(415, '지원하지 않는 요청 형식입니다.');
+  const bytes = await readBody(req, 32768);
+  try { return JSON.parse(bytes.toString()); }
+  catch { throw new RequestError(400, '입력 내용을 확인해 주세요.'); }
+}
+
+export function createInterviewHandler({ database, key, model, sttModel, fetchAI }) {
+  if (database !== ':memory:') mkdirSync(dirname(database), { recursive: true });
+  const db = new DatabaseSync(database);
+  db.exec(`
+    PRAGMA journal_mode = WAL;
+    PRAGMA busy_timeout = 3000;
+    CREATE TABLE IF NOT EXISTS interview_sessions (
+      id TEXT PRIMARY KEY, owner TEXT NOT NULL, created TEXT NOT NULL,
+      progress INTEGER NOT NULL DEFAULT 0 CHECK (progress BETWEEN 0 AND 5),
+      state TEXT NOT NULL
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS interview_active ON interview_sessions(owner) WHERE progress < 5;
+    CREATE INDEX IF NOT EXISTS interview_history ON interview_sessions(owner, created);
+  `);
+  const active = db.prepare('SELECT * FROM interview_sessions WHERE owner = ? AND progress < 5');
+  const find = db.prepare('SELECT * FROM interview_sessions WHERE owner = ? AND id = ?');
+  const list = db.prepare('SELECT id, created, state FROM interview_sessions WHERE owner = ? AND progress = 5 ORDER BY created DESC');
+  const last = db.prepare('SELECT state FROM interview_sessions WHERE owner = ? ORDER BY created DESC LIMIT 1');
+  const insert = db.prepare('INSERT OR IGNORE INTO interview_sessions (id, owner, created, state) VALUES (?, ?, ?, ?)');
+  const update = db.prepare('UPDATE interview_sessions SET progress = ?, state = ? WHERE owner = ? AND id = ? AND progress = ?');
+  const running = new Map();
+  const ai = createInterviewAI({ key, model, sttModel, fetchAI });
+  const unpack = row => row ? { id: row.id, created: row.created, ...JSON.parse(row.state) } : null;
+
+  async function once(id, operation) {
+    if (!running.has(id)) {
+      const task = Promise.resolve().then(operation).finally(() => running.delete(id));
+      running.set(id, task);
+    }
+    return running.get(id);
+  }
+
+  async function handle(req, res) {
+    const reply = (body, status = 200) => {
+      res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(body));
+    };
+    try {
+      const site = req.headers['sec-fetch-site'];
+      if (site && site !== 'same-origin' && site !== 'none') {
+        throw new RequestError(403, '면접부스에서 다시 시도해 주세요.');
+      }
+      const path = new URL(req.url, 'http://localhost').pathname.replace(/\/$/, '');
+      const [, id, action] = path.split('/');
+      let token = req.headers.cookie?.match(/(?:^|;\s*)expo-interview=([a-f0-9]{64})(?:;|$)/)?.[1];
+      if (!path && req.method === 'GET') {
+        if (!token) {
+          token = randomBytes(32).toString('hex');
+          const secure = req.socket.encrypted || req.headers.origin?.startsWith('https:');
+          res.setHeader('Set-Cookie', 'expo-interview=' + token + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000' + (secure ? '; Secure' : ''));
+        }
+        const owner = hash(token);
+        const history = list.all(owner).map(row => ({ id: row.id, created: row.created, role: JSON.parse(row.state).profile.role }));
+        const previous = last.get(owner);
+        const profile = previous ? JSON.parse(previous.state).profile : null;
+        return reply({ active: unpack(active.get(owner)), history, profile, mode: ai.mode });
+      }
+      if (!token) throw new RequestError(401, '면접부스를 새로 열어 주세요.');
+      const owner = hash(token);
+      if (req.method === 'POST' && req.headers['x-expo-interview'] !== '1') throw new RequestError(403, '면접부스에서 다시 시도해 주세요.');
+      if (!path && req.method === 'POST') {
+        const input = await readJson(req);
+        const profile = Object.fromEntries(Object.entries({ role: 100, level: 100, experience: 1200, competency: 160 })
+          .map(([field, max]) => [field, typeof input?.[field] === 'string' ? input[field].trim().slice(0, max) : '']));
+        return reply(await once(owner + ':start', async () => {
+          const existing = active.get(owner);
+          if (existing) return unpack(existing);
+          const reference = await readFile(referencePath, 'utf8');
+          const { question, topics } = await ai.first(profile, reference);
+          insert.run(randomUUID(), owner, new Date().toISOString(), JSON.stringify({ profile, topics, mode: ai.mode, turns: [{ question }] }));
+          return unpack(active.get(owner));
+        }));
+      }
+      const row = sessionId.test(id ?? '') && find.get(owner, id);
+      if (!row) throw new RequestError(404, '면접 기록을 찾을 수 없습니다.');
+      const state = unpack(row);
+      if (req.method === 'GET' && path === '/' + id) return reply(state);
+      if (req.method === 'POST' && path === '/' + id + '/transcribe') {
+        if (row.progress >= 5) throw new RequestError(409, '이미 완료된 면접입니다.');
+        if (!key) throw new RequestError(503, '음성 변환을 사용할 수 없습니다. 텍스트로 답해 주세요.');
+        const type = req.headers['content-type']?.split(';')[0];
+        if (!Object.hasOwn(audioFormats, type)) throw new RequestError(415, '지원하지 않는 녹음 형식입니다. 텍스트로 답해 주세요.');
+        const bytes = await readBody(req, 10 * 1024 * 1024);
+        if (!bytes.length) throw new RequestError(400, '녹음이 비어 있습니다.');
+        const transcript = await ai.transcribe(bytes, type);
+        if (!transcript) throw new RequestError(422, '변환된 텍스트가 없습니다. 다시 녹음하거나 직접 입력해 주세요.');
+        return reply({ transcript });
+      }
+      if (req.method === 'POST' && path === '/' + id + '/answer') {
+        const { number, answer: raw } = (await readJson(req)) ?? {};
+        if (!Number.isInteger(number) || number < 1 || number > 5) throw new RequestError(400, '문항 번호가 올바르지 않습니다.');
+        const answer = typeof raw === 'string' ? raw.trim() : '';
+        if (!answer || answer.length > 4000) throw new RequestError(400, '답변을 1~4000자로 입력해 주세요.');
+        await once(id + ':' + number, async () => {
+          const latest = find.get(owner, id);
+          if (latest.progress >= number) return;
+          if (latest.progress + 1 !== number) throw new RequestError(409, '현재 문항부터 답변해 주세요.');
+          const current = unpack(latest);
+          const turns = current.turns;
+          turns.at(-1).answer = answer;
+          const reference = await readFile(referencePath, 'utf8');
+          if (current.mode === 'ai' && ai.mode === 'practice') throw new RequestError(503, 'AI 설정을 확인한 뒤 다시 제출해 주세요.');
+          const { feedback, question, result } = await ai.next(current, reference);
+          current.mode = ai.mode;
+          turns.at(-1).feedback = feedback;
+          if (number === 5) current.result = result;
+          else turns.push({ question });
+          const { id: ignoredId, created, ...stored } = current;
+          update.run(number, JSON.stringify(stored), owner, id, number - 1);
+        });
+        const saved = unpack(find.get(owner, id));
+        if (saved.turns[number - 1]?.answer !== answer) {
+          return reply({ ...saved, notice: '이 문항은 먼저 제출된 답변으로 저장되어 있습니다.' });
+        }
+        return reply(saved);
+      }
+      throw new RequestError(404, '요청한 기능을 찾을 수 없습니다.');
+    } catch (error) {
+      const providerMessage = error.providerCode === 'insufficient_quota'
+        ? 'OpenAI API 사용 한도에 도달했습니다. 결제 설정과 사용 한도를 확인해 주세요.'
+        : error.providerStatus === 401 || error.providerStatus === 403
+          ? 'OpenAI API 인증에 실패했습니다. 서버의 API 키와 프로젝트 권한을 확인해 주세요.'
+          : error.providerStatus === 429 ? 'OpenAI API 요청이 일시적으로 제한되었습니다. 잠시 후 다시 시도해 주세요.' : '';
+      const message = error.status ? error.message : providerMessage || (req.url?.includes('/transcribe')
+        ? '음성 변환에 실패했습니다. 다시 녹음하거나 텍스트로 답해 주세요.'
+        : '면접 데이터를 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+      if (!res.headersSent) reply({ message }, error.status ?? 502);
+    }
+  }
+
+  return { handle, close: () => db.close() };
+}

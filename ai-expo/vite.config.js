@@ -1,16 +1,20 @@
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, loadEnv, normalizePath } from 'vite';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createAskHandler } from './server/ask.js';
 import { createBoothSpecialistHandler } from './server/booth-specialist.js';
 import { createRobotGuideHandler } from './server/robot-guide.js';
 import { serveCards } from './server/cards.js';
 import { createGuideHandler, readFloor } from './server/guide.js';
+import { createInterviewHandler } from './server/interview.js';
 
 export default defineConfig(({ mode }) => {
   const local = loadEnv(mode, process.cwd(), '');
   const key = process.env.OPENAI_API_KEY ?? local.OPENAI_API_KEY;
   const enabled = (process.env.EXPO_AI_ENABLED ?? local.EXPO_AI_ENABLED) === 'true' && Boolean(key);
   const model = process.env.OPENAI_MODEL ?? local.OPENAI_MODEL ?? 'gpt-4.1-mini';
+  const interviewDatabase = resolve(process.env.INTERVIEW_DATABASE_PATH || local.INTERVIEW_DATABASE_PATH ||
+    fileURLToPath(new URL('./.data/interview.sqlite', import.meta.url)));
   const guide = createGuideHandler(enabled);
   const ask = createAskHandler({
     key: enabled ? key : undefined,
@@ -56,14 +60,29 @@ export default defineConfig(({ mode }) => {
     middlewares.use(mount, (req, res) => handle(req, res));
     httpServer?.once('close', () => cafe.close());
   };
+  const configureInterview = ({ config, middlewares, httpServer }) => {
+    const interview = createInterviewHandler({
+      database: interviewDatabase,
+      key, model,
+      sttModel: (process.env.OPENAI_INTERVIEW_STT_MODEL ?? local.OPENAI_INTERVIEW_STT_MODEL)?.trim() || undefined,
+    });
+    middlewares.use(`${config.base}api/interview`, interview.handle);
+    httpServer?.once('close', interview.close);
+  };
   return {
+    server: { fs: { deny: [
+      '.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.data/**',
+      ...['', '-wal', '-shm', '-journal'].map(suffix => normalizePath(interviewDatabase + suffix)),
+    ] } },
     build: { rollupOptions: { input: {
       index: fileURLToPath(new URL('./index.html', import.meta.url)),
       legacy: fileURLToPath(new URL('./legacy.html', import.meta.url)),
+      interview: fileURLToPath(new URL('./interview.html', import.meta.url)),
     } } },
     plugins: [
       { name: 'expo-guide-api', configureServer: configure, configurePreviewServer: configure },
       { name: 'expo-career-cafe', configureServer: configureCafe, configurePreviewServer: configureCafe },
+      { name: 'expo-interview', configureServer: configureInterview, configurePreviewServer: configureInterview },
     ],
   };
 });

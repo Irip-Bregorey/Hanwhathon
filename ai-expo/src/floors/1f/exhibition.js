@@ -92,6 +92,9 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
   const cafe = booths.find(booth => booth.id === 'benson-career-cafe');
   const hdna = booths.find(booth => booth.id === 'h-dna');
   if (hdna) Object.assign(hdna, { x: 3.6, z: 5.2 });
+  const interview = booths.find(booth => booth.id === 'interview-booth');
+  // Keep the kiosk between the history display and the welcome sign in the compact lobby.
+  if (interview) Object.assign(interview, { x: 7.2, z: -.2 });
   Object.assign(reception, receptionPosition);
   Object.assign(photo, photoPosition);
   Object.assign(fourCut, { x: 31, z: 6 });
@@ -109,12 +112,14 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
     const { x, z } = booth;
     const isReception = booth === reception;
     const isHdna = booth === hdna;
-    const accent = isHdna ? orange : isReception ? gold : blue;
+    const isInterview = booth === interview;
+    const size = isInterview ? { ...kioskSize, depth: 1.3 } : kioskSize;
+    const accent = isHdna || isInterview ? orange : isReception ? gold : blue;
     const firstMesh = group.children.length;
-    block(x, .55, z, kioskSize.width, 1.1, kioskSize.depth, navy);
-    box(x, 1.08, z, kioskSize.width, .13, kioskSize.depth, ivory, group);
-    box(x, .14, z, kioskSize.width + .06, .085, kioskSize.depth + .06, accent, group);
-    const description = isHdna ? 'FIND YOUR H-DNA' : isReception ? '방문 유형 · 입장권' : '아바타 · 기념 사원증';
+    block(x, .55, z, size.width, 1.1, size.depth, navy);
+    box(x, 1.08, z, size.width, .13, size.depth, ivory, group);
+    box(x, .14, z, size.width + .06, .085, size.depth + .06, accent, group);
+    const description = isInterview ? booth.name : isHdna ? 'FIND YOUR H-DNA' : isReception ? '방문 유형 · 입장권' : '아바타 · 기념 사원증';
     describeExhibit(group, booth, description, accent);
     if (isHdna) {
       for (let i = 0; i < 12; i++) {
@@ -125,9 +130,12 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
         box(x, height, z, Math.max(.12, Math.abs(offset) * 2), .035, .035, gold, group);
       }
     } else if (isReception) ticketDisplay(group, booth);
-    else cameraDisplay(group, booth);
+    else if (isInterview) {
+      box(x, 1.62, z - .27, 1.7, .85, .16, navy, group);
+      sign(group, 'AI 모의 면접', x, 1.62, z - .17, 1.58, .72, ivory, navy, ivory);
+    } else cameraDisplay(group, booth);
     if (addKioskInteraction) {
-      addKioskInteraction(group, booth, kioskSize, accent, firstMesh);
+      addKioskInteraction(group, booth, size, accent, firstMesh);
     } else {
       // Keep the common slide deck discoverable on main while the integration PR is reviewed.
       sign(group, booth === photo ? '한화인 사원증 포토부스' : booth.name, x, 3.65, z + .5, 3.8, .65, accent, navy, ivory);
