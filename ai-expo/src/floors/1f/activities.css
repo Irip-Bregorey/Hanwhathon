@@ -1,4 +1,6 @@
 .lobby-activity { display: grid; gap: .8rem; }
+.visitor-profile-form{display:grid;gap:18px;margin:22px 0;padding:20px;border-radius:16px;background:#fff8f0;color:#243044;line-height:1.6}
+.visitor-profile-form h3,.visitor-profile-form p{margin:0}.visitor-profile-form .profile-field{display:grid;gap:8px}.profile-choices{display:flex;gap:8px;flex-wrap:wrap}.profile-choices label{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid #d1d5dc;border-radius:12px;background:#fff;color:#243044;cursor:pointer}.profile-choices label:has(input:checked){border-color:#e96727;background:#ffeadb}.profile-choices input{width:18px;height:18px;accent-color:#e96727}.visitor-profile-form select{padding:10px;background:#fff;color:#243044;max-width:100%;min-height:44px;border-radius:8px}.visitor-profile-form button{color:#243044;background:#fff;min-height:44px}.visitor-profile-form :focus-visible{outline:3px solid #208a95;outline-offset:3px}
 .lobby-activity fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .lobby-activity legend { margin-bottom: .65rem; font-weight: 750; }
 .ticket-options { display: grid; gap: .5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -15,6 +17,9 @@
 .ticket-option:has(input:checked) { border-color: #ffad73; background: #ffbc7c20; }
 .ticket-option input { width: 1.1rem; height: 1.1rem; margin: .15rem 0 0; accent-color: #ff883e; }
 .ticket-option small { display: block; margin-top: .25rem; color: #e4efff; font-weight: 500; }
+.lobby-activity .visitor-profile-form .ticket-option { display: grid; background: #fff; border-color: #d1d5dc; color: #243044; }
+.lobby-activity .visitor-profile-form .ticket-option:has(input:checked) { border-color: #e96727; background: #ffeadb; }
+.lobby-activity .visitor-profile-form .ticket-option small { color: #4c5159; }
 .ticket-result { display: flex; flex-wrap: wrap; align-items: center; gap: .38rem .9rem; color: #ffe0b8; }
 .ticket-result strong { padding: .4rem .75rem; color: #172a43; background: #ffdfbc; border-radius: .35rem; }
 canvas.history-wall-hover, canvas.interview-npc-hover { cursor: pointer; }

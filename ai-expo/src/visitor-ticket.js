@@ -1,3 +1,4 @@
+import { personalizeSlides } from './visitor-profile.js';
 export const visitorTypes = Object.freeze({
   customer: '고객',
   visitor: '단순방문객',
@@ -43,8 +44,8 @@ export function resolveVisitorSlides(booth, type) {
   }];
   const selected = Object.hasOwn(visitorTypes, type);
   const tailored = selected && booth.slidesByVisitorType?.[type];
-  if (tailored?.length) return [...tailored, ...common];
-  if (selected) return common;
+  if (tailored?.length) return personalizeSlides(booth, [...tailored, ...common], type);
+  if (selected) return personalizeSlides(booth, common, type);
   const [first, ...rest] = common;
   return [{
     ...first,

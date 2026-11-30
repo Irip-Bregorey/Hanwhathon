@@ -86,6 +86,8 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
   playground(group, block);
   const [reception, photo, fourCut] = booths;
   const cafe = booths.find(booth => booth.id === 'benson-career-cafe');
+  const hdna = booths.find(booth => booth.id === 'h-dna');
+  if (hdna) Object.assign(hdna, { x: (-15.5 + receptionPosition.x) / 2, z: (6.8 + receptionPosition.z) / 2 });
   Object.assign(reception, receptionPosition);
   Object.assign(photo, photoPosition);
   Object.assign(fourCut, { x: 31, z: 6 });
@@ -102,14 +104,23 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
     }
     const { x, z } = booth;
     const isReception = booth === reception;
-    const accent = isReception ? gold : blue;
+    const isHdna = booth === hdna;
+    const accent = isHdna ? orange : isReception ? gold : blue;
     const firstMesh = group.children.length;
     block(x, .55, z, kioskSize.width, 1.1, kioskSize.depth, navy);
     box(x, 1.08, z, kioskSize.width, .13, kioskSize.depth, ivory, group);
     box(x, .14, z, kioskSize.width + .06, .085, kioskSize.depth + .06, accent, group);
-    const description = isReception ? '방문 유형 · 입장권' : '아바타 · 기념 사원증';
+    const description = isHdna ? 'FIND YOUR H-DNA' : isReception ? '방문 유형 · 입장권' : '아바타 · 기념 사원증';
     describeExhibit(group, booth, description, accent);
-    if (isReception) ticketDisplay(group, booth);
+    if (isHdna) {
+      for (let i = 0; i < 12; i++) {
+        const height = 1.4 + i * .11;
+        const offset = Math.sin(i * .65) * .65;
+        box(x + offset, height, z, .16, .13, .16, orange, group);
+        box(x - offset, height, z, .16, .13, .16, blue, group);
+        box(x, height, z, Math.max(.12, Math.abs(offset) * 2), .035, .035, gold, group);
+      }
+    } else if (isReception) ticketDisplay(group, booth);
     else cameraDisplay(group, booth);
     if (addKioskInteraction) {
       addKioskInteraction(group, booth, kioskSize, accent, firstMesh);

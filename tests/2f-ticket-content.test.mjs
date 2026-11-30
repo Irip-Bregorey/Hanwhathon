@@ -32,7 +32,8 @@ test('first admission offers only the two reception tickets and confirms the pre
     closeBooth() { admissions++; },
   });
   const form = find(render(), node => node.tagName === 'form');
-  assert.deepEqual(form.children[0].children.slice(1).map(label => label.children[0].value), ['jobseeker', 'visitor']);
+  const ticketOptions = find(form, node => node.className === 'ticket-options');
+  assert.deepEqual(ticketOptions.children.slice(1).map(label => label.children[0].value), ['jobseeker', 'visitor']);
   assert.equal(find(form, node => node.type === 'submit').disabled, true);
   const event = { preventDefault() {} };
   form.listeners.change({ target: { value: 'customer' } });

@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from '../ai-expo/node_modules/three/build/three.module.js';
+import floor from '../ai-expo/src/floors/1f/index.js';
+import { createSharedRoom } from '../ai-expo/src/shared-room.js';
+import { findWalkRoute } from '../ai-expo/src/navigation.js';
+
+test('H-DNA is left of reception, reachable from all four sides, and clear of interview routes', t => {
+  const original = globalThis.document; t.after(() => { globalThis.document = original; });
+  const noop = () => {};
+  const draw = new Proxy({ createLinearGradient: () => ({ addColorStop: noop }), createRadialGradient: () => ({ addColorStop: noop }), measureText: text => ({ width: text.length * 10 }) }, { get: (target, key) => target[key] ?? noop });
+  globalThis.document = { hidden: false, querySelector: () => null, createElement: () => ({ width: 1, height: 1, getContext: () => draw, style: {}, setAttribute: noop, addEventListener: noop, append: noop, remove: noop }) };
+  const room = createSharedRoom('1f', floor); room.group.updateMatrixWorld(true);
+  const booth = room.booths.find(b => b.id === 'h-dna'); const reception = room.booths.find(b => b.id === 'reception');
+  assert.ok(booth.x < reception.x); assert.ok(booth.z > 0); assert.equal(room.booths.length, 5);
+  assert.equal(booth.x, (-15.5 + reception.x) / 2);
+  assert.equal(booth.z, (6.8 + reception.z) / 2);
+  const canMove = (x, z) => room.canWalk(x, z, .32) && room.colliders.every(c => c.distanceToPoint(new THREE.Vector3(x, .55, z)) > .32);
+  const { min, max } = booth.interaction.bounds;
+  for (const [x, z] of [[min.x - .65, booth.z], [max.x + .65, booth.z], [booth.x, min.z - .65], [booth.x, max.z + .65]]) {
+    assert.ok(canMove(x, z), `${x}, ${z} is clear`);
+    assert.ok(findWalkRoute({ x: 0, z: 5 }, { x, z }, canMove).length, 'reachable from admitted lobby');
+    const origin = new THREE.Vector3(x, .6, z);
+    assert.ok(new THREE.Raycaster(origin, new THREE.Vector3(booth.x, .6, booth.z).sub(origin).normalize()).intersectObjects(booth.interaction.meshes, false).length);
+  }
+  for (let now = 0; now <= 120000; now += 100) {
+    room.update(now, { active: true, playerPosition: { x: 0, z: 5 } });
+    for (const npc of room.group.children.filter(n => n.name === '1f-interview-npc')) {
+      assert.ok(booth.interaction.bounds.distanceToPoint(npc.position) > .4, 'NPC does not cross the new stand');
+    }
+  }
+});

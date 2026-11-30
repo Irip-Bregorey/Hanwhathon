@@ -1,4 +1,6 @@
 import { button, element } from '../../exhibit.js';
+import { createProfileForm } from '../../visitor-profile-form.js';
+import { getVisitorProfile, setVisitorProfile, profileSignature } from '../../visitor-profile.js';
 export { photoActivity } from './photo-activity.js';
 
 if (import.meta.env) void import('./activities.css');
@@ -31,6 +33,8 @@ export const ticketActivity = {
     status.setAttribute('aria-live', 'polite');
     const current = visitorTicket.getType();
     let selected = current;
+    let draft = (visitorTicket.getProfile || getVisitorProfile)();
+    let savedSignature = profileSignature(draft);
     const submit = element('button', admission ? '전시 입장' : current ? '입장권 변경' : '입장권 발급', {
       type: 'submit', className: 'primary', disabled: !selected || (!admission && selected === current),
     });
@@ -47,7 +51,11 @@ export const ticketActivity = {
     const actions = element('div', '', { className: 'lobby-actions' });
     actions.append(submit);
     if (!admission) actions.append(returnButton(returnToSlides), exit);
-    form.append(options);
+    form.append(createProfileForm(draft, value => {
+      draft = value;
+      submit.disabled = !Object.hasOwn(visitorTicket.types, selected)
+        || (!admission && selected === visitorTicket.getType() && profileSignature(draft) === savedSignature);
+    }, { visitorOptions: options }));
     if (!admission) form.append(status);
     form.append(actions);
     area.append(form);
@@ -60,15 +68,18 @@ export const ticketActivity = {
     else status.textContent = '아직 발급된 입장권이 없습니다.';
 
     form.addEventListener('change', event => {
+      if (event.target.name?.startsWith('profile-')) return;
       selected = event.target.value;
       submit.disabled = !Object.hasOwn(visitorTicket.types, selected)
-        || (!admission && selected === visitorTicket.getType());
+        || (!admission && selected === visitorTicket.getType() && profileSignature(draft) === savedSignature);
     });
     form.addEventListener('submit', event => {
       event.preventDefault();
       if (!Object.hasOwn(visitorTicket.types, selected)) return;
       const previous = visitorTicket.getType();
-      if (!admission && selected === previous) return;
+      if (!admission && selected === previous && profileSignature(draft) === savedSignature) return;
+      if (profileSignature(draft) !== savedSignature) (visitorTicket.setProfile || setVisitorProfile)(draft);
+      savedSignature = profileSignature(draft);
       visitorTicket.issue(selected);
       if (admission) {
         closeBooth();
