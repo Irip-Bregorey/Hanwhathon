@@ -14,6 +14,7 @@ import './booth-info-modal.css';
 import { getVisitorType, receptionTicketTypes, resolveVisitorSlides, setVisitorType, visitorTypes } from './visitor-ticket.js';
 import { createBoothFavorites, favoriteLimit, canFavoriteFloor } from './booth-favorites.js';
 import { createFavoriteMarkers } from './favorite-markers.js';
+import { createReportDownload } from './report-download.js';
 
 const modules = import.meta.glob('./floors/*/index.js', { import: 'default' });
 const rooms = new Map();
@@ -41,6 +42,7 @@ const routeStatus = element('small', '', { hidden: true });
 routeStatus.setAttribute('role', 'status');
 hint.after(routeStatus);
 const favorites = createBoothFavorites();
+$('#hud').prepend(createReportDownload({ favorites, readFloors: readGuideFloors, getType: getVisitorType }));
 let favoriteBooth;
 let favoriteFloor;
 const favoriteButton = button('', toggleFavorite, { hidden: true, className: 'booth-favorite' });
@@ -158,7 +160,7 @@ async function readGuideFloors() {
   const custom = { '2f': placeDivisionBooths, '3f': () => industryBooths };
   return Promise.all([...contract.floors].reverse().map(async ({ id, label }) => {
     const floor = await modules[`./floors/${id}/index.js`]();
-    return { id, label, name: floor.name, booths: custom[id]?.() ?? floor.booths };
+    return { id, label, name: floor.name, booths: rooms.get(id)?.room.booths ?? custom[id]?.() ?? floor.booths };
   }));
 }
 

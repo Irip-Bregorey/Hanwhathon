@@ -1,12 +1,12 @@
 import { button, element } from './exhibit.js';
 import './booth-presentation.css';
-import { createLuckyDrawForm, luckyDrawSlide } from './lucky-draw.js';
+import { createLuckyDrawForm } from './lucky-draw.js';
+import { presentationDeck } from './booth-slide-data.js';
 
 export function createBoothPresentation(introduction, {
   luckyDraw = false, activity, activityContext, visitorLabel, initialChapter, refreshForChapter, onView, embedded = false,
 } = {}) {
-  const eventSlide = activity?.slide ?? (luckyDraw ? luckyDrawSlide : null);
-  const slides = eventSlide ? [...introduction, eventSlide] : introduction;
+  const { eventSlide, slides } = presentationDeck(introduction, { activity, luckyDraw });
   const root = element('div', '', { className: 'booth-presentation' });
   const contents = element('nav', '', { className: 'presentation-contents' });
   contents.setAttribute('aria-label', '소개자료 목차');

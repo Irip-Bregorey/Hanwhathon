@@ -7,3 +7,6 @@ __pycache__/
 *.log
 .DS_Store
 Thumbs.db
+/output/pdf/report-*.pdf
+/output/pdf/report-*.png
+/output/pdf/report-*.json
