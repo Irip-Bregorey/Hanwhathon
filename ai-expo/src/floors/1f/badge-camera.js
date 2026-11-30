@@ -28,7 +28,7 @@ export function createBadgeCamera(area, onPortrait) {
   controls.append(open, capture, cancel, clear);
   const root = element('section', '', { className: 'badge-camera' });
   root.setAttribute('aria-label', '사원증 사진');
-  root.append(video, controls, status);
+  root.append(controls, status);
   let request;
   let stream;
   let observer;
@@ -47,6 +47,7 @@ export function createBadgeCamera(area, onPortrait) {
   }
 
   async function start() {
+    if (request || !area.isConnected) return;
     if (!navigator.mediaDevices?.getUserMedia) {
       status.textContent = '카메라는 HTTPS 또는 로컬 주소에서 사용할 수 있습니다. 아바타로도 계속할 수 있습니다.';
       return;
@@ -116,5 +117,5 @@ export function createBadgeCamera(area, onPortrait) {
     onPortrait(null);
   }
 
-  return { root, stop, reset };
+  return { root, video, start, stop, reset };
 }

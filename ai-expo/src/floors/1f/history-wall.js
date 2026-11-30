@@ -3,7 +3,7 @@ import { box } from '../room.js';
 import { button, element } from '../../exhibit.js';
 import { timeActivity, dreamActivity } from './experiences/index.js';
 
-const x = -12.25;
+const x = 2.7;
 const width = 5.45;
 const height = 3.18;
 const centreY = 2.8;

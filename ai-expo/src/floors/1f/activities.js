@@ -1,7 +1,6 @@
 import { button, element } from '../../exhibit.js';
 import { createProfileForm } from '../../visitor-profile-form.js';
 import { getVisitorProfile, setVisitorProfile, profileSignature } from '../../visitor-profile.js';
-export { photoActivity } from './photo-activity.js';
 
 if (import.meta.env) void import('./activities.css');
 

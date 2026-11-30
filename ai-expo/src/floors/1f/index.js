@@ -1,5 +1,6 @@
-import { photoActivity, ticketActivity } from './activities.js';
-import { photoSlides, photoVisitorSlides, receptionSlides, receptionVisitorSlides } from './slides.js';
+import { ticketActivity } from './activities.js';
+import { photoExperience } from './photo-activity.js';
+import { receptionSlides, receptionVisitorSlides } from './slides.js';
 import { decorateWelcomeFloor } from './exhibition.js';
 import { createHdnaExperience } from './h-dna/ui.js';
 
@@ -23,9 +24,7 @@ export default {
     {
       id: 'employee-badge-photo',
       name: '나만의 한화인 사원증 만들기 포토부스',
-      slides: photoSlides,
-      slidesByVisitorType: photoVisitorSlides,
-      activity: photoActivity,
+      slides: [photoExperience],
     },
     {
       id: 'hanwha-four-cut',

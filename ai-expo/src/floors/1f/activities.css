@@ -50,8 +50,13 @@ canvas.history-wall-hover, canvas.interview-npc-hover { cursor: pointer; }
   border-radius: .7rem;
   background: #eceae6;
 }
-.badge-preview {
+.badge-preview-card {
+  position: relative;
   width: min(100%, 18rem);
+}
+.badge-preview {
+  display: block;
+  width: 100%;
   height: auto;
   aspect-ratio: 540 / 856;
   border-radius: 5.8% / 3.65%;
@@ -72,11 +77,10 @@ canvas.history-wall-hover, canvas.interview-npc-hover { cursor: pointer; }
 .badge-portrait-editor > legend, .badge-crop-fields > legend { margin-bottom: .45rem; }
 .badge-crop-fields > button { justify-self: start; min-height: 2.75rem; }
 .badge-camera-video {
-  width: min(100%, 13rem);
-  aspect-ratio: 4 / 5;
+  position: absolute;
   object-fit: cover;
   object-position: center 38%;
-  border-radius: .6rem;
+  border-radius: 1%;
   transform: scaleX(-1);
 }
 .badge-form .badge-status:empty { display: none; }
@@ -109,7 +113,7 @@ canvas.history-wall-hover, canvas.interview-npc-hover { cursor: pointer; }
 }
 @media (max-width: 720px) {
   .photo-activity { grid-template-columns: minmax(0, 1fr); }
-  .badge-preview { width: min(100%, 14rem); }
+  .badge-preview-card { width: min(100%, 14rem); }
 }
 @media (max-width: 460px) {
   .ticket-options { grid-template-columns: minmax(0, 1fr); }

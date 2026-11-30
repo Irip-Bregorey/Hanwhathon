@@ -1,6 +1,7 @@
 import { portraitCrop } from './badge-crop.js';
 
 export const badgeSize = Object.freeze({ width: 1080, height: 1712, pixelsPerMetre: 20000 });
+export const badgePortraitFrame = Object.freeze({ x: 102, y: 126, width: 336, height: 420 });
 const font = '"Badge Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif';
 const ink = '#21262c';
 const muted = '#4d555e';
@@ -80,7 +81,7 @@ function drawAvatar(draw, avatar) {
 }
 
 function drawPortrait(draw, { avatar, background, photo, crop }) {
-  const frame = { x: 102, y: 126, width: 336, height: 420 };
+  const frame = badgePortraitFrame;
   draw.save();
   draw.beginPath();
   draw.roundRect(frame.x, frame.y, frame.width, frame.height, 6);

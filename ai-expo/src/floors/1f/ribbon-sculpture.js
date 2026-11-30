@@ -61,8 +61,8 @@ function makeRibbon({ radii, width, twist, colors }) {
 }
 
 export function addRibbonSculpture(group, block) {
-  const x = -2.55;
-  const z = -1.5;
+  const x = 8;
+  const z = 2.4;
   const stone = '#ad9786';
   // Two boxes inside the elliptical plinth give the existing pathfinder a close footprint.
   block(x, .12, z, 5.3, .24, 2.15, stone);
