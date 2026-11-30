@@ -35,8 +35,6 @@ const travelButton = button('', useTravelPortal, { hidden: true });
 boothButton.after(travelButton);
 const robotSession = createRobotSession();
 const journal = createVisitJournal();
-const exit = button('퇴장·보고서', () => guideChat?.open('report'), { hidden: true });
-boothButton.parentElement.append(exit);
 let routeDestination;
 const routeStatus = element('small', '', { hidden: true });
 routeStatus.setAttribute('role', 'status');
@@ -546,7 +544,6 @@ function enableCompanion(departure) {
   world.setCompanion(character, hidden, departure);
   guideChat.setCharacter(character);
   guideChat.launcher.hidden = false;
-  exit.hidden = false;
 }
 
 function installGuideChat() {
@@ -574,7 +571,6 @@ function installGuideChat() {
   });
   document.querySelector('main').append(guideChat.launcher, guideChat.dialog);
   guideChat.launcher.hidden = true;
-  exit.hidden = true;
 }
 
 async function start() {
@@ -604,6 +600,5 @@ addEventListener('pagehide', event => {
   for (const { room } of rooms.values()) room.adoption?.dispose();
 });
 
-document.addEventListener('hanwha:request-visit-report', () => guideChat?.open('report'));
 
 void start();
