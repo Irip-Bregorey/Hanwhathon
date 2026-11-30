@@ -29,6 +29,7 @@ export function createBoothPresentation(introduction, {
   source.rel = 'noopener noreferrer';
   const note = element('p', '', { className: 'presentation-note', hidden: true });
   const activityArea = element('section', '', { className: 'presentation-activity', hidden: true });
+  root.dispose = () => { for (const child of activityArea.children) child.dispose?.(); };
   slide.append(heading, summary, figure, points, source, note, activityArea);
 
   const controls = element('nav', '', { className: 'presentation-controls' });
@@ -92,6 +93,7 @@ export function createBoothPresentation(introduction, {
     points.hidden = data.points.length === 0;
     const hasEvent = data === eventSlide || Boolean(data.createActivity);
     activityArea.hidden = !hasEvent;
+    root.dispose();
     activityArea.replaceChildren();
     if (hasEvent) {
       if (data.createActivity) {

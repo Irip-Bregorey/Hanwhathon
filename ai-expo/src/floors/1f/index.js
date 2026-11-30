@@ -1,6 +1,7 @@
 import { photoActivity, ticketActivity } from './activities.js';
 import { photoSlides, photoVisitorSlides, receptionSlides, receptionVisitorSlides } from './slides.js';
 import { decorateWelcomeFloor } from './exhibition.js';
+import { createHdnaExperience } from './h-dna/ui.js';
 
 const { VITE_CAREER_CAFE_URL, BASE_URL = '/' } = import.meta.env ?? {};
 const careerCafeUrl = VITE_CAREER_CAFE_URL?.trim() || `${BASE_URL}career-cafe/`;
@@ -11,6 +12,7 @@ export default {
   decorate: decorateWelcomeFloor,
   careerCafeUrl,
   booths: [
+    // Reception remains first because the entrance and existing decorators use its slot.
     {
       id: 'reception',
       name: '리셉션 데스크',
@@ -41,6 +43,11 @@ export default {
           return link;
         },
       }],
+    },
+    {
+      id: 'h-dna',
+      name: 'FIND YOUR H-DNA',
+      slides: [{ chapter: 'H-DNA 인재 유형 테스트', title: 'FIND YOUR H-DNA', summary: '내 안에 숨겨진 한화 DNA를 찾아서', points: [], createActivity(closeBooth) { return createHdnaExperience({ onHome: closeBooth }); } }],
     },
     {
       id: 'benson-career-cafe',

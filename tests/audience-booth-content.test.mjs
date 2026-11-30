@@ -44,7 +44,8 @@ test('changing the common ticket updates cached booth data across floors and mis
   for (const type of ['jobseeker', 'visitor', 'jobseeker']) {
     setVisitorType(type);
     for (const floor of floors) for (const booth of floor.booths) {
-      assert.equal(resolveVisitorSlides(booth, getVisitorType())[0].title, booth.slidesByVisitorType[type][0].title);
+      assert.equal(getVisitorType(), 'jobseeker');
+      assert.equal(resolveVisitorSlides(booth, getVisitorType())[0].title, booth.slidesByVisitorType.jobseeker[0].title);
     }
     assert.deepEqual([...values.keys()], ['hanwha-universe:visitor-type']);
   }

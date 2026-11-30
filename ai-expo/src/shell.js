@@ -15,6 +15,7 @@ import { createRobotSession } from './robot-session.js';
 import { createBoothPresentation } from './booth-presentation.js';
 import './booth-info-modal.css';
 import { getVisitorType, receptionTicketTypes, resolveVisitorSlides, setVisitorType, visitorTypes } from './visitor-ticket.js';
+import { getVisitorProfile, setVisitorProfile, profileSignature } from './visitor-profile.js';
 import { createBoothFavorites, favoriteLimit, canFavoriteFloor } from './booth-favorites.js';
 import { createFavoriteMarkers } from './favorite-markers.js';
 import { createReportDownload } from './report-download.js';
@@ -152,6 +153,8 @@ function updateTicketStatus() {
 }
 
 const visitorTicket = {
+  getProfile: getVisitorProfile,
+  setProfile: setVisitorProfile,
   types: receptionTicketTypes,
   getType() {
     const type = getVisitorType();
@@ -289,6 +292,7 @@ function openPanel(title, presentation = false, boothInfo = false) {
 }
 
 panel.addEventListener('close', () => {
+  for (const child of body.querySelectorAll('.booth-presentation')) child.dispose?.();
   if (moving || panel.open) return;
   if (!admitted) {
     openBooth(nearbyBooth);
@@ -432,7 +436,7 @@ function openBooth(booth = nearbyBooth, trigger = document.activeElement) {
   if (!booth || panel.open || seating || moving) return;
   if (!admitted) {
     if (booth.id !== 'reception') return;
-    hint.textContent = '방문 유형을 선택한 뒤 전시에 입장하세요.';
+    hint.textContent = '관심 정보와 설명 깊이를 설정하고 입장권을 발급받으세요.';
     openPanel(booth.name);
     body.append(booth.activity.render({ visitorTicket, admission: true, closeBooth: () => panel.close() }));
     (body.querySelector('input:checked') ?? body.querySelector('input'))?.focus();
@@ -471,6 +475,7 @@ function recordBoothView(booth, slide) {
 }
 
 function boothPresentation(booth, type, slides, initialChapter, embedded = false) {
+  const initialProfile = profileSignature();
   return createBoothPresentation(slides, {
     onView: slide => recordBoothView(booth, slide),
     luckyDraw: booth.luckyDraw,
@@ -481,7 +486,7 @@ function boothPresentation(booth, type, slides, initialChapter, embedded = false
     embedded,
     refreshForChapter(chapter) {
       const updated = getVisitorType();
-      if (updated === type) return false;
+      if (updated === type && initialProfile === profileSignature()) return false;
       body.replaceChildren(boothPresentation(booth, updated, resolveVisitorSlides(booth, updated), chapter, embedded));
       panel.scrollTo(0, 0);
       body.querySelector('.presentation-contents [aria-current=step]')?.focus();

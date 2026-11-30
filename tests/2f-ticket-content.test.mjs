@@ -20,7 +20,7 @@ function find(root, predicate) {
   for (const child of root.children) { const match = find(child, predicate); if (match) return match; }
 }
 
-test('first admission offers only the two reception tickets and confirms the previous selection on reconnect', t => {
+test('first admission issues a jobseeker ticket without a type selector and keeps exactly three reading depths', t => {
   const savedDocument = globalThis.document;
   t.after(() => { globalThis.document = savedDocument; });
   globalThis.document = { createElement: tag => new Element(tag) };
@@ -28,19 +28,18 @@ test('first admission offers only the two reception tickets and confirms the pre
   let admissions = 0;
   const render = () => ticketActivity.render({
     admission: true,
-    visitorTicket: { types: receptionTicketTypes, getType: () => type, issue: id => { type = id; } },
+    visitorTicket: { types: receptionTicketTypes, getType: () => type, getProfile: () => ({}), setProfile() {}, issue: id => { type = id; } },
     closeBooth() { admissions++; },
   });
   const form = find(render(), node => node.tagName === 'form');
-  assert.deepEqual(form.children[0].children.slice(1).map(label => label.children[0].value), ['jobseeker', 'visitor']);
-  assert.equal(find(form, node => node.type === 'submit').disabled, true);
+  assert.equal(find(form, node => node.name === 'visitor-type'), undefined);
+  const depth = find(form, node => node.name === 'profile-reading-level');
+  assert.deepEqual(depth.children.map(node => node.value), ['intro', 'detail', 'career']);
+  assert.equal(depth.value, 'career');
+  assert.equal(find(form, node => node.type === 'submit').disabled, false);
   const event = { preventDefault() {} };
-  form.listeners.change({ target: { value: 'customer' } });
   form.listeners.submit(event);
-  assert.equal(admissions, 0);
-  form.listeners.change({ target: { value: 'visitor' } });
-  form.listeners.submit(event);
-  assert.equal(type, 'visitor');
+  assert.equal(type, 'jobseeker');
   assert.equal(admissions, 1);
   const refreshed = find(render(), node => node.tagName === 'form');
   assert.equal(find(refreshed, node => node.type === 'submit').disabled, false);
@@ -62,21 +61,22 @@ test('1F ticket issuance and changes drive all nine cached 2F booth decks and su
   globalThis.document = { createElement: tag => new Element(tag) };
   const booths = placeDivisionBooths();
   const snapshots = new Map();
-  for (const type of Object.keys(visitorTypes)) {
+  for (const type of ['jobseeker']) {
     const activity = ticketActivity.render({ visitorTicket: { types: visitorTypes, getType: getVisitorType, issue: setVisitorType },
       returnToSlides() {}, closeBooth() {} });
     const form = find(activity, node => node.tagName === 'form');
-    form.listeners.change({ target: { value: type } });
     form.listeners.submit({ preventDefault() {} });
     assert.equal(getVisitorType(), type);
     const reloaded = await import('../ai-expo/src/visitor-ticket.js?2f-reload=' + type);
     assert.equal(reloaded.getVisitorType(), type, 'same session after reloading');
-    assert.deepEqual([...values.keys()], ['hanwha-universe:visitor-type'], 'uses only the common storage key');
+    assert.deepEqual([...values.keys()].sort(), ['hanwha-universe:visitor-profile', 'hanwha-universe:visitor-type'], 'uses shared ticket and profile keys');
     for (const booth of booths) {
       const company = data.companies.find(company => company.id === booth.companyId);
       const profileId = type === 'new-hire' ? 'newcomer' : type;
       const profile = company.profiles[profileId];
-      const slides = resolveVisitorSlides(booth, getVisitorType());
+      const deck = resolveVisitorSlides(booth, getVisitorType());
+      assert.equal(deck[0].chapter, '나의 관심 가이드');
+      const slides = deck.slice(1);
       assert.equal(slides.length, 9);
       const manuscript = editorial.divisions[booth.id];
       assert.ok(slides[0].title.includes(booth.division.name));
@@ -109,7 +109,7 @@ test('1F ticket issuance and changes drive all nine cached 2F booth decks and su
     const insurance = fourth.booths.find(booth => booth.id === 'hanwha-general-insurance');
     assert.ok(resolveVisitorSlides(insurance, getVisitorType())[0].title);
     assert.equal(getVisitorType(), type, 'visiting another floor preserves selection');
-    assert.equal(resolveVisitorSlides(booths[0], getVisitorType())[0].summary, snapshots.get(booths[0].id));
+    assert.equal(resolveVisitorSlides(booths[0], getVisitorType())[1].summary, snapshots.get(booths[0].id));
   }
 });
 
