@@ -4,6 +4,9 @@ import { contract } from './layout.js';
 import { createSharedRoom } from './shared-room.js';
 import { createWorld } from './world.js';
 import { createGuideChat } from './guide-chat.js';
+import { readBoothFloors } from './booth-catalog.js';
+import { createBoothSpecialist } from './booth-specialist.js';
+import { createSpecialistHistory } from './content/booth-specialist.js';
 import { createAdoptionForm } from './robot-adoption-ui.js';
 import { boothKey, createVisitJournal } from './visit-journal.js';
 import { companyFor } from './content/personal-guide.js';
@@ -35,6 +38,7 @@ const travelButton = button('', useTravelPortal, { hidden: true });
 boothButton.after(travelButton);
 const robotSession = createRobotSession();
 const journal = createVisitJournal();
+const specialistHistory = createSpecialistHistory();
 let routeDestination;
 const routeStatus = element('small', '', { hidden: true });
 routeStatus.setAttribute('role', 'status');
@@ -86,6 +90,21 @@ titleLine.append($('#panel-title'));
 const favoriteStatus = element('span', '', { className: 'booth-favorite-status', hidden: true });
 favoriteStatus.setAttribute('role', 'status');
 titleLine.append(favoriteStatus);
+let specialistTarget;
+const specialistButton = button('AI에게 물어보기', () => {
+  if (!specialistTarget || !panel.open || document.querySelector('.booth-specialist[open]')) return;
+  const { floorId, booth } = specialistTarget;
+  const { dialog, scrollToEnd } = createBoothSpecialist({
+    floorId, booth, type: getVisitorType(), history: specialistHistory, opener: specialistButton,
+    onView(material) {
+      if (companyFor(floorId, booth)) journal.recordView(boothKey(floorId, booth), material);
+    },
+  });
+  document.querySelector('main').append(dialog);
+  dialog.showModal();
+  scrollToEnd();
+}, { hidden: true, className: 'booth-specialist-open' });
+titleLine.append(specialistButton);
 function syncFavoriteButton() {
   if (!favoriteBooth) return;
   const selected = favorites.has(favoriteFloor, favoriteBooth);
@@ -151,14 +170,8 @@ const visitorTicket = {
 };
 
 async function readGuideFloors() {
-  const [{ placeDivisionBooths }, { booths: industryBooths }] = await Promise.all([
-    import('./floors/2f/divisions.js'),
-    import('./floors/3f/booths.js'),
-  ]);
-  const custom = { '2f': placeDivisionBooths, '3f': () => industryBooths };
-  return Promise.all([...contract.floors].reverse().map(async ({ id, label }) => {
-    const floor = await modules[`./floors/${id}/index.js`]();
-    return { id, label, name: floor.name, booths: rooms.get(id)?.room.booths ?? custom[id]?.() ?? floor.booths };
+  return (await readBoothFloors()).map(floor => ({
+    ...floor, booths: rooms.get(floor.id)?.room.booths ?? floor.booths,
   }));
 }
 
@@ -257,6 +270,8 @@ function updatePosition(position, walking) {
 }
 
 function openPanel(title, presentation = false, boothInfo = false) {
+  specialistTarget = undefined;
+  specialistButton.hidden = true;
   favoriteBooth = null;
   favoriteButton.hidden = favoriteStatus.hidden = true;
   panelTrigger = null;
@@ -430,6 +445,8 @@ function openBooth(booth = nearbyBooth, trigger = document.activeElement) {
   const presentation = Boolean(slides?.length || booth.interaction || activity);
   openPanel(booth.name, presentation, boothInfo);
   if (boothInfo) panelTrigger = trigger;
+  specialistTarget = { floorId: current.id, booth };
+  specialistButton.hidden = false;
   favoriteBooth = canFavoriteFloor(current.id) ? booth : null;
   favoriteFloor = current.id;
   favoriteButton.hidden = favoriteStatus.hidden = !favoriteBooth;

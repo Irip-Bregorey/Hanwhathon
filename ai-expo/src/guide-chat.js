@@ -6,7 +6,8 @@ import './guide-chat.css';
 
 import { buildVisitReport, exhibitionCatalog, recommendationOptions, recommendBooths, renderVisitReport } from './content/personal-guide.js';
 import { addBoothCards, addShareDraft } from './personal-chat-ui.js';
-import { endpoint, guidePreferences, guideReply } from './guide-provider.js';
+import { guideScope, classifyGuideQuestion } from './content/guide-synthesis.js';
+import { endpoint, guideSynthesis } from './guide-provider.js';
 import { answerFavorites } from './booth-favorites.js';
 
 export function createGuideChat({ character, isCompanionHidden, setCompanionHidden, readFloors, getType, getFloor, journal, favorites, getFavorites, onRoute, onOpen, onClose }) {
@@ -73,6 +74,7 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
   launcher.append(robotFace(character), element('span', 'AI 동행'));
 
   let previous;
+  let previousGuideQuestion = '';
   let catalog;
   let capabilities;
   let session;
@@ -129,6 +131,11 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
     const compact = question.replace(/\s+/g, '');
     const entries = exhibitionCatalog(floors, getType());
     const record = journal.read();
+    const priorQuestion = previousGuideQuestion;
+    const route = action ? null : classifyGuideQuestion(question, floors, priorQuestion);
+    const useSynthesis = route === 'guide';
+    if (route === 'outside') return answerQuestion(question, { floors, type: getType(), floorId: getFloor(), previous });
+    if (!action && guideScope(question, floors)) previousGuideQuestion = question;
     const savedBooths = getFavorites();
     record.favorites = new Set(entries.filter(item => savedBooths.some(saved => saved.id === item.id && saved.floorId === item.floor.id)).map(item => item.company.id));
     if (action === 'saved-list') return { answer: savedBooths.length ? '찜한 부스에서 다시 보고 싶은 곳을 골라 보세요.' : '아직 찜한 부스가 없어요.', cards: entries.filter(item => favorites.has(item.floor.id, item)), browse: true };
@@ -136,7 +143,7 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
     const share = action === 'stamps' || action === 'favorites' ? action : /공유|초안|인스타/.test(compact) ? /도장/.test(compact) ? 'stamps' : /찜/.test(compact) ? 'favorites' : undefined : undefined;
     if (share) return { answer: '어디에 공유하고 싶으세요? 형식을 고르면 초안을 보여드릴게요.', share };
     const reportRequest = action === 'report' || /보고서.*(?:만들|생성|정리)|관람보고서/.test(compact);
-    const revision = report && /쉽게|짧게|간단|비교|차이|다시|수정|요약|자세히/.test(question) &&
+    const revision = report && !useSynthesis && /쉽게|짧게|간단|비교|차이|다시|수정|요약|자세히/.test(question) &&
       !/추천|엘베|엘리베이터/.test(question);
     if (reportRequest || revision) {
       if (reportRequest) report = buildVisitReport(entries, record, { type: getType(), interest: options.interest });
@@ -149,22 +156,26 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
     const favoriteAnswer = !action && !revision && answerFavorites(question, savedBooths);
     if (favoriteAnswer && !/추천|보고서/.test(compact)) return { browse: true, cards: /어디|목록|보여/.test(compact) ? entries.filter(item => favorites.has(item.floor.id, item)) : [], answer: /어디|목록|보여/.test(compact) && savedBooths.length ? '찜한 부스 목록을 보여드릴게요.' : favoriteAnswer, choices: ['내가 찜한 부스는 어디야?', '찜은 어떻게 해?'] };
     const local = answerQuestion(question, { floors, type: getType(), floorId: getFloor(), previous });
+    if (useSynthesis && await capabilities && !signal.aborted) {
+      if (local.target) previous = local.target;
+      return guideSynthesis(local, question, { previousQuestion: priorQuestion, type: getType(), signal });
+    }
     const { next, targeted } = recommendationOptions(question, options);
     const explicit = action === 'recommend' || /추천|관심.*(?:봐|보고|찾)|(?:직무|서비스|상품).*(?:보고싶|체험하고싶)|다음부스/.test(question.replace(/\s+/g, ''));
     const followUp = (recommending || /^(?:데이터|금융|보험|설계|로봇|일상|환경|에너지)$/.test(compact)) && targeted && !local.topic && !local.target;
     if (explicit || followUp) {
-      let retry = false;
-      if (action !== 'recommend' && await capabilities && !signal.aborted) {
-        const remote = await guidePreferences(question, { signal });
-        retry = remote.failed;
-        if (!targeted && remote.preferences) Object.assign(next, remote.preferences);
-      }
       options = next;
       recommending = true;
-      return { ...recommendBooths(entries, record, options, getType()), retry };
+      return recommendBooths(entries, record, options, getType());
     }
     if (local.target) previous = local.target;
-    return guideReply(local, question, { enabled: local.topic && await capabilities, signal });
+    if (!action && /이 질문에는 답변하기 어려워요/.test(local.answer)) {
+      return { answer: route === 'clarify'
+        ? '전시에서 어떤 점이 궁금하세요? 공간 소개, 층별 부스, 입장권 중에서 골라 주셔도 좋아요.'
+        : '현재 전시 자료에서 그 내용을 확인하기 어려워요. 어떤 부스나 기능을 말씀하시는지 알려주시겠어요?',
+        choices: ['이 공간을 간단히 설명해 주세요', '각 층에는 무엇이 있나요?', '입장권은 어디서 받나요?'] };
+    }
+    return local;
   }
 
   async function ask(value, action) {
@@ -211,7 +222,7 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
       }, answer.share);
       if (answer.retry) {
         input.value = question;
-        reply.append(element('p', 'AI에 잠시 연결되지 않아 확인된 전시 자료를 먼저 보여드렸어요.'), button('AI 다시 시도', () => void ask(question, action)));
+        reply.append(element('p', '질문을 입력창에 남겨 두었어요.'), button('AI 다시 시도', () => void ask(question, action)));
       }
       if (answer.link) {
         reply.append(element('a', answer.link.label, {
