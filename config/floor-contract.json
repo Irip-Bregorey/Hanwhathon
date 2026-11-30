@@ -24,7 +24,7 @@
   },
   "firstFloor": {
     "zoneIds": ["lobby", "career-playground"],
-    "entry": [9, 0, 13],
+    "entry": [0, 0, 13],
     "playgroundGate": [18.5, 0, 2],
     "playgroundCenter": [29, 0, 0]
   },

@@ -1,4 +1,6 @@
 import { photoExperience } from './photo-activity.js';
+import { ticketActivity } from './activities.js';
+import { floorMapBooth } from './map-booth.js';
 import { receptionSlides, receptionVisitorSlides } from './slides.js';
 import { decorateWelcomeFloor } from './exhibition.js';
 import { createHdnaExperience } from './h-dna/ui.js';
@@ -10,7 +12,10 @@ const { BASE_URL = '/' } = import.meta.env ?? {};
 export default {
   name: '웰컴 로비 & Hanwha Playground',
   arrivalYaw: Math.PI / 2,
-  decorate: decorateWelcomeFloor,
+  decorate(context) {
+    context.booths.push({ ...floorMapBooth });
+    return decorateWelcomeFloor(context);
+  },
   booths: [
     // Reception remains first because the entrance and existing decorators use its slot.
     {
@@ -18,6 +23,7 @@ export default {
       name: '리셉션 데스크',
       slides: receptionSlides,
       slidesByVisitorType: receptionVisitorSlides,
+      activity: ticketActivity,
     },
     {
       id: 'employee-badge-photo',

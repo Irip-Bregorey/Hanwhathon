@@ -14,11 +14,14 @@ test('H-DNA is left of reception, reachable from all four sides, and clear of in
   const booth = room.booths.find(b => b.id === 'h-dna'); const reception = room.booths.find(b => b.id === 'reception');
   assert.ok(booth.x < reception.x); assert.ok(booth.z > 0);
   const canMove = (x, z) => room.canWalk(x, z, .32) && room.colliders.every(c => c.distanceToPoint(new THREE.Vector3(x, .55, z)) > .32);
-  const lobbyApproach = { x: 9, z: 6.4 };
+  const lobbyApproach = { x: reception.x, z: 6.4 };
   assert.ok(canMove(lobbyApproach.x, lobbyApproach.z), 'lobby approach is clear');
   const interview = room.booths.find(b => b.id === 'interview-booth');
-  assert.ok(interview.interaction.bounds.min.x > 5.425 && interview.x < 9.25, 'between the history display and welcome sign');
-  assert.ok(interview.z < 0);
+  assert.ok(interview.interaction.bounds.min.x > -9.525 && interview.x < .9, 'between the restored history display and welcome sign');
+  assert.ok(interview.z < -9);
+  assert.equal(reception.x, .85);
+  assert.equal(booth.x, (-15.5 + reception.x) / 2);
+  assert.equal(booth.z, (6.8 + reception.z) / 2);
   const interviewApproach = { x: interview.interaction.bounds.min.x - .65, z: interview.z };
   assert.ok(findWalkRoute(lobbyApproach, interviewApproach, canMove).length, 'interview entrance is reachable');
   assert.ok(interview.interaction.meshes.length);

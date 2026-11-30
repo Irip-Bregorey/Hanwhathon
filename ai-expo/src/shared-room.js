@@ -29,9 +29,7 @@ export function createSharedRoom(id, floor) {
   const elevatorLayout = id === '1f' ? lobbyElevator : contract.elevator;
   const [arrivalX, , arrivalZ] = elevatorLayout.arrival;
   const elevator = createElevator(group, colliders, label, elevatorLayout);
-  const lineStart = elevator.z + .6;
-  const lineLength = id === '1f' ? 6.5 - lineStart : 15;
-  box(elevator.x, .015, 6.5 - lineLength / 2, .14, .03, lineLength, '#ff6a13', group);
+  box(elevator.x, .015, -1, .14, .03, 15, '#ff6a13', group);
 
   const booths = placeBooths(id, floor.booths);
   let decoration;
