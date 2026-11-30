@@ -7,7 +7,7 @@ import { samples, starPosition, validateMessage } from '../ai-expo/src/floors/1f
 
 test('the four-cut photo booth replaces the standalone history and dream booths', () => {
   const booths = placeBooths('1f', floor.booths);
-  assert.deepEqual(booths.map(booth => booth.id), ['reception', 'employee-badge-photo', 'hanwha-four-cut', 'h-dna', 'benson-career-cafe']);
+  assert.deepEqual(booths.map(booth => booth.id), ['reception', 'employee-badge-photo', 'hanwha-four-cut', 'h-dna', 'interview-booth', 'benson-career-cafe']);
   assert.equal(typeof booths[2].slides[0].createActivity, 'function');
   assert.ok(canWalk(walkAreas('1f'), 31, 8, .32));
 });

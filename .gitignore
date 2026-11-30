@@ -10,3 +10,4 @@ Thumbs.db
 /output/pdf/report-*.pdf
 /output/pdf/report-*.png
 /output/pdf/report-*.json
+/ai-expo/.data/
