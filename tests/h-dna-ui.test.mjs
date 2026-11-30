@@ -75,15 +75,26 @@ test('ticket form saves multiple selections, supports profile-only changes and i
     const visitorTicket = { types: receptionTicketTypes, getType: () => type, issue: value => { type = value; issued++; }, getProfile: () => profile, setProfile: value => { profile = value; } };
     function render() { return ticketActivity.render({ visitorTicket, returnToSlides() {}, closeBooth() {} }); }
     let root = render(); let form = all(root).find(n => n.tagName === 'form');
-    form.listeners.change({ target: { name: 'visitor-type', value: 'jobseeker' } });
+    assert.equal(all(root).some(n => n.name === 'visitor-type'), false);
+    const depth = all(root).find(n => n.name === 'profile-reading-level');
+    assert.deepEqual(depth.children.map(n => n.value), ['intro', 'detail', 'career']);
+    assert.equal(depth.value, 'career');
     for (const [name, value] of [['profile-majors', 'software'], ['profile-majors', 'electrical'], ['profile-roles', 'research']]) {
-      const input = all(root).find(n => n.name === name && n.value === value); input.checked = true; input.listeners.change(); form.listeners.change({ target: input });
+      const input = all(root).find(n => n.name === name && n.value === value); input.checked = true; input.listeners.change();
     }
     form.listeners.submit({ preventDefault() {} });
     assert.equal(type, 'jobseeker'); assert.equal(issued, 1); assert.deepEqual(profile.majors, ['software', 'electrical']); assert.deepEqual(profile.roles, ['research']);
     root = render(); form = all(root).find(n => n.tagName === 'form'); assert.equal(all(root).find(n => n.type === 'submit').disabled, true);
     click(root, '관심 선택 초기화'); assert.equal(all(root).find(n => n.type === 'submit').disabled, false);
-    form.listeners.submit({ preventDefault() {} }); assert.equal(issued, 2); assert.deepEqual(profile, normalizeProfile());
+    form.listeners.submit({ preventDefault() {} }); assert.equal(issued, 2); assert.deepEqual(profile, normalizeProfile({ readingLevel: 'career' }));
+    for (const level of ['intro', 'detail', 'career']) {
+      root = render(); form = all(root).find(n => n.tagName === 'form');
+      const selector = all(root).find(n => n.name === 'profile-reading-level');
+      selector.value = level; selector.listeners.change();
+      assert.equal(all(root).find(n => n.type === 'submit').disabled, false);
+      form.listeners.submit({ preventDefault() {} });
+      assert.equal(profile.readingLevel, level); assert.equal(type, 'jobseeker');
+    }
   } finally { globalThis.document = original; }
 });
 test('image export includes top three guides without action scores and all growth advice without clipping', async t => {

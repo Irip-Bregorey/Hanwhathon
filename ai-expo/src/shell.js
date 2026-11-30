@@ -436,7 +436,7 @@ function openBooth(booth = nearbyBooth, trigger = document.activeElement) {
   if (!booth || panel.open || seating || moving) return;
   if (!admitted) {
     if (booth.id !== 'reception') return;
-    hint.textContent = '방문 유형을 선택한 뒤 전시에 입장하세요.';
+    hint.textContent = '관심 정보와 설명 깊이를 설정하고 입장권을 발급받으세요.';
     openPanel(booth.name);
     body.append(booth.activity.render({ visitorTicket, admission: true, closeBooth: () => panel.close() }));
     (body.querySelector('input:checked') ?? body.querySelector('input'))?.focus();

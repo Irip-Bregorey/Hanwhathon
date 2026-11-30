@@ -15,14 +15,19 @@ test('visitor types persist, reject unknown IDs and fall back when writes fail',
   try {
     assert.equal(getVisitorType(), null);
     setVisitorType('customer');
-    assert.equal(values.get('hanwha-universe:visitor-type'), 'customer');
-    assert.equal(getVisitorType(), 'customer');
+    assert.equal(values.get('hanwha-universe:visitor-type'), 'jobseeker');
+    assert.equal(getVisitorType(), 'jobseeker');
+    for (const legacy of ['customer', 'visitor', 'new-hire']) {
+      values.set('hanwha-universe:visitor-type', legacy);
+      assert.equal(getVisitorType(), 'jobseeker');
+      assert.equal(values.get('hanwha-universe:visitor-type'), 'jobseeker');
+    }
     assert.throws(() => setVisitorType('toString'), RangeError);
     values.set('hanwha-universe:visitor-type', 'legacy');
     assert.equal(getVisitorType(), null);
     storage.setItem = () => { throw new Error('Storage blocked'); };
     setVisitorType('new-hire');
-    assert.equal(getVisitorType(), 'new-hire');
+    assert.equal(getVisitorType(), 'jobseeker');
   } finally {
     if (original) Object.defineProperty(globalThis, 'sessionStorage', original);
     else delete globalThis.sessionStorage;

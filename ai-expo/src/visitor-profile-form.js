@@ -1,10 +1,9 @@
 import { element, button } from './exhibit.js';
 import { profileOptions, readingLevels, normalizeProfile } from './visitor-profile.js';
-export function createProfileForm(initial, onChange, { visitorOptions } = {}) {
+export function createProfileForm(initial, onChange) {
   let profile = normalizeProfile(initial);
   const area = element('section', '', { className: 'visitor-profile-form' });
-  area.append(element('h3', '나에게 맞는 부스 안내'), element('p', '관심 항목을 선택하면 맞춤 안내에 반영됩니다. 선택하지 않으면 입장권 유형에 따른 기본 안내를 제공합니다. 이름·연락처는 받지 않습니다.'));
-  if (visitorOptions) area.append(visitorOptions);
+  area.append(element('h3', '나에게 맞는 부스 안내'), element('p', '관심 항목과 설명 깊이를 선택하면 취업준비생을 위한 맞춤 안내에 반영됩니다. 이름·연락처는 받지 않습니다.'));
   const titles = { majors: '전공·배경', roles: '관심 직무', sectors: '관심 부문', companies: '관심 계열사' };
   const inputs = [];
   for (const [key, options] of Object.entries(profileOptions)) {
@@ -19,10 +18,9 @@ export function createProfileForm(initial, onChange, { visitorOptions } = {}) {
   }
   const label = element('label', '설명 깊이 ');
   const select = element('select', '', { name: 'profile-reading-level' });
-  select.append(element('option', '입장권에 맞춰 자동', { value: '' }));
   for (const [id, text] of Object.entries(readingLevels)) select.append(element('option', text, { value: id }));
-  select.value = profile.readingLevel;
+  select.value = profile.readingLevel || 'career';
   select.addEventListener('change', () => { profile.readingLevel = select.value; onChange(normalizeProfile(profile)); });
-  label.append(select); area.append(label, button('관심 선택 초기화', () => { profile = normalizeProfile(); for (const input of inputs) input.checked = false; select.value = ''; onChange(profile); }));
+  label.append(select); area.append(label, button('관심 선택 초기화', () => { profile = normalizeProfile({ readingLevel: profile.readingLevel || 'career' }); for (const input of inputs) input.checked = false; onChange(profile); }));
   return area;
 }
