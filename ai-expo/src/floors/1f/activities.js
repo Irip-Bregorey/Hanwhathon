@@ -14,7 +14,7 @@ export const ticketActivity = {
   slide: {
     chapter: '입장권 발급',
     title: '디지털 입장권 받기',
-    summary: '모든 방문객에게 취업준비생 입장권을 발급합니다. 관심 정보와 설명 깊이를 설정하고 이 데스크에서 변경할 수 있습니다.',
+    summary: '나만의 입장권을 발급받고 한화를 만나보세요.',
     points: [],
   },
   render({ visitorTicket, returnToSlides, closeBooth, admission = false }) {
