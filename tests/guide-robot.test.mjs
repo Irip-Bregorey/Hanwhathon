@@ -162,7 +162,7 @@ test('corrupt and unavailable session storage do not prevent in-page adoption', 
 test('personal AI preferences accept validated filters and discard model-generated booth IDs', async () => {
   const handler = createRobotGuideHandler({ enabled: true, key: 'mock', fetchAI: async (_url, options) => {
     const payload = JSON.parse(options.body);
-    assert.equal(payload.input, '한 곳만 추천해줘');
+    assert.deepEqual(JSON.parse(payload.input), { responseFormat: 'JSON object', question: '한 곳만 추천해줘' });
     assert.equal(payload.store, false);
     return Response.json({ output: [{ type: 'message', content: [{
       type: 'output_text', text: JSON.stringify({ interest: 'data', count: 1, unvisited: true, boothIds: ['invented'] }),
@@ -170,4 +170,36 @@ test('personal AI preferences accept validated filters and discard model-generat
   } });
   const answer = await request(handler, 'POST', { question: '한 곳만 추천해줘', mode: 'preferences' });
   assert.deepEqual(answer.preferences, { interest: 'data', count: 1, unvisited: true });
+});
+
+test('synthesis answers basic site questions and blocks clearly unrelated requests', async () => {
+  const floors = [{ id: '5f', label: '5F', name: '테크·라이프', booths: [
+    { id: 'hanwha-vision', name: '한화비전', content: '영상 보안', slides: [] },
+    { id: 'hanwha-robotics', name: '한화로보틱스', content: '협동 로봇', slides: [] },
+  ] }];
+  let calls = 0;
+  const handler = createRobotGuideHandler({ enabled: true, key: 'mock', readFloors: async () => floors,
+    fetchAI: async (_url, options) => {
+      calls++;
+      const payload = JSON.parse(options.body);
+      const input = JSON.parse(payload.input);
+      assert.equal(payload.store, false);
+      assert.equal(input.site.name, 'HANWHA UNIVERSE');
+      if (/비교/.test(input.question)) assert.deepEqual(input.materials.map(item => item.booth), ['한화비전', '한화로보틱스']);
+      return Response.json({ output: [{ type: 'message', content: [{ type: 'output_text', text: '확인된 자료를 비교한 답변입니다.' }] }] });
+    },
+  });
+  for (const question of ['삼성전자 주가 알려줘', '저녁 메뉴를 비교해줘', '어디서 받나요?']) {
+    assert.equal((await request(handler, 'POST', { mode: 'synthesis', question })).status, 422);
+  }
+  assert.equal(calls, 0);
+  const result = await request(handler, 'POST', { mode: 'synthesis', question: '한화비전과 한화로보틱스의 차이를 비교해줘' });
+  assert.equal(result.answer, '확인된 자료를 비교한 답변입니다.');
+  const followUp = await request(handler, 'POST', { mode: 'synthesis', question: '두 부스를 고객 관점에서 비교해줘',
+    previousQuestion: '한화비전과 한화로보틱스의 차이' });
+  assert.equal(followUp.status, 200);
+  assert.equal(calls, 2);
+  for (const question of ['이 공간을 간단히 설명해 주세요', '어떤 질문을 하면 좋을까요?', '삼성과 협업한 전시가 있나요?', '입장권은 어떻게 쓰나요?', '어디서 받나요?']) {
+    assert.equal((await request(handler, 'POST', { mode: 'synthesis', question, previousQuestion: '입장권 안내' })).status, 200);
+  }
 });

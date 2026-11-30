@@ -31,6 +31,23 @@ Codex에는 “난 3층 담당이야. A·B·C 회사 부스를 만들고 각 부
 
 사원증 포토부스 옆 **한화네컷** 부스에서 네 장을 촬영하고 한화 프레임으로 꾸민 포토스트립을 저장할 수 있습니다.
 
+### 챗봇 API 키 설정
+
+1. 저장소 루트에서 `Copy-Item ai-expo/.env.example ai-expo/.env.local`을 실행합니다. 이미 `.env.local`이 있다면 그 파일을 사용하세요.
+2. 프로젝트 담당자에게 OpenAI 프로젝트 접근 권한이나 개발용 키 발급 절차를 문의하세요. 발급받은 키를 `ai-expo/.env.local`에 입력합니다.
+
+   ```dotenv
+   OPENAI_API_KEY=여기에_발급받은_키
+   OPENAI_MODEL=gpt-4.1-mini
+   EXPO_ROBOT_AI_ENABLED=true
+   EXPO_BOOTH_AI_ENABLED=true
+   ```
+
+3. 개발 서버를 다시 시작하세요. 실행 로그에서 **AI 동행**과 **부스 전문 AI**의 설정 상태를 확인할 수 있습니다. 전시장에서는 로봇 분양 후 **AI 동행**, 부스에 들어간 뒤 **AI에게 물어보기**에서 질문할 수 있습니다.
+
+`.env.local`은 Git에서 제외됩니다. 실제 키는 서버 환경에만 저장하고, `.env.example`의 키 항목은 비워 두세요. 배포할 때는 서버의 비밀 환경 변수에 동일한 이름으로 설정합니다. [부스 전문 AI 설정](docs/booth-specialist.md) · [개인 AI 동행](docs/personal-ai-companion.md)
+
+
 ## 사용 방법
 
 1. 이 문서를 GitHub 저장소의 루트에 `README.md`로 둡니다.

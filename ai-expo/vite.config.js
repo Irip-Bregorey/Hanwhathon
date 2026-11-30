@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import { fileURLToPath } from 'node:url';
 import { createAskHandler } from './server/ask.js';
+import { createBoothSpecialistHandler } from './server/booth-specialist.js';
 import { createRobotGuideHandler } from './server/robot-guide.js';
 import { serveCards } from './server/cards.js';
 import { createGuideHandler, readFloor } from './server/guide.js';
@@ -16,16 +17,34 @@ export default defineConfig(({ mode }) => {
     readContent: readFloor,
     model,
   });
+  async function readFloors() {
+    const url = new URL('./src/booth-catalog.js', import.meta.url);
+    return (await import(url.href)).readBoothFloors();
+  }
+  const robotEnabled = (process.env.EXPO_ROBOT_AI_ENABLED ?? local.EXPO_ROBOT_AI_ENABLED) === 'true';
+  const boothEnabled = (process.env.EXPO_BOOTH_AI_ENABLED ?? local.EXPO_BOOTH_AI_ENABLED) === 'true';
   const robotGuide = createRobotGuideHandler({
-    enabled: (process.env.EXPO_ROBOT_AI_ENABLED ?? local.EXPO_ROBOT_AI_ENABLED) === 'true',
+    readFloors,
+    enabled: robotEnabled,
     key,
     model,
   });
-  const configure = ({ middlewares }) => {
+  const boothSpecialist = createBoothSpecialistHandler({
+    enabled: boothEnabled,
+    key, model,
+    readFloors,
+  });
+  const configure = ({ middlewares, config, httpServer }) => {
+    httpServer?.once('listening', () => {
+      const state = flag => flag && key ? '설정됨' : '미설정';
+      config.logger.info('챗봇 API 설정 · AI 동행 ' + state(robotEnabled) + ' / 부스 전문 AI ' + state(boothEnabled));
+      config.logger.info('설정 방법 · README.md의 챗봇 API 키 설정 참조. 담당자에게 키 발급을 문의하고 ai-expo/.env.local에 설정한 뒤 서버를 재시작하세요.');
+    });
     middlewares.use('/api/guide', guide);
     middlewares.use('/api/cards', serveCards);
     middlewares.use('/api/ask', ask);
     middlewares.use('/api/robot-guide', robotGuide);
+    middlewares.use('/api/booth-specialist', boothSpecialist);
   };
   const configureCafe = async ({ config, middlewares, httpServer }) => {
     if ((process.env.VITE_CAREER_CAFE_URL ?? local.VITE_CAREER_CAFE_URL)?.trim()) return;
