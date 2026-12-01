@@ -1,3 +1,4 @@
+import { responsesEndpoint } from './openai-url.js';
 import { findAnswer, levels, purposes } from '../src/content/templates.js';
 
 export function createAskHandler({ key, model, readContent }) {
@@ -34,7 +35,7 @@ export function createAskHandler({ key, model, readContent }) {
       const answerFromGuide = findAnswer(content, question);
       if (answerFromGuide) return reply(200, { answer: answerFromGuide });
       if (!key) return reply(503, { message: '자유 질문에 답하려면 서버에 OpenAI API 설정이 필요합니다.' });
-      const response = await fetch('https://api.openai.com/v1/responses', {
+      const response = await fetch(responsesEndpoint(), {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
         body: JSON.stringify({
