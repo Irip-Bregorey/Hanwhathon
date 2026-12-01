@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { responsesEndpoint } from './openai-url.js';
 import { matchTopic, normalize } from '../src/content/robot-guide.js';
 import { needsGuideSynthesis } from '../src/content/guide-synthesis.js';
 import { visitorTypes } from '../src/visitor-ticket.js';
@@ -51,7 +52,7 @@ export function createRobotGuideHandler({ enabled, key, model = 'gpt-4.1-mini', 
           ...guideEvidence(floors, question, prior, visitorType), ...(topic ? { facilityGuide: topic.answer } : {}) });
       }
       stage = 'provider';
-      const response = await fetchAI('https://api.openai.com/v1/responses', {
+      const response = await fetchAI(responsesEndpoint(), {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
         body: JSON.stringify({

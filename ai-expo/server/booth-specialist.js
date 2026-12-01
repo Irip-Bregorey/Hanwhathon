@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { responsesEndpoint } from './openai-url.js';
 import { sendJson } from './guide.js';
 import { boothMaterials, explanationLevels, specialistModes } from '../src/content/booth-specialist.js';
 import { visitorTypes } from '../src/visitor-ticket.js';
@@ -57,7 +58,7 @@ export function createBoothSpecialistHandler({ enabled, key, model, readFloors, 
         .filter(turn => turn?.floorId === floorId && turn.boothId === boothId && turn.mode === mode && turnText(turn, 'question') && turnText(turn, 'answer'))
         .map(turn => ({ question: turnText(turn, 'question'), answer: turnText(turn, 'answer') }));
       stage = 'provider';
-      const response = await fetchAI('https://api.openai.com/v1/responses', {
+      const response = await fetchAI(responsesEndpoint(), {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(18000),

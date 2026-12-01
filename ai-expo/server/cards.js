@@ -1,8 +1,10 @@
+import { pathToFileURL } from 'node:url';
 import { lstat, readFile, readdir } from 'node:fs/promises';
 import { sendJson } from './guide.js';
 
+const contentRoot = process.env.LAMBDA_TASK_ROOT ? pathToFileURL(process.env.LAMBDA_TASK_ROOT + '/content/') : new URL('../content/', import.meta.url);
 const numberedPng = /^slide-(\d+)\.png$/i;
-const directory = (floor) => new URL('../content/floor-' + floor + '/cards/', import.meta.url);
+const directory = (floor) => new URL('floor-' + floor + '/cards/', contentRoot);
 
 export async function serveCards(req, res) {
   if (req.method !== 'GET') return sendJson(res, 405, { message: 'GET 요청을 사용해 주세요.' });

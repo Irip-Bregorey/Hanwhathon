@@ -7,12 +7,18 @@ import { createRobotGuideHandler } from './server/robot-guide.js';
 import { serveCards } from './server/cards.js';
 import { createGuideHandler, readFloor } from './server/guide.js';
 import { createInterviewHandler } from './server/interview.js';
+import { createInsuranceConsultationHandler } from './server/insurance-consultation.js';
 
 export default defineConfig(({ mode }) => {
   const local = loadEnv(mode, process.cwd(), '');
   const key = (process.env.OPENAI_API_KEY || local.OPENAI_API_KEY || '').trim();
   const enabled = (process.env.EXPO_AI_ENABLED ?? local.EXPO_AI_ENABLED) === 'true' && Boolean(key);
   const model = process.env.OPENAI_MODEL ?? local.OPENAI_MODEL ?? 'gpt-4.1-mini';
+  const consultation = createInsuranceConsultationHandler({
+    key: process.env.EXPO_CONSULTATION_OPENAI_API_KEY ?? local.EXPO_CONSULTATION_OPENAI_API_KEY ?? key,
+    model: process.env.EXPO_CONSULTATION_OPENAI_MODEL ?? local.EXPO_CONSULTATION_OPENAI_MODEL ?? 'gpt-4.1-mini',
+    allowSample: mode === 'development',
+  });
   const interviewDatabase = resolve(process.env.INTERVIEW_DATABASE_PATH || local.INTERVIEW_DATABASE_PATH ||
     fileURLToPath(new URL('./.data/interview.sqlite', import.meta.url)));
   const guide = createGuideHandler(enabled);
@@ -52,6 +58,7 @@ export default defineConfig(({ mode }) => {
     middlewares.use('/api/ask', ask);
     middlewares.use('/api/robot-guide', robotGuide);
     middlewares.use('/api/booth-specialist', boothSpecialist);
+    middlewares.use(config.base + 'api/insurance-consultation', consultation);
   };
   const configureCafe = async ({ config, middlewares, httpServer }) => {
     if ((process.env.VITE_CAREER_CAFE_URL ?? local.VITE_CAREER_CAFE_URL)?.trim()) return;
