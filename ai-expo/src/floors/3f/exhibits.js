@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { box, sign } from '../room.js';
 import { addIndustryWall } from './industry-wall.js';
+import { showBoothExterior } from '../booth-exterior.js';
+import { industryExteriors } from './exteriors.js';
 
 const ink = '#203734';
 const teal = '#207770';
@@ -96,5 +98,6 @@ export function decorateExhibit({ group, booths, kioskSize, block }, decorateBoo
     sign(group, booth.theme, x, 2.12, z + .18, 2.7, .48, tone);
     decorateBooth(group, booth, tone, kioskSize);
     booth.interaction.meshes = group.children.slice(first).filter(mesh => mesh.isMesh && mesh.visible);
+    showBoothExterior(group, booth, industryExteriors[booth.id]);
   }
 }
