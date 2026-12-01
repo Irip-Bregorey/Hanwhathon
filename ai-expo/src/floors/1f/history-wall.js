@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { box } from '../room.js';
+import { box, sign } from '../room.js';
 import { button, element } from '../../exhibit.js';
 import { timeActivity, dreamActivity } from './experiences/index.js';
 
@@ -118,12 +118,52 @@ function makePanel() {
   return panel;
 }
 
-export function addHistoryWall(group, wallFaceZ) {
+function addFactoryMiniature(group, block, wallFaceZ) {
+  const model = new THREE.Group();
+  model.name = '1f-incheon-factory-miniature';
+  model.position.set(x - 2.1, 0, wallFaceZ + 3.55);
+  group.add(model);
+  block(model.position.x, .31, model.position.z, 4.1, .62, 2.48, '#433a36');
+
+  const timber = '#685249';
+  const siding = ['#b4a18d', '#bba893', '#ab9784'];
+  const roof = '#454345';
+  box(0, .651, 0, 4.15, .08, 2.53, '#72574b', model);
+  box(0, .716, -.12, 3.67, .08, 2.12, '#8a8173', model);
+  // Leave the front and its roof slope open so visitors can see the empty room.
+  for (let row = 0; row < 7; row++) {
+    const y = .82 + row * .128;
+    const tint = siding[row % siding.length];
+    box(0, y, -1.04, 3.57, .118, .11, tint, model);
+    for (const side of [-1, 1]) {
+      box(side * 1.73, y, -.1, .11, .118, 1.88, tint, model);
+    }
+  }
+  for (const side of [-1, 1]) {
+    box(side * 1.74, 1.2, .84, .13, .91, .14, timber, model);
+    const window = box(side * 1.79, 1.27, -.36, .05, .52, .69, timber, model);
+    const glassX = window.position.x + side * .033;
+    for (const offset of [-.15, .15]) {
+      box(glassX, 1.27, -.36 + offset, .018, .41, .245, '#718181', model);
+    }
+  }
+  box(0, 1.85, -.56, 3.86, .08, 1.23, roof, model).rotation.x = -.31;
+  for (const beamX of [-1.52, 0, 1.52]) {
+    box(beamX, 1.66, -.07, .075, .08, 2.06, timber, model);
+    box(beamX, 1.84, .42, .07, .075, 1.02, timber, model).rotation.x = .31;
+  }
+  sign(model, '인천화약공장 공실', 0, .409, 1.25, 3.38, .28, '#cb804d', '#392f2d', '#fff1db');
+  sign(model, '1955년 인수·복구 · 전시용 모형', 0, .179, 1.25, 3.38, .17, '#cb804d', '#392f2d', '#eee1cd');
+  return model;
+}
+
+export function addHistoryWall(group, block, wallFaceZ) {
   const frameDepth = .14;
   box(x, centreY, wallFaceZ + frameDepth / 2, width + .24, height + .24, frameDepth, '#575049', group);
   const panel = makePanel();
   panel.position.set(x, centreY, wallFaceZ + frameDepth + .011);
   group.add(panel);
+  const miniature = addFactoryMiniature(group, block, wallFaceZ);
 
   const canvas = document.querySelector('#view');
   const dialog = element('dialog', '', { className: 'history-wall-dialog', ariaLabel: title });
@@ -163,7 +203,7 @@ export function addHistoryWall(group, wallFaceZ) {
   dialog.addEventListener('close', () => {
     content.replaceChildren();
     dialog.remove();
-    if (opener.isConnected) opener.focus();
+    if (opener.isConnected && !opener.hidden) opener.focus();
   });
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
@@ -171,14 +211,14 @@ export function addHistoryWall(group, wallFaceZ) {
   let listeners;
   let start;
 
-  function hitsWall(event) {
+  function hitsExhibit(event) {
     const rect = canvas.getBoundingClientRect();
     pointer.set((event.clientX - rect.left) / rect.width * 2 - 1,
       1 - (event.clientY - rect.top) / rect.height * 2);
     raycaster.setFromCamera(pointer, camera);
-    if (!raycaster.intersectObject(panel, false).length) return false;
+    if (!raycaster.intersectObjects([panel, miniature], true).length) return false;
     const nearest = raycaster.intersectObjects(group.children, true).find(hit => hit.object.visible);
-    return nearest?.object === panel;
+    return nearest?.object === panel || nearest?.object.parent === miniature;
   }
 
   function stop() {
@@ -197,7 +237,9 @@ export function addHistoryWall(group, wallFaceZ) {
         return;
       }
       camera = currentCamera;
-      opener.hidden = Math.abs(position.x - x) > width / 2 + 1 || Math.abs(position.z - wallFaceZ) > 4;
+      const nearPanel = Math.abs(position.x - x) <= width / 2 + 1 && Math.abs(position.z - wallFaceZ) <= 4;
+      const nearModel = Math.abs(position.x - miniature.position.x) <= 3 && Math.abs(position.z - miniature.position.z) <= 2.8;
+      opener.hidden = !nearPanel && !nearModel;
       if (listeners) return;
       listeners = new AbortController();
       const options = { capture: true, signal: listeners.signal };
@@ -205,10 +247,10 @@ export function addHistoryWall(group, wallFaceZ) {
       canvas.addEventListener('pointermove', event => {
         if (start && event.pointerId === start.id
           && Math.hypot(event.clientX - start.x, event.clientY - start.y) >= 6) start = null;
-        canvas.classList.toggle('history-wall-hover', !event.buttons && hitsWall(event));
+        canvas.classList.toggle('history-wall-hover', !event.buttons && hitsExhibit(event));
       }, options);
       canvas.addEventListener('pointerdown', event => {
-        if (event.isPrimary && event.button === 0 && hitsWall(event)) {
+        if (event.isPrimary && event.button === 0 && hitsExhibit(event)) {
           start = { id: event.pointerId, x: event.clientX, y: event.clientY };
         }
       }, options);
@@ -216,7 +258,7 @@ export function addHistoryWall(group, wallFaceZ) {
         if (event.pointerId !== start?.id) return;
         const tap = Math.hypot(event.clientX - start.x, event.clientY - start.y) < 6;
         start = null;
-        if (tap && hitsWall(event)) {
+        if (tap && hitsExhibit(event)) {
           event.stopImmediatePropagation();
           opener.click();
         }

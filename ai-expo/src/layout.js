@@ -2,7 +2,7 @@ import contract from '../../config/floor-contract.json' with { type: 'json' };
 
 export { contract };
 export const kioskSize = { width: 3.5, depth: 2 };
-export const lobbyBounds = [-30.4, 19, -16, 16];
+export const lobbyBounds = [-21.4, 19, -16, 16];
 const playgroundBounds = [19, 39, -11, 11];
 const [west, east, north, south] = playgroundBounds;
 const middleX = (west + east) / 2;

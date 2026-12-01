@@ -4,7 +4,7 @@ import * as THREE from '../ai-expo/node_modules/three/build/three.module.js';
 import floor from '../ai-expo/src/floors/1f/index.js';
 import { createSharedRoom } from '../ai-expo/src/shared-room.js';
 import { findWalkRoute } from '../ai-expo/src/navigation.js';
-import { playgroundZones } from '../ai-expo/src/layout.js';
+import { kioskSize, playgroundZones } from '../ai-expo/src/layout.js';
 import { adoptionPoint } from '../ai-expo/src/floors/1f/robot-adoption.js';
 
 test('H-DNA is left of reception, reachable from all four sides, and clear of interview routes', t => {
@@ -19,6 +19,17 @@ test('H-DNA is left of reception, reachable from all four sides, and clear of in
   const lobbyApproach = { x: reception.x, z: 6.4 };
   assert.ok(canMove(lobbyApproach.x, lobbyApproach.z), 'lobby approach is clear');
   const interview = room.booths.find(b => b.id === 'interview-booth');
+  for (const [kiosk, depth] of [[booth, kioskSize.depth], [interview, 1.3]]) {
+    const size = kiosk.interaction.bounds.getSize(new THREE.Vector3());
+    assert.ok(Math.abs(size.x - kioskSize.width * 1.3) < 1e-6);
+    assert.ok(Math.abs(size.z - depth * 1.3) < 1e-6);
+    assert.ok(!canMove(kiosk.x + kioskSize.width * .62, kiosk.z), 'expanded base blocks walking');
+  }
+  const model = room.group.getObjectByName('1f-incheon-factory-miniature');
+  const panel = room.group.getObjectByName('1f-history-wall');
+  assert.ok(model.position.z > panel.position.z);
+  assert.ok(!canMove(model.position.x, model.position.z), 'miniature display has a collider');
+  assert.ok(findWalkRoute(lobbyApproach, { x: model.position.x, z: model.position.z + 2 }, canMove).length);
   const interviewFront = { x: interview.x, z: interview.interaction.bounds.max.z + .65 };
   assert.equal(room.adoption.x, adoptionPoint.x);
   assert.equal(room.adoption.z, adoptionPoint.z);
@@ -42,8 +53,7 @@ test('H-DNA is left of reception, reachable from all four sides, and clear of in
       findWalkRoute(lobbyApproach, point, canMove).length), `${id} is reachable from reception`);
   }
   assert.equal(reception.x, .85);
-  assert.equal(booth.x, (-15.5 + reception.x) / 2);
-  assert.equal(booth.z, (6.8 + reception.z) / 2);
+  assert.deepEqual([booth.x, booth.z], [-6.925, 6.2]);
   assert.ok(interview.interaction.meshes.length);
   const { min, max } = booth.interaction.bounds;
   for (const [x, z] of [[min.x - .65, booth.z], [max.x + .65, booth.z], [booth.x, min.z - .65], [booth.x, max.z + .65]]) {
