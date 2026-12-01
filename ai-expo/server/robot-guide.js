@@ -1,35 +1,43 @@
+import { randomUUID } from 'node:crypto';
 import { matchTopic, normalize } from '../src/content/robot-guide.js';
 import { needsGuideSynthesis } from '../src/content/guide-synthesis.js';
 import { visitorTypes } from '../src/visitor-ticket.js';
 import { guideEvidence } from './guide-evidence.js';
 import { sendJson } from './guide.js';
 
-export function createRobotGuideHandler({ enabled, key, model = 'gpt-4.1-mini', fetchAI = fetch, readFloors }) {
+export function createRobotGuideHandler({ enabled, key, model = 'gpt-4.1-mini', fetchAI = fetch, logger, readFloors }) {
   const available = enabled === true && Boolean(key);
   let catalog;
   return async (req, res) => {
-    if (req.method === 'GET') return sendJson(res, 200, { enabled: available });
-    if (req.method !== 'POST') return sendJson(res, 405, {});
-    if (!available) return sendJson(res, 503, {});
-    if (!req.headers['content-type']?.startsWith('application/json')) return sendJson(res, 415, {});
+    const requestId = randomUUID();
+    let stage = 'request';
+    const respond = (status, payload, source) => {
+      res.setHeader?.('X-AI-Request-Id', requestId);
+      if (req.method === 'POST') logger?.({ requestId, feature: 'robot-guide', stage, status, source });
+      return sendJson(res, status, source ? { ...payload, source } : payload);
+    };
+    if (req.method === 'GET') return respond(200, { enabled: available });
+    if (req.method !== 'POST') return respond(405, {});
+    if (!available) return respond(503, {});
+    if (!req.headers['content-type']?.startsWith('application/json')) return respond(415, {});
     const chunks = [];
     let size = 0;
-    let question, mode, previousQuestion, type;
+    let question, mode, previousQuestion, previousAnswer, type;
     try {
       for await (const chunk of req) {
         size += chunk.length;
-        if (size <= 4096) chunks.push(chunk);
+        if (size <= 16384) chunks.push(chunk);
       }
-      if (size > 4096) return sendJson(res, 413, {});
+      if (size > 16384) return respond(413, {});
       ({ question, mode, previousQuestion, type } = JSON.parse(Buffer.concat(chunks).toString('utf8')));
     } catch {
-      return sendJson(res, 400, {});
+      return respond(400, {});
     }
-    if (typeof question !== 'string' || question.length > 300) return sendJson(res, 400, {});
+    if (typeof question !== 'string' || question.length > 300) return respond(400, {});
     const topic = matchTopic(normalize(question));
     const preferences = mode === 'preferences';
     const synthesis = mode === 'synthesis';
-    if (!topic && !preferences && !synthesis) return sendJson(res, 422, {});
+    if (!topic && !preferences && !synthesis) return respond(422, {});
 
     try {
       let synthesisInput;
@@ -37,11 +45,12 @@ export function createRobotGuideHandler({ enabled, key, model = 'gpt-4.1-mini', 
         const prior = typeof previousQuestion === 'string' ? previousQuestion.slice(0, 300) : '';
         catalog ??= readFloors().catch(error => { catalog = undefined; throw error; });
         const floors = await catalog;
-        if (!needsGuideSynthesis(question, floors, prior)) return sendJson(res, 422, {});
+        if (!needsGuideSynthesis(question, floors, prior)) return respond(422, {});
         const visitorType = Object.hasOwn(visitorTypes, type) ? type : undefined;
-        synthesisInput = JSON.stringify({ question, previousQuestion: prior, visitorType: visitorTypes[visitorType],
+        synthesisInput = JSON.stringify({ question, previousQuestion: prior, previousAnswer: typeof previousAnswer === 'string' ? previousAnswer.slice(0, 1200) : '', visitorType: visitorTypes[visitorType],
           ...guideEvidence(floors, question, prior, visitorType), ...(topic ? { facilityGuide: topic.answer } : {}) });
       }
+      stage = 'provider';
       const response = await fetchAI('https://api.openai.com/v1/responses', {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
@@ -53,7 +62,8 @@ export function createRobotGuideHandler({ enabled, key, model = 'gpt-4.1-mini', 
         }),
         signal: AbortSignal.timeout(synthesis ? 13000 : 6000),
       });
-      if (!response.ok) return sendJson(res, 502, {});
+      if (!response.ok) return respond(502, {});
+      stage = 'response';
       const data = await response.json();
       const answer = (data.output ?? []).filter(item => item.type === 'message')
         .flatMap(item => item.content ?? []).filter(part => part.type === 'output_text')
@@ -64,11 +74,11 @@ export function createRobotGuideHandler({ enabled, key, model = 'gpt-4.1-mini', 
         if (['data', 'engineering', 'finance', 'sustainability', 'life'].includes(value.interest)) validated.interest = value.interest;
         if (typeof value.unvisited === 'boolean') validated.unvisited = value.unvisited;
         if (Number.isInteger(value.count) && value.count >= 1 && value.count <= 5) validated.count = value.count;
-        return sendJson(res, 200, { preferences: validated });
+        return respond(200, { preferences: validated }, 'ai');
       }
-      return answer ? sendJson(res, 200, { answer }) : sendJson(res, 502, {});
+      return answer ? respond(200, { answer }, 'ai') : respond(502, {});
     } catch {
-      return sendJson(res, 502, {});
+      return respond(502, {});
     }
   };
 }

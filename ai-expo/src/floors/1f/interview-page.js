@@ -135,6 +135,16 @@ function historyPage(data) {
 
 function renderSession(session, previousCamera) {
   if (session.result) return resultPage(session);
+  if (session.turns.length === 5 && session.turns[4].answer) {
+    const retry = action('보고서 다시 생성', async () => {
+      report('저장된 답변으로 보고서를 생성하는 중입니다.');
+      const saved = await post('/' + session.id + '/report', {});
+      resultPage(saved);
+    }, true);
+    show(element('h2', '보고서 생성 대기'), element('p', '5번 답변까지 저장되었습니다.'),
+      retry, interviewFooter(action('저장본 다시 불러오기', () => load()), restartButton(session)));
+    return;
+  }
   const number = session.turns.length;
   const current = session.turns.at(-1);
   const question = element('div', '', { className: 'question' });
@@ -303,6 +313,15 @@ function renderSession(session, previousCamera) {
       if (saved.notice) report(saved.notice);
     } catch (error) {
       if (at === screen) {
+        if (number === 5) {
+          const saved = await api('/' + session.id).catch(() => null);
+          if (at !== screen) return;
+          if (saved?.turns[4]?.answer) {
+            renderSession(saved);
+            if (!saved.result) report(error.message);
+            return;
+          }
+        }
         report(error.message + ' 입력한 답변을 유지했습니다. 다시 시도해 주세요.');
         submit.textContent = number === 5 ? '보고서 생성 다시 시도' : '답변 제출 다시 시도';
       }

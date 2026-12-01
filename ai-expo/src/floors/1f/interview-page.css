@@ -62,3 +62,7 @@ summary { cursor: pointer; }
 .feedback-block:first-of-type p { font-weight: 650; }
 .report-grid article h4 { font-size: 1.1rem; margin: .65rem 0; }
 @media (max-width: 760px) { .report-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.interview-header { position: sticky; top: 0; z-index: 2; background: #fffaf4; padding-block: .45rem; border-bottom: 1px solid #e8cbb2; }
+#lobby { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; margin-inline-start: auto; padding: .35rem .75rem; color: #fff; background: #172a43; border-radius: .6rem; font-weight: 700; text-decoration: none; }
+#lobby span { font-size: 1.4em; }

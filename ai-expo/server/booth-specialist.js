@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { sendJson } from './guide.js';
 import { boothMaterials, explanationLevels, specialistModes } from '../src/content/booth-specialist.js';
 import { visitorTypes } from '../src/visitor-ticket.js';
@@ -12,14 +13,21 @@ const modes = {
 const text = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
 const turnText = (turn, field) => text(turn?.[field], field === 'answer' ? 1200 : 500);
 
-export function createBoothSpecialistHandler({ enabled, key, model, readFloors, fetchAI = fetch }) {
+export function createBoothSpecialistHandler({ enabled, key, model, readFloors, fetchAI = fetch, logger }) {
   const available = enabled === true && Boolean(key);
   let catalog;
 
   return async (req, res) => {
-    if (req.method === 'GET') return sendJson(res, 200, { enabled: available });
-    if (req.method !== 'POST') return sendJson(res, 405, {});
-    if (!req.headers['content-type']?.startsWith('application/json')) return sendJson(res, 415, {});
+    const requestId = randomUUID();
+    let stage = 'request';
+    const respond = (status, payload, source) => {
+      res.setHeader?.('X-AI-Request-Id', requestId);
+      if (req.method === 'POST') logger?.({ requestId, feature: 'booth-specialist', stage, status, source });
+      return sendJson(res, status, source ? { ...payload, source } : payload);
+    };
+    if (req.method === 'GET') return respond(200, { enabled: available });
+    if (req.method !== 'POST') return respond(405, {});
+    if (!req.headers['content-type']?.startsWith('application/json')) return respond(415, {});
     let payload;
     try {
       const chunks = [];
@@ -28,26 +36,27 @@ export function createBoothSpecialistHandler({ enabled, key, model, readFloors, 
         bytes += chunk.length;
         if (bytes <= 32768) chunks.push(chunk);
       }
-      if (bytes > 32768) return sendJson(res, 413, {});
+      if (bytes > 32768) return respond(413, {});
       payload = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-    } catch { return sendJson(res, 400, {}); }
+    } catch { return respond(400, {}); }
 
     const { floorId, boothId, type, level, mode, question } = payload ?? {};
     if (typeof floorId !== 'string' || typeof boothId !== 'string' || boothId.length > 100 ||
         !Object.hasOwn(explanationLevels, level) || !Object.hasOwn(specialistModes, mode) ||
-        typeof question !== 'string' || !question.trim() || question.length > 500) return sendJson(res, 400, {});
+        typeof question !== 'string' || !question.trim() || question.length > 500) return respond(400, {});
     try {
       catalog ??= readFloors().catch(error => { catalog = undefined; throw error; });
       const booth = (await catalog).find(floor => floor.id === floorId)?.booths.find(item => item.id === boothId);
-      if (!booth) return sendJson(res, 404, { code: 'unknown-booth' });
+      if (!booth) return respond(404, { code: 'unknown-booth' });
       const visitorType = Object.hasOwn(visitorTypes, type) ? type : undefined;
       const materials = boothMaterials(booth, visitorType);
-      if (!materials.length) return sendJson(res, 422, { code: 'no-materials' });
-      if (!available) return sendJson(res, 503, { code: 'disabled' });
+      if (!materials.length) return respond(422, { code: 'no-materials' });
+      if (!available) return respond(503, { code: 'disabled' });
 
       const history = (Array.isArray(payload.history) ? payload.history : []).slice(-6)
         .filter(turn => turn?.floorId === floorId && turn.boothId === boothId && turn.mode === mode && turnText(turn, 'question') && turnText(turn, 'answer'))
         .map(turn => ({ question: turnText(turn, 'question'), answer: turnText(turn, 'answer') }));
+      stage = 'provider';
       const response = await fetchAI('https://api.openai.com/v1/responses', {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
@@ -63,21 +72,22 @@ export function createBoothSpecialistHandler({ enabled, key, model, readFloors, 
           }),
         }),
       });
-      if (!response.ok) return sendJson(res, 502, { code: 'upstream' });
+      if (!response.ok) return respond(502, { code: 'upstream' });
+      stage = 'response';
       const data = await response.json();
       const output = data.output?.filter(item => item.type === 'message').flatMap(item => item.content ?? [])
         .filter(part => part.type === 'output_text').map(part => part.text).join('');
       const result = JSON.parse(output ?? '');
       const answer = text(result?.answer, 3000);
-      if (!answer) return sendJson(res, 502, { code: 'empty' });
+      if (!answer) return respond(502, { code: 'empty' });
       const citations = [...new Set(Array.isArray(result.citations) ? result.citations : [])]
         .map(id => materials.find(item => item.id === id)).filter(Boolean).slice(0, 4);
       if ((mode === 'explain' || mode === 'scenario') && !citations.length) {
-        return sendJson(res, 200, { answer: '현재 부스 자료에서 그 내용을 확인하기 어려워요. 안내 자료의 다른 주제를 물어보시거나, 다른 회사에 관한 질문은 개인 AI 동행에 물어봐 주세요.', citations: [], followups: [] });
+        return respond(200, { answer: '현재 부스 자료에서 그 내용을 확인하기 어려워요. 안내 자료의 다른 주제를 물어보시거나, 다른 회사에 관한 질문은 개인 AI 동행에 물어봐 주세요.', citations: [], followups: [] }, 'local');
       }
       const followups = (Array.isArray(result.followups) ? result.followups : [])
         .map(value => text(value, 120)).filter(Boolean).slice(0, 3);
-      return sendJson(res, 200, { answer, citations, followups });
-    } catch { return sendJson(res, 502, { code: 'unavailable' }); }
+      return respond(200, { answer, citations, followups }, 'ai');
+    } catch { return respond(502, { code: 'unavailable' }); }
   };
 }

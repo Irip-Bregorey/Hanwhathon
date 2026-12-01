@@ -75,6 +75,7 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
 
   let previous;
   let previousGuideQuestion = '';
+  let previousAiAnswer = '';
   let catalog;
   let capabilities;
   let session;
@@ -108,7 +109,7 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
     if (session || !onOpen()) return;
     session = new AbortController();
 
-    capabilities ??= fetch(endpoint, { signal: AbortSignal.timeout(2500) })
+    capabilities = fetch(endpoint, { signal: AbortSignal.timeout(2500) })
       .then(async response => response.ok && (await response.json()).enabled === true)
       .catch(() => false);
     toggle.hidden = !companion;
@@ -156,9 +157,13 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
     const favoriteAnswer = !action && !revision && answerFavorites(question, savedBooths);
     if (favoriteAnswer && !/추천|보고서/.test(compact)) return { browse: true, cards: /어디|목록|보여/.test(compact) ? entries.filter(item => favorites.has(item.floor.id, item)) : [], answer: /어디|목록|보여/.test(compact) && savedBooths.length ? '찜한 부스 목록을 보여드릴게요.' : favoriteAnswer, choices: ['내가 찜한 부스는 어디야?', '찜은 어떻게 해?'] };
     const local = answerQuestion(question, { floors, type: getType(), floorId: getFloor(), previous });
-    if (useSynthesis && await capabilities && !signal.aborted) {
+    if (useSynthesis && !(await capabilities)) return { ...local, source: 'local' };
+    if (useSynthesis && !signal.aborted) {
       if (local.target) previous = local.target;
-      return guideSynthesis(local, question, { previousQuestion: priorQuestion, type: getType(), signal });
+      const answer = await guideSynthesis(local, question,
+        { previousQuestion: priorQuestion, previousAnswer: previousAiAnswer, type: getType(), signal });
+      if (answer.source === 'ai') previousAiAnswer = answer.answer;
+      return answer;
     }
     const { next, targeted } = recommendationOptions(question, options);
     const explicit = action === 'recommend' || /추천|관심.*(?:봐|보고|찾)|(?:직무|서비스|상품).*(?:보고싶|체험하고싶)|다음부스/.test(question.replace(/\s+/g, ''));
@@ -209,6 +214,7 @@ export function createGuideChat({ character, isCompanionHidden, setCompanionHidd
         quickQuestions = [];
       }
       reply.textContent = answer.answer;
+      if (answer.source === 'local') reply.append(element('p', '기본 전시 안내 · AI 연결을 사용할 수 없습니다.'));
       if (answer.cards?.length) addBoothCards(reply, answer.cards, favorites, item => {
         closeForRoute = item;
         dialog.close();

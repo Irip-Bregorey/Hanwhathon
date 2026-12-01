@@ -16,25 +16,27 @@ export default defineConfig(({ mode }) => {
   const interviewDatabase = resolve(process.env.INTERVIEW_DATABASE_PATH || local.INTERVIEW_DATABASE_PATH ||
     fileURLToPath(new URL('./.data/interview.sqlite', import.meta.url)));
   const guide = createGuideHandler(enabled);
+  const aiLogger = event => console.info('[ai] ' + JSON.stringify(event));
   const ask = createAskHandler({
     key: enabled ? key : undefined,
     readContent: readFloor,
+    logger: aiLogger,
     model,
   });
   async function readFloors() {
     const url = new URL('./src/booth-catalog.js', import.meta.url);
     return (await import(url.href)).readBoothFloors();
   }
-  const robotEnabled = (process.env.EXPO_ROBOT_AI_ENABLED ?? local.EXPO_ROBOT_AI_ENABLED) === 'true';
-  const boothEnabled = (process.env.EXPO_BOOTH_AI_ENABLED ?? local.EXPO_BOOTH_AI_ENABLED) === 'true';
+  const robotEnabled = (process.env.EXPO_ROBOT_AI_ENABLED ?? local.EXPO_ROBOT_AI_ENABLED ?? 'true') === 'true';
+  const boothEnabled = (process.env.EXPO_BOOTH_AI_ENABLED ?? local.EXPO_BOOTH_AI_ENABLED ?? 'true') === 'true';
   const robotGuide = createRobotGuideHandler({
     readFloors,
-    enabled: robotEnabled,
+    enabled: robotEnabled, logger: aiLogger,
     key,
     model,
   });
   const boothSpecialist = createBoothSpecialistHandler({
-    enabled: boothEnabled,
+    enabled: boothEnabled, logger: aiLogger,
     key, model,
     readFloors,
   });

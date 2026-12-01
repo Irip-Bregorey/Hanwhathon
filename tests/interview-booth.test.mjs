@@ -12,6 +12,7 @@ test('interview stores exactly five confirmed answers across retries and isolate
   const calls = [];
   let failAnswer = true;
   let failAudio = true;
+  let failReport = true;
   const upstream = async (url, request) => {
     if (url.endsWith('/audio/transcriptions')) {
       assert.equal(request.body.get('model'), 'gpt-transcribe');
@@ -35,6 +36,7 @@ test('interview stores exactly five confirmed answers across retries and isolate
       output = { question: input.profile.role + ' 직무에서 중요한 판단을 소개해 주세요.', topics: ['판단'] };
     } else {
       if (failAnswer) { failAnswer = false; return new Response(null, { status: 502 }); }
+      if (turns.length === 5 && failReport) { failReport = false; return new Response(null, { status: 503 }); }
       const answer = turns.at(-1).answer;
       const item = { number: turns.length, quote: answer, comment: '실제 답변 근거' };
       output = turns.length < 5
@@ -88,14 +90,20 @@ test('interview stores exactly five confirmed answers across retries and isolate
   service = createInterviewHandler(options);
   assert.deepEqual((await (await request(owner)).json()).active, next);
 
-  for (let number = 2; number <= 5; number++) {
+  for (let number = 2; number <= 4; number++) {
     assert.equal((await request(owner, path + '/answer', { number, answer: number + '번 답변입니다.' })).status, 200);
   }
+  assert.equal((await request(owner, path + '/answer', { number: 5, answer: '5번 답변입니다.' })).status, 502);
+  assert.equal((await (await request(owner, path)).json()).turns[4].answer, '5번 답변입니다.');
+  service.close();
+  service = createInterviewHandler(options);
+  const [retryOne, retryTwo] = await Promise.all([request(owner, path + '/report', {}), request(owner, path + '/report', {})]);
+  assert.deepEqual(await retryOne.json(), await retryTwo.json());
   const completed = await (await request(owner, path)).json();
   assert.equal(completed.turns.length, 5);
   assert.equal(completed.result.improvements[0].quote, '5번 답변입니다.');
   assert.equal((await request(owner, path + '/answer', { number: 6, answer: '추가 답변' })).status, 400);
-  assert.equal(calls.filter(call => call.turns?.length === 5).length, 1);
+  assert.equal(calls.filter(call => call.turns?.length === 5).length, 2);
   const history = await (await request(owner)).json();
   assert.equal(history.active, null);
   assert.equal(history.latest.id, first.id);

@@ -186,7 +186,7 @@ export function createBoothSpecialist({ floorId, booth, type, history, opener, o
         citations: result.citations ?? [], followups: result.followups ?? [] };
       state.turns.push(turn);
       log.append(element('p', question, { className: 'specialist-question' }));
-      addReply(turn.answer, turn.citations);
+      addReply(result.source === 'local' ? '기본 부스 안내 · ' + turn.answer : turn.answer, turn.citations);
       if (mode === 'explain') for (const material of turn.citations) onView(material);
       state.draft = '';
       input.value = '';

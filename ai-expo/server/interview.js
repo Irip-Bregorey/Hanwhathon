@@ -172,11 +172,46 @@ export function createInterviewHandler({ database, key, model, sttModel, fetchAI
         if (!transcript) throw new RequestError(422, '변환된 텍스트가 없습니다. 다시 녹음하거나 직접 입력해 주세요.');
         return reply({ transcript });
       }
+      async function finishReport() {
+        return once(id + ':5', async () => {
+          const latest = find.get(owner, id);
+          if (!latest) throw new RequestError(404, '면접 기록을 찾을 수 없습니다.');
+          const current = unpack(latest);
+          if (current.result) return current;
+          if (latest.progress !== 4 || !current.turns[4]?.answer) {
+            throw new RequestError(409, '마지막 답변을 먼저 제출해 주세요.');
+          }
+          if (current.mode === 'ai' && !key) throw new RequestError(503, 'AI 설정을 복구한 뒤 다시 생성해 주세요.');
+          const reference = await readFile(referencePath, 'utf8');
+          const { feedback, result } = await generate(['feedback', 'report'], () => ai.next(current, reference));
+          current.turns[4].feedback = feedback;
+          current.turns[4].source = current.mode = ai.mode;
+          current.result = result;
+          current.completedAt = new Date().toISOString();
+          const { id: ignoredId, created, ...stored } = current;
+          if (!update.run(5, JSON.stringify(stored), owner, id, 4).changes) {
+            throw new RequestError(409, '면접 상태가 변경되었습니다. 다시 열어 주세요.');
+          }
+          record({ stage: 'report', outcome: 'saved', source: ai.mode });
+          return current;
+        });
+      }
+      if (req.method === 'POST' && path === '/' + id + '/report') return reply(await finishReport());
       if (req.method === 'POST' && path === '/' + id + '/answer') {
         const { number, answer: raw } = (await readJson(req)) ?? {};
         if (!Number.isInteger(number) || number < 1 || number > 5) throw new RequestError(400, '문항 번호가 올바르지 않습니다.');
         const answer = typeof raw === 'string' ? raw.trim() : '';
         if (!answer || answer.length > 4000) throw new RequestError(400, '답변을 1~4000자로 입력해 주세요.');
+        if (number === 5) {
+          if (row.progress < 4) throw new RequestError(409, '현재 문항부터 답변해 주세요.');
+          if (row.progress === 4 && !state.turns[4].answer) {
+            state.turns[4].answer = answer;
+            const { id: ignoredId, created, ...stored } = state;
+            update.run(4, JSON.stringify(stored), owner, id, 4);
+            record({ stage: 'last_answer', outcome: 'saved' });
+          }
+          return reply(await finishReport());
+        }
         await once(id + ':' + number, async () => {
           const latest = find.get(owner, id);
           if (!latest) throw new RequestError(409, '이 면접은 초기화되었습니다. 새로고침해 현재 면접을 확인해 주세요.');
@@ -186,22 +221,18 @@ export function createInterviewHandler({ database, key, model, sttModel, fetchAI
           const turns = current.turns;
           turns.at(-1).answer = answer;
           const reference = await readFile(referencePath, 'utf8');
-          const stages = ['feedback', number < 5 ? 'next_question' : 'report'];
+          const stages = ['feedback', 'next_question'];
           if (current.mode === 'ai' && ai.mode === 'practice') {
             for (const stage of stages) record({ stage, outcome: 'skipped', reason: 'missing_key' });
             throw new RequestError(503, '서버의 AI 설정을 복구한 뒤 다시 제출해 주세요.');
           }
-          const { feedback, question, result } = await generate(stages, () => ai.next(current, reference));
+          const { feedback, question } = await generate(stages, () => ai.next(current, reference));
           current.mode = ai.mode;
           if (key) delete current.practiceReason;
           else current.practiceReason = 'missing_key';
           turns.at(-1).feedback = feedback;
           turns.at(-1).source = ai.mode;
-          if (number === 5) {
-            current.result = result;
-            current.completedAt = new Date().toISOString();
-          }
-          else turns.push({ question });
+          turns.push({ question });
           const { id: ignoredId, created, ...stored } = current;
           update.run(number, JSON.stringify(stored), owner, id, number - 1);
         });

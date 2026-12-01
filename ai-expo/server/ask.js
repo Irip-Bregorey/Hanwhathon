@@ -1,10 +1,14 @@
+import { randomUUID } from 'node:crypto';
 import { findAnswer, levels, purposes } from '../src/content/templates.js';
 
-export function createAskHandler({ key, model, readContent }) {
+export function createAskHandler({ key, model, readContent, logger }) {
   return async function ask(req, res) {
-    const reply = (status, payload) => {
-      res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-      res.end(JSON.stringify(payload));
+    const requestId = randomUUID();
+    let stage = 'request';
+    const reply = (status, payload, source) => {
+      logger?.({ requestId, feature: 'legacy-ask', stage, status, source });
+      res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-AI-Request-Id': requestId });
+      res.end(JSON.stringify(source ? { ...payload, source } : payload));
     };
     if (req.method !== 'POST') return reply(405, { message: 'POST 요청을 사용해 주세요.' });
     if (!req.headers['content-type']?.startsWith('application/json')) {
@@ -32,8 +36,9 @@ export function createAskHandler({ key, model, readContent }) {
     try {
       const content = await readContent(floor);
       const answerFromGuide = findAnswer(content, question);
-      if (answerFromGuide) return reply(200, { answer: answerFromGuide });
+      if (answerFromGuide) return reply(200, { answer: answerFromGuide }, 'local');
       if (!key) return reply(503, { message: '자유 질문에 답하려면 서버에 OpenAI API 설정이 필요합니다.' });
+      stage = 'provider';
       const response = await fetch('https://api.openai.com/v1/responses', {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
@@ -45,11 +50,12 @@ export function createAskHandler({ key, model, readContent }) {
         signal: AbortSignal.timeout(12000),
       });
       if (!response.ok) throw new Error('OpenAI request failed');
+      stage = 'response';
       const data = await response.json();
       const answer = (data.output ?? []).flatMap((item) => item.type === 'message' ? item.content : [])
         .filter((part) => part.type === 'output_text').map((part) => part.text).join('\n').trim();
       if (!answer) throw new Error('Empty answer');
-      return reply(200, { answer });
+      return reply(200, { answer }, 'ai');
     } catch {
       return reply(502, { message: 'AI 답변을 받지 못했습니다. 잠시 후 다시 시도하세요.' });
     }
