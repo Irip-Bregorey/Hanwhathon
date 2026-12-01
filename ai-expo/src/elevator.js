@@ -66,7 +66,7 @@ export function createElevator(group, colliders, label, { anchor, doorWidth, doo
     });
   }
   return {
-    x, z, barrier,
+    x, z, barrier, mapWidth: doorWidth + 1.68, mapDepth: 2.15,
     cabin: { x, z: z - .9 },
     canBoard(position) {
       const distanceAhead = position.z - z;

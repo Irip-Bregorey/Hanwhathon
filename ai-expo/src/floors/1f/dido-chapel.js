@@ -99,5 +99,5 @@ export function addDidoChapel(group, block) {
   const light = new THREE.PointLight('#ffdaaa', 17, 8);
   light.position.set(x, 3.24, back + 1.55);
   group.add(light);
-  return { name, x, z };
+  return { name, x, z, mapWidth: halfWidth * 2, mapDepth: 9.3 };
 }

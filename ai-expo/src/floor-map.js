@@ -1,5 +1,5 @@
 import { button, element } from './exhibit.js';
-import { contract, playgroundZones, walkAreas } from './layout.js';
+import { contract, kioskSize, playgroundZones, walkAreas } from './layout.js';
 if (import.meta.env) void import('./floor-map.css');
 
 const mapFloors = [...contract.floors].reverse().concat({ id: 'eagles-park', label: '야외' });
@@ -18,6 +18,7 @@ function drawMap(floor, position) {
   const zAt = z => `${100 * (z - top) / depth}%`;
   const result = element('div', '', { className: 'floor-map-result' });
   const board = element('div', '', { className: 'floor-map-board' });
+  board.style.maxWidth = `calc(var(--floor-map-board-height) * ${width / depth})`;
   board.style.aspectRatio = `${width} / ${depth}`;
   board.setAttribute('aria-hidden', 'true');
   const drawArea = ([x, endX, z, endZ], color) => {
@@ -43,8 +44,19 @@ function drawMap(floor, position) {
     ...(room.portals ?? []).map(portal => ({ ...portal, name: portal.name + ' 포털' })),
   ];
   for (const [index, place] of landmarks.entries()) {
-    const pin = element('span', String(index + 1), { className: 'floor-map-pin' });
-    Object.assign(pin.style, { left: xAt(place.x), top: zAt(place.z) });
+    const pin = element('span', String(index + 1), {
+      className: 'floor-map-pin floor-map-booth',
+    });
+
+    const bounds = place.interaction?.bounds;
+    const boothWidth = bounds ? bounds.max.x - bounds.min.x : place.mapWidth ?? kioskSize.width;
+    const boothDepth = bounds ? bounds.max.z - bounds.min.z : place.mapDepth ?? kioskSize.depth;
+    Object.assign(pin.style, {
+      left: xAt(bounds ? (bounds.min.x + bounds.max.x) / 2 : place.x),
+      top: zAt(bounds ? (bounds.min.z + bounds.max.z) / 2 : place.z),
+      width: `${100 * boothWidth / width}%`,
+      height: `${100 * boothDepth / depth}%`,
+    });
     board.append(pin);
     legend.append(element('li', place.name));
   }

@@ -437,9 +437,14 @@ export function createWorld(canvas, box, onPosition, onBoothApproach, onAdoption
       elevatorRiding: Boolean(elevatorRide),
       reducedMotion: Boolean(motionPreference?.matches) });
     updateCamera();
-    room.view?.(camera, avatar.position, active && (room.admission?.allowsInteraction(room.elevator) ?? true));
+    const firstPerson = room.view?.(camera, avatar.position,
+      active && (room.admission?.allowsInteraction(room.elevator) ?? true),
+      seatingAnimation ? null : audienceSeat) === true;
     avatar.idle(now, !route.length && stride < .01 && !motionPreference?.matches);
+    const avatarVisible = avatar.visible;
+    if (firstPerson) avatar.visible = false;
     renderer.render(scene, camera);
+    avatar.visible = avatarVisible;
     if (active) onPosition(avatar.position, route.length > 0);
   });
 
@@ -491,7 +496,8 @@ export function createWorld(canvas, box, onPosition, onBoothApproach, onAdoption
         return Promise.resolve();
       }
       const approach = findRoute(arrival);
-      if (!approach.length) return Promise.reject(new Error('엘리베이터 입구로 이동할 수 없습니다.'));
+      const alreadyAtArrival = Math.hypot(avatar.position.x - arrival.x, avatar.position.z - arrival.z) < .15;
+      if (!approach.length && !alreadyAtArrival) return Promise.reject(new Error('엘리베이터 입구로 이동할 수 없습니다.'));
       route = approach;
       return new Promise(finish => {
         elevatorRide = { elapsed: 0, startYaw: Math.atan2(Math.sin(orbitYaw), Math.cos(orbitYaw)), finish };
