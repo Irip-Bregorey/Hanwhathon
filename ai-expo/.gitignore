@@ -3,3 +3,4 @@ dist/
 offline/
 .env*
 !.env.example
+/netlify/functions/catalog.json

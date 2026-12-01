@@ -1,10 +1,12 @@
+import { pathToFileURL } from 'node:url';
 import { readFile } from 'node:fs/promises';
 
-const lobbyGuide = new URL('../content/expo-guide.md', import.meta.url);
+const contentRoot = process.env.LAMBDA_TASK_ROOT ? pathToFileURL(process.env.LAMBDA_TASK_ROOT + '/content/') : new URL('../content/', import.meta.url);
+const lobbyGuide = new URL('expo-guide.md', contentRoot);
 const list = (text = '') => text.split('|').map((item) => item.trim()).filter(Boolean);
 
 export async function readFloor(floor) {
-  const file = floor === 1 ? lobbyGuide : new URL('../content/floor-' + floor + '/guide.md', import.meta.url);
+  const file = floor === 1 ? lobbyGuide : new URL('floor-' + floor + '/guide.md', contentRoot);
   const markdown = await readFile(file, 'utf8');
   const sections = [...markdown.matchAll(/^## (\d+)층 (.+)\r?$/gm)];
   const index = sections.findIndex((section) => Number(section[1]) === floor);
