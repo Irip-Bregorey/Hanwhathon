@@ -115,3 +115,7 @@ main:has(#avatar-profile[open]) .booth-welcome { visibility:hidden; }
 @media(max-height:450px) {
   #avatar-profile { position:fixed; inset:1rem auto auto 1rem; max-height:calc(100dvh - 2rem); }
 }
+
+#panel.interview-dialog { padding: 0; width: min(92vw, 64rem); overflow: hidden; }
+.interview-dialog .panel-top { display: none; }
+.interview-dialog iframe { display: block; width: 100%; height: 84dvh; border: 0; background: var(--paper); }

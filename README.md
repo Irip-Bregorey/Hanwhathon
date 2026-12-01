@@ -37,6 +37,8 @@ Codex에는 “난 3층 담당이야. A·B·C 회사 부스를 만들고 각 부
 
 1F 로비 **동행 로봇 분양소 왼쪽의 면접부스**에서는 다섯 문항을 연습하고 결과를 한글 PDF로 받을 수 있습니다. 로컬 개발 서버의 `/interview.html`에서도 열 수 있습니다. 부스에 들어가면 매표소에서 설정한 관심 직무를 바탕으로 첫 질문을 자동으로 준비합니다. 선택한 직무가 없으면 공통 질문을 보여줍니다.
 
+팀원이 새로 내려받은 경우 `ai-expo/.env.example`을 `ai-expo/.env.local`로 복사하고 `OPENAI_API_KEY`를 입력한 뒤 `npm --prefix ai-expo run dev`로 시작하세요. 면접은 키를 읽으면 자동으로 AI 모드를 사용합니다. 실행 중 설정을 변경했으면 서버를 재시작하세요.
+
 면접 AI와 한국어 음성 변환은 서버의 `OPENAI_API_KEY`를 사용합니다. 기존 `OPENAI_MODEL`과 별도로 음성 모델은 `OPENAI_INTERVIEW_STT_MODEL`로 설정할 수 있습니다(기본 `gpt-transcribe`). 키 없이 실행하면 텍스트와 질문 템플릿을 사용하는 기본 연습 모드가 열립니다. 질문 자료는 [면접 참고 자료](docs/booths/1f/interview-reference.md)에서 교체할 수 있습니다. 결과는 브라우저 쿠키 기준으로 조회하며 SQLite 기본 경로는 `ai-expo/.data/interview.sqlite`입니다. 영속 볼륨을 사용하는 환경에서는 `INTERVIEW_DATABASE_PATH`로 저장 경로를 지정하세요. 면접 API에는 Vite 개발 또는 프리뷰 서버가 필요합니다.
 
 사원증 포토부스 옆 **한화네컷** 부스에서 네 장을 촬영하고 한화 프레임으로 꾸민 포토스트립을 저장할 수 있습니다.

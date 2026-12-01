@@ -317,7 +317,24 @@ function openPanel(title, presentation = false, boothInfo = false) {
   if (!panel.open) panel.showModal();
 }
 
+let interviewFrame;
+
+function closeInterview() {
+  if (interviewFrame && panel.open) panel.close();
+}
+
+window.addEventListener('message', event => {
+  if (event.origin === location.origin && interviewFrame && event.source === interviewFrame.contentWindow &&
+      event.data === 'interview:return') closeInterview();
+});
+window.addEventListener('popstate', closeInterview);
+
 panel.addEventListener('close', () => {
+  if (interviewFrame) {
+    interviewFrame = undefined;
+    panel.classList.remove('interview-dialog');
+    if (history.state?.interviewOpen) history.back();
+  }
   for (const child of body.querySelectorAll('.booth-presentation')) child.dispose?.();
   if (moving || panel.open) return;
   if (!admitted) {
@@ -495,6 +512,19 @@ function openBooth(booth = nearbyBooth, trigger = document.activeElement) {
     return;
   }
   dismissedBooth = booth;
+  if (booth.id === 'interview-booth') {
+    openPanel('모의 면접');
+    panelTrigger = canvas;
+    panel.classList.add('interview-dialog');
+    history.pushState({ ...history.state, interviewOpen: true }, '');
+    interviewFrame = element('iframe', '', {
+      title: '모의 면접 체험', src: import.meta.env.BASE_URL + 'interview.html',
+      allow: 'camera; microphone',
+    });
+    body.append(interviewFrame);
+    interviewFrame.focus();
+    return;
+  }
   const { slides, content, activity } = booth;
   const type = getVisitorType();
   const boothInfo = ['2f', '3f', '4f', '5f', 'roof'].includes(current.id);

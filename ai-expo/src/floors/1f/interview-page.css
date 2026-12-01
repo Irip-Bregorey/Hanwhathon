@@ -30,3 +30,35 @@ summary { cursor: pointer; }
   .question { padding: .85rem; }
   .preview video { width: 112px; }
 }
+
+.interview { overflow-wrap: anywhere; }
+.report-head, .report-grid section, .history-list li { padding: 1rem; border: 1px solid #decfc1; border-radius: .8rem; background: #fff; }
+.report-head { margin-bottom: 1rem; background: #fff1e4; }
+.report-grid { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.report-grid section:first-child, .report-grid section:last-child { grid-column: 1 / -1; }
+.report-grid h3 { margin: 0 0 1rem; }
+.report-grid article + article { margin-top: 1rem; border-top: 1px solid #decfc1; }
+.report-grid blockquote { background: #fff6ee; padding: .65rem; white-space: pre-wrap; }
+.report-grid blockquote p { margin: .3rem 0 0; }
+.history-list { list-style: none; padding: 0; display: grid; gap: .5rem; }
+.history-list li { display: flex; align-items: center; padding: .35rem; }
+.history-list li > :first-child { flex: 1; text-align: start; border: 0; background: transparent; }
+.delete-confirm { max-width: min(90vw, 30rem); color: inherit; border-radius: .8rem; border: 1px solid #decfc1; }
+.delete-confirm::backdrop { background: #172a4380; }
+.delete-confirm button + button { margin-left: .5rem; }
+@media (hover: hover) and (pointer: fine) {
+  .history-list li:not(:hover):not(:focus-within) .trash { opacity: 0; }
+}
+@media (max-width: 640px) { .report-grid { grid-template-columns: minmax(0, 1fr); } }
+
+@media (any-pointer: coarse) { .history-list li:not(:hover):not(:focus-within) .trash { opacity: 1; } }
+
+.previous-feedback { margin: 1rem 0 1.35rem; padding: 1rem; background: #f3f4f5; border: 1px solid #dce0e4; border-inline-start: 3px solid #c65920; border-radius: .65rem; }
+.previous-feedback h3 { display: inline; margin-inline-end: .65rem; }
+.previous-feedback small { color: #505c68; }
+.feedback-block { margin: .7rem 0; padding-block-start: .65rem; border-top: 1px solid #dce0e4; }
+.feedback-block strong { color: #394d60; font-size: .88em; }
+.feedback-block p { margin: .25rem 0 0; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+.feedback-block:first-of-type p { font-weight: 650; }
+.report-grid article h4 { font-size: 1.1rem; margin: .65rem 0; }
+@media (max-width: 760px) { .report-grid { grid-template-columns: minmax(0, 1fr); } }

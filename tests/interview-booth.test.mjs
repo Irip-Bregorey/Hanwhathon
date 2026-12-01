@@ -122,4 +122,13 @@ test('interview stores exactly five confirmed answers across retries and isolate
   const afterCompletion = await (await request(owner, '', { restartId: first.id, role: '금융·투자' })).json();
   assert.equal(afterCompletion.turns.length, 1);
   assert.deepEqual((await (await request(owner, path)).json()), completed);
+  const remove = (cookie, id) => fetch(base + '/' + id, {
+    method: 'DELETE', headers: { Cookie: cookie, 'x-expo-interview': '1' },
+  });
+  assert.equal((await remove(other, first.id)).status, 404);
+  assert.equal((await remove(owner, afterCompletion.id)).status, 409);
+  assert.equal((await remove(owner, first.id)).status, 200);
+  const remaining = await (await request(owner)).json();
+  assert.equal(remaining.active.id, afterCompletion.id);
+  assert.deepEqual(remaining.history, []);
 });

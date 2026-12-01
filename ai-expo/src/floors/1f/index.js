@@ -54,19 +54,9 @@ export default {
     {
       id: 'interview-booth',
       name: '면접부스',
-      slides: [{
-        chapter: '1F 커리어 체험',
-        title: '면접부스',
-        summary: '지원 직무에 맞춘 한국어 모의 면접을 다섯 문항으로 연습하고 피드백을 받아 보세요.',
-        points: [],
-        createActivity() {
-          const link = document.createElement('a');
-          link.className = 'presentation-source';
-          link.href = `${BASE_URL}interview.html`;
-          link.textContent = '면접부스 입장 →';
-          return link;
-        },
-      }],
+      standing: true,
+      openLabel: '모의 면접 시작',
+      content: '한국어 모의 면접 다섯 문항과 답변 피드백',
     },
     {
       id: 'benson-career-cafe',

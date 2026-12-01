@@ -37,7 +37,7 @@ async function readJson(req) {
   catch { throw new RequestError(400, '입력 내용을 확인해 주세요.'); }
 }
 
-export function createInterviewHandler({ database, key, model, sttModel, fetchAI }) {
+export function createInterviewHandler({ database, key, model, sttModel, fetchAI, logger }) {
   if (database !== ':memory:') mkdirSync(dirname(database), { recursive: true });
   const db = new DatabaseSync(database);
   db.exec(`
@@ -53,8 +53,9 @@ export function createInterviewHandler({ database, key, model, sttModel, fetchAI
   `);
   const active = db.prepare('SELECT * FROM interview_sessions WHERE owner = ? AND progress < 5');
   const find = db.prepare('SELECT * FROM interview_sessions WHERE owner = ? AND id = ?');
-  const list = db.prepare('SELECT id, created, state FROM interview_sessions WHERE owner = ? AND progress = 5 ORDER BY created DESC');
+  const list = db.prepare('SELECT id, created, state FROM interview_sessions WHERE owner = ? AND progress = 5 ORDER BY COALESCE(json_extract(state, \'$.completedAt\'), created) DESC, rowid DESC');
   const last = db.prepare('SELECT * FROM interview_sessions WHERE owner = ? ORDER BY created DESC, rowid DESC LIMIT 1');
+  const deleteResult = db.prepare('DELETE FROM interview_sessions WHERE owner = ? AND id = ? AND progress = 5');
   const discard = db.prepare('DELETE FROM interview_sessions WHERE owner = ? AND id = ? AND progress < 5');
   const insert = db.prepare('INSERT OR IGNORE INTO interview_sessions (id, owner, created, state) VALUES (?, ?, ?, ?)');
   const update = db.prepare('UPDATE interview_sessions SET progress = ?, state = ? WHERE owner = ? AND id = ? AND progress = ?');
@@ -71,8 +72,23 @@ export function createInterviewHandler({ database, key, model, sttModel, fetchAI
   }
 
   async function handle(req, res) {
+    const requestId = randomUUID();
+    const record = entry => logger?.({ requestId, ...entry });
+    async function generate(stages, operation, source = ai.mode) {
+      try {
+        const result = await operation();
+        for (const stage of stages) record({ stage, source, outcome: 'generated',
+          ...(source === 'practice' ? { reason: 'missing_key' } : {}) });
+        return result;
+      } catch (error) {
+        for (const stage of stages) record({ stage, source, outcome: 'failed',
+          failure: error.failureType || (error.providerStatus ? 'provider_http' : 'processing'),
+          ...(error.providerStatus ? { providerStatus: error.providerStatus } : {}) });
+        throw error;
+      }
+    }
     const reply = (body, status = 200) => {
-      res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Interview-Request-Id': requestId });
       res.end(JSON.stringify(body));
     };
     try {
@@ -90,14 +106,17 @@ export function createInterviewHandler({ database, key, model, sttModel, fetchAI
           res.setHeader('Set-Cookie', 'expo-interview=' + token + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000' + (secure ? '; Secure' : ''));
         }
         const owner = hash(token);
-        const history = list.all(owner).map(row => ({ id: row.id, created: row.created, role: JSON.parse(row.state).profile.role }));
+        const history = list.all(owner).map(row => {
+          const { completedAt, profile } = JSON.parse(row.state);
+          return { id: row.id, created: row.created, completedAt, role: profile.role };
+        });
         const previous = last.get(owner);
         const profile = previous ? JSON.parse(previous.state).profile : null;
         return reply({ active: unpack(active.get(owner)), latest: history[0] ?? null, history, profile, mode: ai.mode });
       }
       if (!token) throw new RequestError(401, '면접부스를 새로 열어 주세요.');
       const owner = hash(token);
-      if (req.method === 'POST' && req.headers['x-expo-interview'] !== '1') throw new RequestError(403, '면접부스에서 다시 시도해 주세요.');
+      if (['POST', 'DELETE'].includes(req.method) && req.headers['x-expo-interview'] !== '1') throw new RequestError(403, '면접부스에서 다시 시도해 주세요.');
       if (!path && req.method === 'POST') {
         const input = await readJson(req);
         const restartId = input?.restartId;
@@ -116,8 +135,8 @@ export function createInterviewHandler({ database, key, model, sttModel, fetchAI
           };
           checkCurrent();
           const reference = await readFile(referencePath, 'utf8');
-          const { question, topics } = await ai.first(profile, reference);
-          const state = JSON.stringify({ profile, topics, mode: ai.mode, turns: [{ question }] });
+          const { question, topics } = await generate(['first_question'], () => ai.first(profile, reference));
+          const state = JSON.stringify({ profile, topics, mode: ai.mode, ...(key ? {} : { practiceReason: 'missing_key' }), turns: [{ question }] });
           db.exec('BEGIN IMMEDIATE');
           try {
             checkCurrent();
@@ -133,16 +152,23 @@ export function createInterviewHandler({ database, key, model, sttModel, fetchAI
       }
       const row = sessionId.test(id ?? '') && find.get(owner, id);
       if (!row) throw new RequestError(404, '면접 기록을 찾을 수 없습니다.');
+      if (req.method === 'DELETE' && path === '/' + id) {
+        if (!deleteResult.run(owner, id).changes) throw new RequestError(409, '완료된 결과만 삭제할 수 있습니다.');
+        return reply({ deleted: id });
+      }
       const state = unpack(row);
       if (req.method === 'GET' && path === '/' + id) return reply(state);
       if (req.method === 'POST' && path === '/' + id + '/transcribe') {
         if (row.progress >= 5) throw new RequestError(409, '이미 완료된 면접입니다.');
-        if (!key) throw new RequestError(503, '음성 변환을 사용할 수 없습니다. 텍스트로 답해 주세요.');
+        if (!key) {
+          record({ stage: 'transcription', outcome: 'skipped', reason: 'missing_key' });
+          throw new RequestError(503, '서버에 AI 설정이 없어 음성 변환을 사용할 수 없습니다. 텍스트로 답해 주세요.');
+        }
         const type = req.headers['content-type']?.split(';')[0];
         if (!Object.hasOwn(audioFormats, type)) throw new RequestError(415, '지원하지 않는 녹음 형식입니다. 텍스트로 답해 주세요.');
         const bytes = await readBody(req, 10 * 1024 * 1024);
         if (!bytes.length) throw new RequestError(400, '녹음이 비어 있습니다.');
-        const transcript = await ai.transcribe(bytes, type);
+        const transcript = await generate(['transcription'], () => ai.transcribe(bytes, type));
         if (!transcript) throw new RequestError(422, '변환된 텍스트가 없습니다. 다시 녹음하거나 직접 입력해 주세요.');
         return reply({ transcript });
       }
@@ -160,17 +186,28 @@ export function createInterviewHandler({ database, key, model, sttModel, fetchAI
           const turns = current.turns;
           turns.at(-1).answer = answer;
           const reference = await readFile(referencePath, 'utf8');
-          if (current.mode === 'ai' && ai.mode === 'practice') throw new RequestError(503, 'AI 설정을 확인한 뒤 다시 제출해 주세요.');
-          const { feedback, question, result } = await ai.next(current, reference);
+          const stages = ['feedback', number < 5 ? 'next_question' : 'report'];
+          if (current.mode === 'ai' && ai.mode === 'practice') {
+            for (const stage of stages) record({ stage, outcome: 'skipped', reason: 'missing_key' });
+            throw new RequestError(503, '서버의 AI 설정을 복구한 뒤 다시 제출해 주세요.');
+          }
+          const { feedback, question, result } = await generate(stages, () => ai.next(current, reference));
           current.mode = ai.mode;
+          if (key) delete current.practiceReason;
+          else current.practiceReason = 'missing_key';
           turns.at(-1).feedback = feedback;
-          if (number === 5) current.result = result;
+          turns.at(-1).source = ai.mode;
+          if (number === 5) {
+            current.result = result;
+            current.completedAt = new Date().toISOString();
+          }
           else turns.push({ question });
           const { id: ignoredId, created, ...stored } = current;
           update.run(number, JSON.stringify(stored), owner, id, number - 1);
         });
         const saved = unpack(find.get(owner, id));
         if (!saved) throw new RequestError(409, '이 면접은 초기화되었습니다. 새로고침해 현재 면접을 확인해 주세요.');
+        record({ stage: 'answer', outcome: 'served', source: saved.turns[number - 1]?.source || saved.mode, number });
         if (saved.turns[number - 1]?.answer !== answer) {
           return reply({ ...saved, notice: '이 문항은 먼저 제출된 답변으로 저장되어 있습니다.' });
         }

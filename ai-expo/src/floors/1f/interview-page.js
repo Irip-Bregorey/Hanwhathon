@@ -2,6 +2,19 @@ import { button, element } from '../../exhibit.js';
 import { getVisitorProfile, profileOptions } from '../../visitor-profile.js';
 import './interview-page.css';
 
+import { reportTitle, reportHeadings, practiceTasks, feedbackParts, evaluationParts } from './interview-report.js';
+
+if (window.parent !== window) {
+  function returnToFloor() { window.parent.postMessage('interview:return', location.origin); }
+  document.querySelector('#lobby').addEventListener('click', event => {
+    event.preventDefault();
+    returnToFloor();
+  });
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !document.querySelector('dialog[open]')) returnToFloor();
+  });
+}
+
 const base = import.meta.env.BASE_URL;
 const stage = document.querySelector('#stage');
 const message = document.querySelector('#message');
@@ -33,7 +46,7 @@ function show(...children) {
 }
 
 function date(value) {
-  return new Date(value).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' });
+  return new Date(value).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'medium' });
 }
 
 function action(label, operation, primary = false) {
@@ -75,13 +88,48 @@ function interviewFooter(...buttons) {
   return footer;
 }
 
+function deleteButton(item, iconOnly = false) {
+  const control = button(iconOnly ? '🗑' : '보고서 삭제', () => {
+    const dialog = element('dialog', '', { className: 'delete-confirm', ariaLabel: '보고서 삭제 확인' });
+    const cancel = button('취소', () => dialog.close());
+    const confirm = action('삭제', async () => {
+      cancel.disabled = true;
+      try {
+        await api('/' + item.id, { method: 'DELETE' });
+      } catch (error) {
+        errorText.textContent = error.message + ' 삭제 버튼을 눌러 다시 시도하세요.';
+        return;
+      } finally { cancel.disabled = false; }
+      dialog.close();
+      await load('history');
+    });
+    const errorText = element('p', '', { role: 'alert' });
+    dialog.append(element('h2', '보고서를 삭제할까요?'),
+      element('p', date(item.completedAt || item.created) + ' · ' + (item.role || item.profile?.role || '직무 미지정')),
+      errorText, cancel, confirm);
+    dialog.addEventListener('cancel', event => { if (confirm.disabled) event.preventDefault(); });
+    dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
+    cancel.focus();
+  }, { ariaLabel: '보고서 삭제', className: iconOnly ? 'trash' : '' });
+  return control;
+}
+
 function historyPage(data) {
   const history = element('section');
   history.append(element('h2', '저장된 결과'));
-  if (!data.history.length) history.append(element('p', '완료된 면접이 없습니다.'));
-  for (const item of data.history) history.append(action(date(item.created) + ' · ' + (item.role || '직무 미지정'), async () => {
-    resultPage(await api('/' + item.id), !data.active && item.id === data.latest?.id);
-  }));
+  if (!data.history.length) history.append(element('p', '저장된 면접 결과가 없습니다'));
+  const list = element('ol', '', { className: 'history-list' });
+  data.history.forEach((item, index) => {
+    const row = element('li');
+    const open = action((index + 1) + '. ' + date(item.completedAt || item.created) + ' · ' + (item.role || '직무 미지정'), async () => {
+      resultPage(await api('/' + item.id), !data.active && item.id === data.latest?.id);
+    });
+    row.append(open, deleteButton(item, true));
+    list.append(row);
+  });
+  history.append(list);
   show(history, interviewFooter(action('면접으로 돌아가기', () => load(), true)));
 }
 
@@ -92,7 +140,13 @@ function renderSession(session, previousCamera) {
   const question = element('div', '', { className: 'question' });
   question.append(element('p', (session.mode === 'practice' ? '기본 연습' : 'AI 면접관') + ' · ' + number + ' / 5'),
     element('h2', current.question, { tabIndex: -1 }));
-  const lastFeedback = session.turns[number - 2]?.feedback;
+  if (session.mode === 'practice') question.append(element('small', session.practiceReason === 'missing_key'
+    ? '서버에 AI 키가 설정되지 않아 기본 연습 질문을 사용합니다.'
+    : '이 면접은 기본 연습 모드에서 시작했습니다.'));
+  const lastFeedback = feedbackParts(session.turns[number - 2]?.feedback, '핵심 평가');
+  const previous = element('section', '', { className: 'previous-feedback' });
+  previous.append(element('h3', '직전 답변 피드백'), element('small', (number - 1) + '번 답변'));
+  appendFeedback(previous, lastFeedback);
 
   const preview = element('div', '', { className: 'preview' });
   const video = element('video');
@@ -248,7 +302,10 @@ function renderSession(session, previousCamera) {
       }
       if (saved.notice) report(saved.notice);
     } catch (error) {
-      if (at === screen) report(error.message);
+      if (at === screen) {
+        report(error.message + ' 입력한 답변을 유지했습니다. 다시 시도해 주세요.');
+        submit.textContent = number === 5 ? '보고서 생성 다시 시도' : '답변 제출 다시 시도';
+      }
     } finally {
       submitting = false;
       refreshControls();
@@ -261,7 +318,7 @@ function renderSession(session, previousCamera) {
   preview.append(element('small', '카메라는 내 화면에만 표시됩니다.'));
   const restart = restartButton(session);
   refreshControls();
-  show(...(lastFeedback ? [element('p', '직전 답변 피드백 · ' + lastFeedback)] : []),
+  show(...(lastFeedback.length ? [previous] : []),
     question, answers, preview, interviewFooter(action('저장된 결과', () => load('history')), restart));
   releaseDevices = () => { releaseCamera(); releaseAudio(); };
   if (previousCamera) {
@@ -270,28 +327,51 @@ function renderSession(session, previousCamera) {
     video.hidden = false;
     cameraToggle.textContent = '카메라 끄기';
   }
-  question.querySelector('h2').focus();
+  question.querySelector('h2').focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+}
+
+function appendFeedback(parent, parts) {
+  for (const [label, value] of parts) {
+    const block = element(label.endsWith('근거') ? 'blockquote' : 'div', '', { className: 'feedback-block' });
+    block.append(element('strong', label), element('p', value));
+    parent.append(block);
+  }
 }
 
 function resultPage(session, isCurrent = true) {
   const { result } = session;
-  const children = [element('h2', '면접 완료 · 5 / 5', { tabIndex: -1 }),
-    element('p', date(session.created) + ' · ' + (session.profile.role || '직무 미지정')),
-    ...(session.mode === 'practice' ? [element('p', '기본 연습 모드 결과')] : []),
-    element('p', result.summary, { className: 'result-text' })];
-  for (const [label, items] of [['강점', result.strengths], ['개선점', result.improvements]]) {
-    children.push(element('h3', label));
+  const header = element('header', '', { className: 'report-head' });
+  header.append(element('h2', reportTitle, { tabIndex: -1 }),
+    element('p', [date(session.created), session.profile.role || '직무 미지정',
+      session.turns.length + '문항 완료', session.mode === 'practice' ? '기본 연습' : 'AI 면접'].join(' · ')));
+  const grid = element('div', '', { className: 'report-grid' });
+  const sections = reportHeadings.map(title => {
+    const section = element('section');
+    section.append(element('h3', title));
+    grid.append(section);
+    return section;
+  });
+  appendFeedback(sections[0], [['핵심 내용', result.summary]]);
+  [result.strengths, result.improvements].forEach((items, index) => {
     for (const item of items) {
-      children.push(element('p', item.comment), element('blockquote', item.number + '번 답변 · “' + item.quote + '”'));
-      if (item.example) children.push(element('p', '보완 예시 · ' + item.example));
+      const card = element('article');
+      card.append(element('h4', item.title || item.number + '번 답변 평가'));
+      appendFeedback(card, evaluationParts(item, session.turns));
+      sections[index + 1].append(card);
     }
-  }
+  });
+  const tasks = element('ul');
+  for (const task of practiceTasks(result)) tasks.append(element('li', task));
+  sections[3].append(tasks);
   for (const [index, turn] of session.turns.entries()) {
+    if (!turn.feedback) continue;
     const details = element('details');
-    details.append(element('summary', (index + 1) + '번 · ' + turn.question), element('p', turn.answer), element('p', turn.feedback));
-    children.push(details);
+    details.append(element('summary', (index + 1) + '번 질문별 피드백'), element('p', (index + 1) + '번 질문 · ' + turn.question));
+    appendFeedback(details, [...feedbackParts(turn.feedback), [(index + 1) + '번 답변 근거', turn.answer]]);
+    sections[3].append(details);
   }
-  children.push(action('한글 PDF 다운로드', async () => {
+  header.append(action('PDF 다운로드', async () => {
     report('PDF를 만드는 중입니다.');
     const [{ createInterviewPdf }, response] = await Promise.all([
       import('./interview-pdf.js'), fetch(base + 'fonts/NanumGothic-Regular.ttf'),
@@ -306,9 +386,9 @@ function resultPage(session, isCurrent = true) {
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     report('PDF 다운로드를 시작했습니다.');
-  }, true), interviewFooter(action('저장된 결과', () => load('history')),
+  }, true));
+  show(header, grid, interviewFooter(deleteButton(session), action('저장된 결과', () => load('history')),
     isCurrent ? restartButton(session) : action('현재 면접으로 돌아가기', () => load())));
-  show(...children);
   stage.querySelector('h2').focus();
 }
 
