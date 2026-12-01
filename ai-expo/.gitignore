@@ -4,3 +4,4 @@ offline/
 .env*
 !.env.example
 /netlify/functions/catalog.json
+/consultation-evidence/

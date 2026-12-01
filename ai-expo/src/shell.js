@@ -15,9 +15,12 @@ import { companyFor } from './content/personal-guide.js';
 import { robotCharacters, getRobotCharacter } from './robot-characters.js';
 import { createRobotSession } from './robot-session.js';
 import { createBoothPresentation } from './booth-presentation.js';
+import { createConsultationPreparation, createConsultationPreview } from './consultation-preview.js';
+import { consultationProfile, consultationSamples, hasConsultationProfile, insuranceBoothId, requestInsuranceConsultation } from './insurance-consultation.js';
+import './consultation-preview.css';
 import './booth-info-modal.css';
 import { getVisitorType, receptionTicketTypes, resolveVisitorSlides, setVisitorType, visitorTypes } from './visitor-ticket.js';
-import { getVisitorProfile, setVisitorProfile, profileSignature, hasVisitorSelections } from './visitor-profile.js';
+import { getVisitorProfile, setVisitorProfile, profileOptions, profileSignature, hasVisitorSelections } from './visitor-profile.js';
 import { createBoothFavorites, favoriteLimit, canFavoriteFloor } from './booth-favorites.js';
 import { createFavoriteMarkers } from './favorite-markers.js';
 import { createReportDownload } from './report-download.js';
@@ -108,7 +111,7 @@ const specialistButton = button('AI에게 물어보기', () => {
   dialog.showModal();
   scrollToEnd();
 }, { hidden: true, className: 'booth-specialist-open' });
-titleLine.append(specialistButton);
+if (import.meta.env.VITE_BOOTH_SPECIALIST_AVAILABLE === 'true') titleLine.append(specialistButton);
 function syncFavoriteButton() {
   if (!favoriteBooth) return;
   const selected = favorites.has(favoriteFloor, favoriteBooth);
@@ -158,6 +161,8 @@ let panelTrigger;
 let nearbyTravel;
 let travelError = '';
 const boothRevealDelay = 1000;
+const previewSelection = new URLSearchParams(location.search).get('preview');
+const previewSample = import.meta.env.DEV && Object.hasOwn(consultationSamples, previewSelection) ? previewSelection : undefined;
 
 function updateTicketStatus() {
   ticketStatus.textContent = `입장권 · ${admitted ? visitorTypes[getVisitorType()] ?? '미발급' : '미발급'}`;
@@ -308,6 +313,7 @@ function openPanel(title, presentation = false, boothInfo = false) {
   titleText.textContent = title;
   panel.classList.toggle('presentation-dialog', presentation);
   panel.classList.toggle('booth-info-dialog', boothInfo);
+  panel.classList.remove('consultation-dialog');
   closeButton.textContent = boothInfo ? '×' : '닫기';
   closeButton.setAttribute('aria-label', boothInfo ? '팝업 닫기' : '닫기');
   body.replaceChildren();
@@ -329,7 +335,10 @@ panel.addEventListener('close', () => {
     boardedElevator = false;
     world.exitElevator();
   }
-  world.setSeated(null);
+  if (document.body.classList.contains('consultation-seated')) {
+    world.setBoothView(null);
+    document.body.classList.remove('consultation-seated');
+  } else world.setSeated(null);
   world.setActive(true);
   if (admitted && robotSession.current && guideChat?.launcher.hidden) enableCompanion();
   const trigger = panelTrigger;
@@ -462,22 +471,47 @@ async function moveFloor(id) {
   }
 }
 
-function sitAtBooth(booth = portalBooth) {
+function supportsCareerConsultation(booth) {
+  return ['2f', '3f', '4f', '5f'].includes(current.id)
+    && Object.hasOwn(profileOptions.companies, booth.companyId ?? booth.id);
+}
+
+async function sitAtBooth(booth = portalBooth) {
   if (!booth?.interaction || seating || moving || panel.open || welcome.hidden) return;
   seating = true;
   const trigger = document.activeElement === sit ? boothButton : canvas;
   dismissedBooth = booth;
   setPortal(null);
   world.setActive(false);
-  world.setSeated(booth, () => {
-    setTimeout(() => {
-      seating = false;
-      openBooth(booth, trigger);
-    }, boothRevealDelay);
-  });
+  const profile = supportsCareerConsultation(booth) ? getVisitorProfile() : undefined;
+  const sample = profile ? previewSample : undefined;
+  if (!profile || (!sample && !hasConsultationProfile(profile))) {
+    world.setSeated(booth, () => {
+      setTimeout(() => {
+        seating = false;
+        openBooth(booth, trigger);
+      }, boothRevealDelay);
+    });
+    return;
+  }
+  const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 230;
+  try {
+    await fadeTransition(0, 1, duration);
+    world.setBoothView(booth);
+    document.body.classList.add('consultation-seated');
+    await fadeTransition(1, 0, duration);
+  } catch (error) {
+    console.error(error);
+    world.setBoothView(booth);
+    document.body.classList.add('consultation-seated');
+  } finally {
+    elevatorFade.hidden = true;
+    seating = false;
+  }
+  openBooth(booth, trigger, { profile, sample });
 }
 
-function openBooth(booth = nearbyBooth, trigger = document.activeElement) {
+function openBooth(booth = nearbyBooth, trigger = document.activeElement, consultation) {
   if (!booth || panel.open || seating || moving) return;
   if (booth.id === 'reception') {
     dismissedBooth = booth;
@@ -493,6 +527,10 @@ function openBooth(booth = nearbyBooth, trigger = document.activeElement) {
     dismissedBooth = booth;
     showFloorMap(trigger);
     return;
+  }
+  if (!consultation && supportsCareerConsultation(booth)) {
+    const profile = getVisitorProfile();
+    if (hasConsultationProfile(profile)) consultation = { profile };
   }
   dismissedBooth = booth;
   const { slides, content, activity } = booth;
@@ -510,6 +548,30 @@ function openBooth(booth = nearbyBooth, trigger = document.activeElement) {
   favoriteButton.hidden = favoriteStatus.hidden = !favoriteBooth;
   syncFavoriteButton();
   alignFavoriteWithTitle();
+  if (consultation) {
+    panel.classList.add('consultation-dialog');
+    const controller = new AbortController();
+    const context = { ...consultationProfile(consultation.profile, consultation.sample), company: booth.name };
+    panel.addEventListener('close', () => controller.abort(), { once: true });
+    body.append(createConsultationPreparation({
+      signal: controller.signal,
+      context,
+      async prepare({ signal }) {
+        const generated = await requestInsuranceConsultation({ ...consultation, floorId: current.id, boothId: booth.id, signal });
+        return createConsultationPreview({ context, generated });
+      },
+      fallback() {
+        controller.abort();
+        panel.classList.remove('consultation-dialog');
+        document.body.classList.remove('consultation-seated');
+        world.setBoothView(null);
+        body.replaceChildren(boothPresentation(booth, type, resolveVisitorSlides(booth, type), undefined, boothInfo));
+        closeButton.focus();
+      },
+    }));
+    body.querySelector('h3').focus();
+    return;
+  }
   const selectedSlides = resolveVisitorSlides(booth, type);
   if (presentation) {
     body.append(boothPresentation(booth, type, selectedSlides, undefined, boothInfo));

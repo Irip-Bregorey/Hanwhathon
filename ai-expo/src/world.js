@@ -80,6 +80,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach, onAdoption
   chair.visible = false;
   scene.add(chair);
   let seatingAnimation;
+  let boothView;
   let audienceSeat;
   let pendingSeat;
   let elevatorRide;
@@ -263,6 +264,11 @@ export function createWorld(canvas, box, onPosition, onBoothApproach, onAdoption
   }
 
   function updateCamera() {
+    if (boothView) {
+      camera.position.copy(boothView.eye);
+      camera.lookAt(boothView.target);
+      return;
+    }
     const distance = (camera.aspect < 0.8 ? 6.0 : 4.9) * zoom;
     const horizontalDistance = Math.cos(orbitPitch) * distance;
     const offset = 0.85;
@@ -516,10 +522,33 @@ export function createWorld(canvas, box, onPosition, onBoothApproach, onAdoption
       }
       resetSeatPose();
     },
+    setBoothView(booth) {
+      boothView = undefined;
+      avatar.visible = !booth;
+      if (booth) {
+        const { min, max } = booth.interaction.bounds;
+        const { x, z } = avatar.position;
+        const centerX = (min.x + max.x) / 2;
+        const centerZ = (min.z + max.z) / 2;
+        const sideX = x < min.x ? min.x - .52 : x > max.x ? max.x + .52 : undefined;
+        const sideZ = z < min.z ? min.z - .52 : z > max.z ? max.z + .52 : undefined;
+        const alongX = sideX !== undefined && (sideZ === undefined || Math.abs(x - sideX) < Math.abs(z - sideZ));
+        const eyeX = alongX ? sideX : centerX;
+        const eyeZ = alongX ? centerZ : sideZ ?? max.z + .52;
+        const height = walkHeight(eyeZ);
+        boothView = {
+          eye: new THREE.Vector3(eyeX, height + 1.28, eyeZ),
+          target: new THREE.Vector3(centerX, height + 1.28 + .12, centerZ),
+        };
+      }
+      updateCamera();
+    },
     setRoom(next, arriving, entry) {
       clearRoute();
       hoverTarget(null);
       seatingAnimation = null;
+      boothView = undefined;
+      avatar.visible = true;
       audienceSeat = null;
       chair.visible = false;
       elevatorRide = null;
