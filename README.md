@@ -23,7 +23,7 @@ Hanwha Playground의 벤슨 아이스크림 카페에서 컵이나 콘에 최대
 
 시타 결과에 따라 전광판에서 홈런송 또는 아웃송이 재생됩니다. 개발팀이 촬영한 영상은 `ai-expo/public/floors/1f/eagles-results/home-run.mp4`와 `out.mp4`에 같은 이름으로 교체하세요. 예시 파일과 같은 7초 길이의 16:9 MP4를 사용합니다.
 
-사원증 포토부스는 Hanwha Playground의 뒤쪽 벽에 있습니다. 플레이그라운드 동쪽으로 걸으면 성 디도 채플을 관람할 수 있습니다. [한화기념관 성 디도 채플](https://www.hanwhahistoricalmuseum.co.kr/kor/information/index.do?scrollMoveTargetSection=tituschaple)
+사원증 포토부스는 Hanwha Playground 남쪽 벽에 있습니다. 플레이그라운드 동쪽으로 걸으면 성 디도 채플을 관람할 수 있습니다. [한화기념관 성 디도 채플](https://www.hanwhahistoricalmuseum.co.kr/kor/information/index.do?scrollMoveTargetSection=tituschaple)
 
 Codex에는 “난 3층 담당이야. A·B·C 회사 부스를 만들고 각 부스에서 아래 내용을 보여줘”처럼 요청하면 됩니다. 층별 부스 데이터와 개발 규칙은 [AGENTS.md](AGENTS.md)에 있습니다.
 
