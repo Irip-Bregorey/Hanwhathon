@@ -1,0 +1,1044 @@
+{
+  "schemaVersion": 1,
+  "revision": "2026-12-01.1",
+  "booth": {
+    "floorId": "4f",
+    "boothId": "hanwha-life-financial-service",
+    "company": "한화생명금융서비스"
+  },
+  "topics": {
+    "company": "회사 소개",
+    "business": "사업 분야",
+    "roles": "직무와 실제 업무",
+    "employee_voice": "현업의 목소리",
+    "skills": "업무 역량",
+    "trends": "직무 관련 트렌드"
+  },
+  "roles": {
+    "sales-marketing": {
+      "label": "영업마케팅·현장 운영",
+      "aliases": [
+        "영업관리",
+        "영업전략",
+        "지점 운영",
+        "영업현장 Staff"
+      ]
+    },
+    "financial-planner": {
+      "label": "FP·보험 상담",
+      "aliases": [
+        "재무설계사",
+        "보험설계사",
+        "보장분석",
+        "고객 상담"
+      ]
+    },
+    "sales-education": {
+      "label": "FP 교육·육성 지원",
+      "aliases": [
+        "영업교육",
+        "설계사 육성",
+        "코칭",
+        "교육기획"
+      ]
+    },
+    "business-support": {
+      "label": "경영지원·경영기획",
+      "aliases": [
+        "경영관리",
+        "경영지표",
+        "프로세스 개선",
+        "보고"
+      ]
+    },
+    "digital-sales": {
+      "label": "디지털 영업 지원",
+      "aliases": [
+        "오렌지트리",
+        "오렌지터치",
+        "영업 플랫폼",
+        "고객관리 시스템"
+      ]
+    },
+    "consumer-protection": {
+      "label": "금융소비자보호·준법",
+      "aliases": [
+        "완전판매",
+        "광고 심의",
+        "민원",
+        "내부통제"
+      ]
+    },
+    "sales-operations": {
+      "label": "영업 운영·정산 이해",
+      "aliases": [
+        "수수료 운영",
+        "판매 과정",
+        "정산",
+        "거래 지원"
+      ]
+    }
+  },
+  "businesses": {
+    "ga-distribution": "법인보험대리점·보험 판매",
+    "customer-consulting": "FP 상담·고객 관리",
+    "sales-enablement": "현장 영업 지원·교육",
+    "digital-distribution": "디지털 영업 플랫폼",
+    "consumer-protection": "금융소비자보호·판매 품질",
+    "sales-governance": "영업 운영·수수료 체계"
+  },
+  "sources": [
+    {
+      "id": "group",
+      "publisher": "한화그룹",
+      "title": "Hanwha Life Financial Services 계열사 소개",
+      "url": "https://www.hanwha.com/companies/hanwha-life-financial-services.do",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "greeting",
+      "publisher": "한화생명금융서비스",
+      "title": "회사 소개·인사말",
+      "url": "https://www.hanwhalifefs.com/company/greeting",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "recruit26",
+      "publisher": "한화생명금융서비스 2026 채용 사이트",
+      "title": "2026 신입사원 채용 직무 안내",
+      "url": "https://recruit-hwlifefs.co.kr/",
+      "type": "archived_company_document",
+      "published": "2026",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "fp",
+      "publisher": "한화생명금융서비스",
+      "title": "FP 소개",
+      "url": "https://www.hanwhalifefs.com/recruit/fp",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "fp-registration",
+      "publisher": "한화생명금융서비스",
+      "title": "FP 지원·등록 안내",
+      "url": "https://www.hanwhalifefs.com/recruit/fpApply",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "fp-training",
+      "publisher": "한화생명금융서비스",
+      "title": "FP 육성 프로그램",
+      "url": "https://www.hanwhalifefs.com/recruit/fpProgram01",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "fp-support",
+      "publisher": "한화생명금융서비스",
+      "title": "FP 영업지원 프로그램",
+      "url": "https://www.hanwhalifefs.com/recruit/fpProgram02",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "internal-controls",
+      "publisher": "한화생명금융서비스",
+      "title": "금융소비자보호 내부통제기준",
+      "url": "https://www.hanwhalifefs.com/static/download/Financial_Consumer_Protection_Internal_Control_Standards.pdf",
+      "type": "company_policy",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "complaints",
+      "publisher": "한화생명금융서비스",
+      "title": "민원접수 업무 안내",
+      "url": "https://www.hanwhalifefs.com/consumer/consumerLaw",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "lookup",
+      "publisher": "한화생명금융서비스",
+      "title": "보험모집종사자 조회 안내",
+      "url": "https://www.hanwhalifefs.com/consumer/consumerCheck",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "trust2026",
+      "publisher": "한화그룹",
+      "title": "한화생명금융서비스 고객신뢰경영 선포",
+      "url": "https://www.hanwha.co.kr/newsroom/media_center/news/news_view.do?seq=15573",
+      "type": "company_news",
+      "published": "2026-04-02",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "fsc-commission",
+      "publisher": "금융위원회",
+      "title": "보험 판매수수료 제도개선 7월 시행 안내",
+      "url": "https://fsc.go.kr/no010101/87217",
+      "type": "regulator",
+      "published": "2026-06-30",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "aplus-filing",
+      "publisher": "에이플러스에셋어드바이저 제출 · 한국거래소 KIND",
+      "title": "2025년 사업보고서",
+      "url": "https://kind.krx.co.kr/external/2026/03/23/002335/20260323009858/11011.htm",
+      "type": "peer_company",
+      "published": "2026-03-23",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "aplus-education",
+      "publisher": "에이플러스에셋어드바이저",
+      "title": "영업지원시스템",
+      "url": "https://www.aplusga.com/APA/FP/sales_system.do",
+      "type": "peer_company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "inca-filing",
+      "publisher": "인카금융서비스 제출 · 한국거래소 KIND",
+      "title": "2025년 사업보고서",
+      "url": "https://kind.krx.co.kr/external/2026/03/20/001889/20260320006581/11011.htm",
+      "type": "peer_company",
+      "published": "2026-03-20",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "video-briefing",
+      "publisher": "한화생명금융서비스 채용 사이트 연결 영상",
+      "title": "2026 신입사원 온라인 채용설명회",
+      "url": "https://www.youtube.com/watch?v=QgS7Vt4kyfY",
+      "type": "company_interview",
+      "published": "2026",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "video-branch",
+      "publisher": "한화생명금융서비스 공식 채널",
+      "title": "Leader Track EP1. 갈현지점장 편",
+      "url": "https://www.youtube.com/watch?v=WVf6j87yIPc",
+      "type": "company_interview",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "video-commission",
+      "publisher": "한화생명금융서비스 공식 채널",
+      "title": "수수료운영팀 직무 영상",
+      "url": "https://www.youtube.com/watch?v=w0nhK7t-UhM",
+      "type": "company_interview",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "videos-team",
+      "publisher": "한화생명금융서비스 공식 채널",
+      "title": "2026 채용 및 조직별 업무 영상 목록",
+      "url": "https://www.youtube.com/channel/UCscWLgJsbW6FAk8qRL-3rmg",
+      "type": "company_interview",
+      "checkedOn": "2026-12-01"
+    }
+  ],
+  "cards": [
+    {
+      "id": "company-origin",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [],
+      "businessIds": [],
+      "scope": "company_fact",
+      "sourceId": "greeting",
+      "locator": "회사 소개 / 인사말",
+      "question": "한화생명금융서비스는 언제 어떤 배경에서 생겼나요?",
+      "fact": "한화생명 개인영업부문이 분리되면서 2021년 4월 보험 판매 전문회사로 출범했다."
+    },
+    {
+      "id": "ga-position",
+      "topics": [
+        "company",
+        "business"
+      ],
+      "roleIds": [
+        "sales-marketing",
+        "financial-planner"
+      ],
+      "businessIds": [
+        "ga-distribution"
+      ],
+      "scope": "company_fact",
+      "sourceId": "group",
+      "locator": "Our expertise 및 사업 소개",
+      "question": "한화생명과 한화생명금융서비스는 사업에서 어떤 차이가 있나요?",
+      "fact": "한화생명금융서비스의 공개 사업 범위는 보험대리점업이다. 여러 생명보험사·손해보험사의 상품을 판매하는 유통 역할을 한다."
+    },
+    {
+      "id": "ga-comparison",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "financial-planner",
+        "sales-marketing"
+      ],
+      "businessIds": [
+        "ga-distribution",
+        "customer-consulting"
+      ],
+      "scope": "company_fact",
+      "sourceId": "group",
+      "locator": "제휴 보험사 및 고객 상담 단락",
+      "question": "여러 보험사의 상품을 비교할 때 무엇을 보나요?",
+      "fact": "그룹 소개는 보장 범위, 보장 기간, 보험료를 비교 요소로 들고 고객의 생애 단계와 재정 상황을 고려한다고 설명한다."
+    },
+    {
+      "id": "company-consumer-priority",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [
+        "consumer-protection"
+      ],
+      "businessIds": [
+        "consumer-protection"
+      ],
+      "scope": "company_fact",
+      "sourceId": "greeting",
+      "locator": "회사 소개 / 인사말",
+      "question": "판매 전문회사는 고객 보호를 어떻게 설명하나요?",
+      "fact": "회사 인사말은 완전판매, 소비자보호와 개인정보보호를 내부통제와 연결해 설명한다."
+    },
+    {
+      "id": "consulting-work",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "financial-planner"
+      ],
+      "businessIds": [
+        "customer-consulting",
+        "ga-distribution"
+      ],
+      "scope": "company_fact",
+      "sourceId": "fp",
+      "locator": "FP 주요업무 / 보장 컨설팅",
+      "question": "FP의 보장 상담은 어떤 내용을 다루나요?",
+      "fact": "공식 FP 안내는 가입 현황과 보장 상태 파악, 은퇴설계 관련 상담을 보장 상담의 예로 제시한다."
+    },
+    {
+      "id": "consulting-scope",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "financial-planner"
+      ],
+      "businessIds": [
+        "customer-consulting"
+      ],
+      "scope": "company_fact",
+      "sourceId": "fp",
+      "locator": "FP 주요업무 / 자산·사업자 컨설팅",
+      "question": "FP 안내에는 개인 외에 어떤 고객도 나오나요?",
+      "fact": "공식 안내에는 개인 가계의 재무 상담 외에 개인사업자와 법인의 퇴직·자산 관련 상담 범위도 제시돼 있다. 구체적인 투자·세무 판단은 다루지 않는다."
+    },
+    {
+      "id": "fp-comparison-skill",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "financial-planner"
+      ],
+      "businessIds": [
+        "customer-consulting"
+      ],
+      "scope": "company_fact",
+      "sourceId": "group",
+      "locator": "보험 비교 및 고객 상황 단락",
+      "question": "보험 상담에 어떤 설명 역량이 필요한가요?",
+      "fact": "고객의 상황을 듣고 보장·기간·보험료 비교 기준을 이해하기 쉬운 언어로 설명하는 데 연결되는 공개 사업 사례다."
+    },
+    {
+      "id": "fp-registration-steps",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "financial-planner"
+      ],
+      "businessIds": [
+        "customer-consulting"
+      ],
+      "scope": "company_fact",
+      "sourceId": "fp-registration",
+      "locator": "FP 지원/등록 / 단계 안내",
+      "question": "FP 지원 경로는 어떻게 확인하나요?",
+      "fact": "회사 FP 페이지의 지원 안내는 지점 확인, 전화 인터뷰, 직무 설명회, 면접 및 교육 순서를 제시한다. 직원 신입사원 채용은 별도 안내를 확인한다."
+    },
+    {
+      "id": "campus-roles",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [
+        "sales-marketing",
+        "business-support"
+      ],
+      "businessIds": [
+        "sales-enablement",
+        "sales-governance"
+      ],
+      "scope": "historical_recruitment",
+      "sourceId": "recruit26",
+      "locator": "채용 부문 / 영업마케팅·경영지원",
+      "question": "직원 채용 안내에서 소개된 직무는 무엇인가요?",
+      "fact": "2026 채용 사이트에 영업마케팅과 경영지원 직무 설명이 게시돼 있다. 회차와 직무별 현재 모집 여부를 의미하지 않는다."
+    },
+    {
+      "id": "sales-activities",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "sales-marketing",
+        "sales-operations"
+      ],
+      "businessIds": [
+        "sales-enablement",
+        "ga-distribution"
+      ],
+      "scope": "archived_role",
+      "sourceId": "recruit26",
+      "locator": "영업마케팅 / 주요 업무",
+      "question": "직원 영업마케팅에서 현장과 어떻게 일하나요?",
+      "fact": "공개 채용 안내는 FP 활동과 육성 지원, 영업전략 실행, 보험고객 관리 지원을 업무로 소개한다."
+    },
+    {
+      "id": "sales-customer",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "sales-marketing"
+      ],
+      "businessIds": [
+        "sales-enablement",
+        "customer-consulting"
+      ],
+      "scope": "archived_role",
+      "sourceId": "recruit26",
+      "locator": "영업마케팅 / 우대 사항",
+      "question": "영업마케팅 준비에서 어떤 경험을 연결할 수 있나요?",
+      "fact": "2026 안내에는 고객과의 직접 소통, 현장 문제를 해결한 경험, 보험·재무·금융에 대한 이해가 우대 예시로 적혀 있다."
+    },
+    {
+      "id": "sales-growth",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "sales-marketing"
+      ],
+      "businessIds": [
+        "sales-enablement"
+      ],
+      "scope": "archived_role",
+      "sourceId": "recruit26",
+      "locator": "영업마케팅 / 커리어 전망",
+      "question": "영업마케팅 입사 뒤 지점장 역할로 이어지나요?",
+      "fact": "2026 안내는 현장 스태프로 경험을 쌓은 뒤 지점장 역할로 성장할 수 있는 경로를 예로 든다. 발탁과 배치는 개인별로 달라진다."
+    },
+    {
+      "id": "education-staff",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "sales-education"
+      ],
+      "businessIds": [
+        "sales-enablement"
+      ],
+      "scope": "archived_role",
+      "sourceId": "recruit26",
+      "locator": "영업마케팅 / 주요 업무",
+      "question": "FP 교육은 직원 직무와 어떤 관계가 있나요?",
+      "fact": "2026 영업마케팅 소개는 FP 교육과 육성 지원을 여러 담당 업무 중 하나로 제시한다. 이 자료는 별도 교육직 채용 여부를 말하지 않는다."
+    },
+    {
+      "id": "education-planning",
+      "topics": [
+        "business",
+        "skills"
+      ],
+      "roleIds": [
+        "sales-education",
+        "financial-planner"
+      ],
+      "businessIds": [
+        "sales-enablement",
+        "customer-consulting"
+      ],
+      "scope": "company_fact",
+      "sourceId": "fp-training",
+      "locator": "FP 육성 교육 프로그램 소개",
+      "question": "FP 육성이 어떤 상담 역량과 연결되나요?",
+      "fact": "회사 페이지는 재무설계와 컨설팅을 함께 익히는 FP 교육을 양성 프로그램으로 안내한다."
+    },
+    {
+      "id": "education-mobile",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "sales-education",
+        "digital-sales"
+      ],
+      "businessIds": [
+        "sales-enablement",
+        "digital-distribution"
+      ],
+      "scope": "company_fact",
+      "sourceId": "fp-support",
+      "locator": "영업 지원 프로그램 / 모바일 안내",
+      "question": "현장 학습에 디지털 지원이 어떻게 쓰이나요?",
+      "fact": "회사 페이지는 스마트폰에서 고객관리, 계약 조회, 활동 지원, 온라인 교육에 접근할 수 있다고 설명한다."
+    },
+    {
+      "id": "management-plan",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "business-support"
+      ],
+      "businessIds": [
+        "sales-governance"
+      ],
+      "scope": "archived_role",
+      "sourceId": "recruit26",
+      "locator": "경영지원 / 주요 업무",
+      "question": "직원 경영지원은 어떤 일을 하나요?",
+      "fact": "경영관리와 기획, 지원 부서 업무 과정 개선, 경영지표 분석·보고를 맡는 것으로 소개된다."
+    },
+    {
+      "id": "management-artifacts",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "business-support"
+      ],
+      "businessIds": [
+        "sales-governance"
+      ],
+      "scope": "archived_role",
+      "sourceId": "recruit26",
+      "locator": "경영지원 / 우대 사항",
+      "question": "경영지원에서 숫자를 읽는 일이 왜 중요하나요?",
+      "fact": "2026 안내는 데이터 분석과 보고서 작성, 소통을 우대 예시로 제시한다. 지표를 읽고 변경 제안을 전달하는 역량과 연결된다."
+    },
+    {
+      "id": "digital-orange-tree",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "digital-sales",
+        "sales-operations"
+      ],
+      "businessIds": [
+        "digital-distribution",
+        "ga-distribution"
+      ],
+      "scope": "company_fact",
+      "sourceId": "group",
+      "locator": "Orange Tree 및 판매 시스템 연결 단락",
+      "question": "오렌지트리는 어떤 문제를 해결하려고 만들어졌나요?",
+      "fact": "그룹은 여러 제휴 보험사의 영업 시스템을 잇는 통합 지원 환경의 사례로 오렌지트리를 소개한다."
+    },
+    {
+      "id": "digital-orange-touch",
+      "topics": [
+        "business",
+        "trends"
+      ],
+      "roleIds": [
+        "digital-sales",
+        "financial-planner"
+      ],
+      "businessIds": [
+        "digital-distribution",
+        "customer-consulting"
+      ],
+      "scope": "company_fact",
+      "sourceId": "group",
+      "locator": "Orange Touch 단락",
+      "question": "오렌지터치는 어떤 업무와 가까운가요?",
+      "fact": "그룹 안내는 오렌지터치를 고객관리 플랫폼으로 소개한다. 실제 화면 기능과 조직별 담당 개발 범위는 이 자료에서 확인되지 않는다."
+    },
+    {
+      "id": "digital-process-skill",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "digital-sales",
+        "sales-operations"
+      ],
+      "businessIds": [
+        "digital-distribution",
+        "sales-enablement"
+      ],
+      "scope": "company_fact",
+      "sourceId": "fp-support",
+      "locator": "모바일 영업 지원 안내",
+      "question": "디지털 영업 지원에서 어떤 사용자 흐름을 살펴볼 수 있나요?",
+      "fact": "공개 안내에 나온 계약 조회, 고객 관리, 온라인 교육을 기능별로 묶어 현장 사용자의 업무 흐름을 이해할 수 있다."
+    },
+    {
+      "id": "control-owner",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "consumer-protection",
+        "business-support"
+      ],
+      "businessIds": [
+        "consumer-protection",
+        "sales-governance"
+      ],
+      "scope": "company_fact",
+      "sourceId": "internal-controls",
+      "locator": "제11조 금융소비자보호 총괄기관",
+      "question": "소비자보호 전담 기능은 판매 현장과 어떻게 연결되나요?",
+      "fact": "공개 기준은 판매 기능과 독립한 소비자보호 업무에 교육, 판매 후 모니터링, 민원 현황 관리가 포함된다고 제시한다."
+    },
+    {
+      "id": "control-policy",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "consumer-protection",
+        "sales-marketing"
+      ],
+      "businessIds": [
+        "consumer-protection",
+        "ga-distribution"
+      ],
+      "scope": "company_fact",
+      "sourceId": "internal-controls",
+      "locator": "제16조 판매 정책 사전협의",
+      "question": "마케팅 정책을 바꿀 때 소비자보호 검토가 필요한 이유는 무엇인가요?",
+      "fact": "공개 기준은 판매준칙 변경이나 주요 마케팅 정책을 세우거나 바꾸는 과정에서 소비자보호 총괄기관과 사전 협의하도록 설명한다."
+    },
+    {
+      "id": "control-before",
+      "topics": [
+        "business",
+        "skills"
+      ],
+      "roleIds": [
+        "consumer-protection",
+        "sales-education"
+      ],
+      "businessIds": [
+        "consumer-protection",
+        "sales-enablement"
+      ],
+      "scope": "company_fact",
+      "sourceId": "internal-controls",
+      "locator": "제17조 제1항 제1호 판매 전 관리",
+      "question": "판매 전에 무엇을 점검하도록 하나요?",
+      "fact": "공개 기준에는 판매자 교육, 단계별 점검, 중요 위험 정보를 고객이 확인하는 절차를 운영하도록 제시돼 있다."
+    },
+    {
+      "id": "control-after",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "consumer-protection",
+        "sales-operations"
+      ],
+      "businessIds": [
+        "consumer-protection",
+        "customer-consulting"
+      ],
+      "scope": "company_fact",
+      "sourceId": "internal-controls",
+      "locator": "제17조 제1항 제2호 및 제2항",
+      "question": "판매가 끝난 뒤 품질 관리는 어떤 질문을 하나요?",
+      "fact": "문서는 고객이 거래를 정확히 이해했는지 확인하고, 불만 원인을 분석해 관련 부서와 개선하는 절차를 제시한다."
+    },
+    {
+      "id": "control-ads",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "consumer-protection",
+        "sales-marketing"
+      ],
+      "businessIds": [
+        "consumer-protection",
+        "ga-distribution"
+      ],
+      "scope": "company_fact",
+      "sourceId": "internal-controls",
+      "locator": "제19조 광고물 제작 및 내부심의",
+      "question": "보험 광고 문구는 어떤 관점에서 검토하나요?",
+      "fact": "공개 기준에는 고객 오해를 줄이도록 설명하고, 필요한 사전 확인과 심의 절차를 거치도록 적혀 있다."
+    },
+    {
+      "id": "control-education",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "consumer-protection",
+        "sales-education"
+      ],
+      "businessIds": [
+        "consumer-protection",
+        "sales-enablement"
+      ],
+      "scope": "company_fact",
+      "sourceId": "internal-controls",
+      "locator": "제22조 금융소비자 보호 관련 교육",
+      "question": "소비자보호와 영업 교육은 어떻게 만날 수 있나요?",
+      "fact": "회사가 공개한 기준은 임직원 등을 대상으로 소비자보호 관련 교육을 정기 또는 수시로 실시하는 항목을 둔다."
+    },
+    {
+      "id": "complaint-fp",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "consumer-protection",
+        "financial-planner"
+      ],
+      "businessIds": [
+        "consumer-protection",
+        "customer-consulting"
+      ],
+      "scope": "company_fact",
+      "sourceId": "complaints",
+      "locator": "판매전문회사 민원 안내",
+      "question": "FP 관련 민원과 보험계약 민원은 어떻게 구별하나요?",
+      "fact": "회사 안내는 판매 전문회사가 처리하는 FP 관련 민원과 가입 보험사에 이관될 수 있는 사안을 구별해 확인하도록 설명한다."
+    },
+    {
+      "id": "consumer-verification",
+      "topics": [
+        "business",
+        "skills"
+      ],
+      "roleIds": [
+        "consumer-protection",
+        "financial-planner"
+      ],
+      "businessIds": [
+        "consumer-protection",
+        "customer-consulting"
+      ],
+      "scope": "company_fact",
+      "sourceId": "lookup",
+      "locator": "e-클린보험서비스 안내",
+      "question": "고객은 모집종사자 정보를 어디서 확인할 수 있나요?",
+      "fact": "회사는 모집종사자의 경력, 제재 이력 등을 확인할 수 있는 e-클린보험서비스를 연결한다."
+    },
+    {
+      "id": "trust-declaration",
+      "topics": [
+        "trends"
+      ],
+      "roleIds": [
+        "consumer-protection",
+        "sales-marketing",
+        "business-support"
+      ],
+      "businessIds": [
+        "consumer-protection",
+        "sales-governance"
+      ],
+      "scope": "company_fact",
+      "sourceId": "trust2026",
+      "locator": "출범 5주년 고객신뢰경영 선포식",
+      "question": "회사가 공개한 최근 소비자보호 방향은 무엇인가요?",
+      "fact": "한화그룹의 2026년 4월 보도자료는 한화생명금융서비스가 고객신뢰경영을 선포하며 내부통제와 건전한 영업 문화를 강조했다고 전한다."
+    },
+    {
+      "id": "industry-explanation",
+      "topics": [
+        "trends",
+        "skills"
+      ],
+      "roleIds": [
+        "consumer-protection",
+        "financial-planner",
+        "digital-sales"
+      ],
+      "businessIds": [
+        "consumer-protection",
+        "ga-distribution"
+      ],
+      "scope": "industry_update",
+      "sourceId": "fsc-commission",
+      "locator": "대형 GA의 유사상품 비교·설명 강화",
+      "question": "대형 GA의 비교·설명 자료에 어떤 정보가 강화됐나요?",
+      "fact": "금융위의 2026년 6월 발표에는 7월부터 적용되는 대형 GA 비교·설명 강화와 수수료 등급·순위, 추천 사유 추가 안내가 담겨 있다."
+    },
+    {
+      "id": "industry-commission-cap",
+      "topics": [
+        "trends",
+        "skills"
+      ],
+      "roleIds": [
+        "sales-operations",
+        "business-support"
+      ],
+      "businessIds": [
+        "sales-governance"
+      ],
+      "scope": "industry_update",
+      "sourceId": "fsc-commission",
+      "locator": "1,200%룰 확대 적용",
+      "question": "GA 영업 운영에서 판매수수료 규정을 왜 살펴야 하나요?",
+      "fact": "금융위는 2026년 7월부터 GA가 소속 설계사에게 지급하는 초년도 모집수수료에도 지급 한도를 적용한다고 안내했다."
+    },
+    {
+      "id": "industry-installment",
+      "topics": [
+        "trends"
+      ],
+      "roleIds": [
+        "sales-operations",
+        "business-support",
+        "sales-marketing"
+      ],
+      "businessIds": [
+        "sales-governance",
+        "ga-distribution"
+      ],
+      "scope": "industry_update",
+      "sourceId": "fsc-commission",
+      "locator": "단계적 시행 및 향후 계획",
+      "question": "판매수수료 분급은 어떻게 소개되나요?",
+      "fact": "금융위의 2026년 6월 발표는 판매수수료 분급을 2027년 1월 예정 단계로 소개한다. 개별 회사 지급 조건이나 추가 변경은 별도 확인이 필요하다."
+    },
+    {
+      "id": "peer-aplus-commission",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "sales-operations",
+        "business-support"
+      ],
+      "businessIds": [
+        "sales-governance",
+        "ga-distribution"
+      ],
+      "scope": "peer_example",
+      "sourceId": "aplus-filing",
+      "locator": "회사의 개요 / 주요사업",
+      "question": "독립 GA의 판매 사업은 공개 공시에 어떻게 나와 있나요?",
+      "fact": "에이플러스에셋 사업보고서는 보험사로부터 위탁받은 상품을 설계사를 통해 판매하며 제휴사의 상품을 고객 관점에서 비교하는 모델을 소개한다."
+    },
+    {
+      "id": "peer-aplus-education",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "sales-education",
+        "sales-marketing"
+      ],
+      "businessIds": [
+        "sales-enablement"
+      ],
+      "scope": "peer_example",
+      "sourceId": "aplus-education",
+      "locator": "TFA 교육 시스템",
+      "question": "다른 GA는 설계사 교육을 어떻게 구성하나요?",
+      "fact": "에이플러스에셋은 설계사 교육을 단계별로 안내하고, 실무 상담 표현과 기존 보장 검토를 다루는 교육 사례를 제시한다."
+    },
+    {
+      "id": "peer-inca-platform",
+      "topics": [
+        "roles",
+        "trends"
+      ],
+      "roleIds": [
+        "digital-sales",
+        "sales-education",
+        "consumer-protection"
+      ],
+      "businessIds": [
+        "digital-distribution",
+        "sales-enablement"
+      ],
+      "scope": "peer_example",
+      "sourceId": "inca-filing",
+      "locator": "사업의 내용 / 사업의 개요",
+      "question": "다른 GA에서도 기술과 교육을 함께 운영하나요?",
+      "fact": "인카금융서비스 2025 사업보고서는 여러 보험사 상품 비교를 지원하며 정보시스템, 위험관리 시스템, 설계사 교육 체계를 함께 개발한다고 설명한다."
+    },
+    {
+      "id": "voice-briefing",
+      "topics": [
+        "employee_voice"
+      ],
+      "roleIds": [
+        "sales-marketing",
+        "business-support"
+      ],
+      "businessIds": [],
+      "scope": "source_pointer",
+      "sourceId": "video-briefing",
+      "locator": "2026 채용 사이트 / 온라인 채용설명회 다시보기",
+      "question": "회사와 직무 소개를 어디서 들을 수 있나요?",
+      "fact": "공식 채용 사이트에서 다시보기 링크를 확인했다. 직접 확인 가능한 발언 내용은 수집하지 않았다."
+    },
+    {
+      "id": "voice-branch",
+      "topics": [
+        "employee_voice"
+      ],
+      "roleIds": [
+        "sales-marketing",
+        "sales-education"
+      ],
+      "businessIds": [
+        "sales-enablement"
+      ],
+      "scope": "source_pointer",
+      "sourceId": "video-branch",
+      "locator": "영상 제목 / Leader Track EP1",
+      "question": "지점 운영에 관한 공개 직무 영상이 있나요?",
+      "fact": "공식 채널의 지점장 편을 열람할 수 있다. 제목으로 확인되는 출연 직무만 안내한다."
+    },
+    {
+      "id": "voice-commission",
+      "topics": [
+        "employee_voice"
+      ],
+      "roleIds": [
+        "sales-operations"
+      ],
+      "businessIds": [
+        "sales-governance"
+      ],
+      "scope": "source_pointer",
+      "sourceId": "video-commission",
+      "locator": "영상 제목 / 수수료운영팀",
+      "question": "수수료 운영팀 공개 자료는 어디 있나요?",
+      "fact": "공식 채널에 수수료운영팀 구성원이 소개되는 영상이 있다. 영상 제목은 정산을 다루지만 일과나 실제 산식은 확인되지 않았다."
+    },
+    {
+      "id": "voice-training",
+      "topics": [
+        "employee_voice"
+      ],
+      "roleIds": [
+        "sales-education",
+        "business-support"
+      ],
+      "businessIds": [
+        "sales-enablement"
+      ],
+      "scope": "source_pointer",
+      "sourceId": "videos-team",
+      "locator": "2026 채용 재생 목록 / Leader Track EP3·EP4",
+      "question": "사업지원·영업교육 경로를 어디서 찾아볼 수 있나요?",
+      "fact": "공식 채널 목록에서 사업지원팀과 영업교육팀이 등장하는 영상을 확인했다. 사례 발언이나 배치 규칙은 단정하지 않는다."
+    }
+  ],
+  "exercises": [
+    {
+      "roleId": "sales-marketing",
+      "businessId": "sales-enablement",
+      "level": "beginner",
+      "brief": "가상 지점의 교육 참석·활동 건수·고객 요청을 묶어, 개선할 문제 하나와 확인 지표 하나를 적은 현장 지원 메모를 만든다."
+    },
+    {
+      "roleId": "sales-marketing",
+      "businessId": "ga-distribution",
+      "level": "experienced",
+      "brief": "실제로 맡았던 현장 운영 또는 프로젝트 하나를 골라 문제·관찰 지표·이해관계자·개선 제안 순서로 1쪽 영업지원 제안서를 작성한다."
+    },
+    {
+      "roleId": "financial-planner",
+      "businessId": "customer-consulting",
+      "level": "beginner",
+      "brief": "합성 상담 사례에서 상담 목표, 이미 아는 것, 확인할 정보, 비교 기준을 구분한 첫 상담 질문표를 만든다. 보험 상품은 추천하지 않는다."
+    },
+    {
+      "roleId": "sales-education",
+      "businessId": "sales-enablement",
+      "level": "beginner",
+      "brief": "신입 FP가 공개 비교자료를 이해하도록 학습 목표, 10분 설명 순서, 이해도 확인 문항을 담은 가상 교육안을 만든다."
+    },
+    {
+      "roleId": "business-support",
+      "businessId": "sales-governance",
+      "level": "beginner",
+      "brief": "가상 지점 지표의 정의와 자료 누락을 점검하고 현황, 이상 신호, 추가 확인을 구분한 1쪽 지표 보고서를 작성한다."
+    },
+    {
+      "roleId": "digital-sales",
+      "businessId": "digital-distribution",
+      "level": "beginner",
+      "brief": "가상 FP 업무에서 고객관리, 계약 조회, 교육 이용의 흐름을 그린 뒤 가장 많이 반복되는 단계 한 곳의 개선안을 와이어프레임으로 만든다."
+    },
+    {
+      "roleId": "consumer-protection",
+      "businessId": "consumer-protection",
+      "level": "beginner",
+      "brief": "가상의 상품 안내문에서 오해가 생길 수 있는 표현과 추가 설명이 필요한 항목을 찾아, 원문 확인 위치를 포함한 문구 점검표를 만든다."
+    },
+    {
+      "roleId": "sales-operations",
+      "businessId": "sales-governance",
+      "level": "experienced",
+      "brief": "자신이 해본 검증 또는 운영 업무를 골라 실제 고객정보 없이 점검 기준과 예외 처리 흐름을 가상 정산 검토표로 재구성한다."
+    }
+  ],
+  "scopeNotes": {
+    "company_fact": "공개 회사 자료에 기재된 사업·정책 범위. 실무 배치, 구체적인 상품 조건과 규정 해석을 단정하지 않는다.",
+    "archived_role": "2026 채용 사이트의 공개 직무 예시. 현재 모집 여부와 개인의 배치·자격 요건은 따로 확인한다.",
+    "historical_recruitment": "과거 회차 채용 안내. 현재 채용 또는 고용 조건 근거로 사용하지 않는다.",
+    "peer_example": "표기한 경쟁 GA의 사례. 한화생명금융서비스에 그대로 적용하지 않는다.",
+    "industry_update": "당국 발표 기준의 금융업권 정보. 회사별 적용 방식이나 지급 기준을 추정하지 않는다.",
+    "source_pointer": "공식 영상 제목·연결과 해당 출연 조직을 확인한 범위. 인용이나 업무 사실 생성에 사용하지 않는다."
+  },
+  "coverageNotes": [
+    "2026 채용 사이트에 직무 안내가 있는 직원 경로와 FP 지원·등록 경로를 구별한다.",
+    "일곱 직무군은 부스 탐색을 위한 분류다. 디지털·교육·정산은 공개 사업 및 활동 사례와 연결하며 독립된 신입 모집이나 확정 배치를 뜻하지 않는다.",
+    "공식 직무 영상은 열람 안내다. 직접 검증한 발언과 내부 업무 세부사항은 아직 없다.",
+    "제도 자료는 발표일과 적용 시기를 기록한 업권 사례다. 상품 추천, 자격 판단, 개인 금융·법률 조언에 사용하지 않는다."
+  ]
+}

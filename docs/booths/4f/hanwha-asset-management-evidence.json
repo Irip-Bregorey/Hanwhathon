@@ -1,0 +1,958 @@
+{
+  "schemaVersion": 1,
+  "revision": "2026-12-01.2",
+  "booth": {
+    "floorId": "4f",
+    "boothId": "hanwha-asset-management",
+    "company": "한화자산운용"
+  },
+  "topics": {
+    "company": "회사 소개",
+    "business": "사업 분야",
+    "roles": "직무와 실제 업무",
+    "employee_voice": "현업의 목소리",
+    "skills": "업무 역량",
+    "trends": "직무 관련 트렌드"
+  },
+  "roles": {
+    "equity": {
+      "label": "주식·퀀트 운용",
+      "aliases": [
+        "주식운용",
+        "퀀트",
+        "주식 리서치",
+        "주식 펀드매니저"
+      ]
+    },
+    "fixed-income": {
+      "label": "채권·크레딧 운용",
+      "aliases": [
+        "채권운용",
+        "금리",
+        "FI",
+        "크레딧 리서치"
+      ]
+    },
+    "etf-product": {
+      "label": "ETF 운용·상품전략",
+      "aliases": [
+        "ETF 운용",
+        "ETF 기획",
+        "상품전략",
+        "지수형 상품"
+      ]
+    },
+    "multi-asset": {
+      "label": "멀티에셋·연금 솔루션",
+      "aliases": [
+        "자산배분",
+        "멀티에셋",
+        "TDF",
+        "LDI",
+        "포트폴리오 운용"
+      ]
+    },
+    "private-assets": {
+      "label": "대체투자·펀드운용",
+      "aliases": [
+        "인프라 운용",
+        "PE",
+        "VC",
+        "프라이빗 크레딧",
+        "부동산 투자"
+      ]
+    },
+    "institutional-marketing": {
+      "label": "기관 마케팅·컨설팅",
+      "aliases": [
+        "기관영업",
+        "기관마케팅",
+        "B2B",
+        "기관컨설팅"
+      ]
+    },
+    "channel-marketing": {
+      "label": "채널·연금 마케팅",
+      "aliases": [
+        "채널마케팅",
+        "연금마케팅",
+        "디지털 마케팅",
+        "상품 콘텐츠"
+      ]
+    },
+    "risk-compliance": {
+      "label": "운용 리스크·컴플라이언스",
+      "aliases": [
+        "리스크관리",
+        "준법",
+        "컴플라이언스",
+        "운용감시"
+      ]
+    }
+  },
+  "businesses": {
+    "listed-equity": {
+      "label": "국내외 주식·퀀트",
+      "aliases": [
+        "주식",
+        "액티브",
+        "퀀트"
+      ]
+    },
+    "fixed-income": {
+      "label": "채권·크레딧",
+      "aliases": [
+        "채권",
+        "크레딧",
+        "FI"
+      ]
+    },
+    "etf": {
+      "label": "PLUS ETF·공모 상품",
+      "aliases": [
+        "ETF",
+        "PLUS",
+        "공모펀드"
+      ]
+    },
+    "retirement": {
+      "label": "연금·자산배분·LDI",
+      "aliases": [
+        "연금",
+        "TDF",
+        "LDI",
+        "자산배분"
+      ]
+    },
+    "alternatives": {
+      "label": "대체자산·사모시장",
+      "aliases": [
+        "PE",
+        "VC",
+        "인프라",
+        "부동산",
+        "사모대출"
+      ]
+    },
+    "distribution": {
+      "label": "기관·판매채널 솔루션",
+      "aliases": [
+        "기관 일임",
+        "기관투자자",
+        "판매채널"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "id": "group",
+      "publisher": "한화그룹",
+      "title": "한화자산운용 계열사 소개",
+      "url": "https://www.hanwha.co.kr/business/finance/asset_management.do",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "company",
+      "publisher": "한화자산운용",
+      "title": "회사소개 및 연혁",
+      "url": "https://www.hanwhafund.co.kr/ko/company/introduce",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "quant",
+      "publisher": "한화자산운용",
+      "title": "공개 Quant 운용시스템 소개",
+      "url": "https://hanwhafund.co.kr/webapp/hw_kor/hw_intro/hw_oper_quant.jsp",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "equity",
+      "publisher": "한화자산운용",
+      "title": "공개 액티브 주식 운용원칙",
+      "url": "https://hanwhafund.co.kr/webapp/hw_kor/hw_intro/hw_oper_active.jsp",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "fi",
+      "publisher": "한화자산운용",
+      "title": "공개 채권 운용시스템 소개",
+      "url": "https://hanwhafund.co.kr/webapp/hw_kor/hw_intro/hw_oper_fi.jsp",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "ldi",
+      "publisher": "한화자산운용",
+      "title": "공개 LDI 운용시스템 소개",
+      "url": "https://hanwhafund.co.kr/webapp/hw_kor/hw_intro/hw_oper_ldi.jsp",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "etf-info",
+      "publisher": "한화자산운용",
+      "title": "PLUS ETF 기초",
+      "url": "https://www.plusetf.co.kr/insight/concept/basic",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "etf-gap",
+      "publisher": "한화자산운용",
+      "title": "PLUS ETF 괴리율 안내",
+      "url": "https://plusetf.co.kr/customer/notice/detail?n=31496",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "etf-recruit",
+      "publisher": "한화자산운용",
+      "title": "2026년 10월 상품전략팀 경력 채용",
+      "url": "https://www.hanwhain.com/portal/apply/recruit/detail?rtSeq=19964",
+      "type": "recruitment",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "guide-2023",
+      "publisher": "한화자산운용",
+      "title": "2023년 채용연계형 인턴 선발 직무별 상세 안내",
+      "url": "https://obs.yonsei.ac.kr/stat/board/job.do?articleNo=158438&attachNo=135639&mode=download",
+      "type": "recruitment",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "risk",
+      "publisher": "한화자산운용",
+      "title": "운용모니터링 체계",
+      "url": "https://www.hanwhafund.co.kr/ko/company/os/risk-management",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "tdf",
+      "publisher": "한화자산운용",
+      "title": "TDF 자산운용보고서 사례",
+      "url": "https://www.hanwhafund.co.kr/webapp/upload/Announce/20251231_030220008820_0.pdf#page=4",
+      "type": "disclosure",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "credit",
+      "publisher": "한화자산운용",
+      "title": "한화그린히어로 채권혼합형 투자설명서 사례",
+      "url": "https://www.hanwhafund.co.kr/webapp/upload/fund/J251011717%ED%88%AC%EC%9E%90%EC%84%A4%EB%AA%85%EC%84%9C-%ED%95%9C%ED%99%94%EA%B7%B8%EB%A6%B0%ED%9E%88%EC%96%B4%EB%A1%9C%EC%A6%9D%EA%B6%8C%20%EC%9E%90%ED%88%AC%EC%9E%90%EC%8B%A0%ED%83%81%28%EC%B1%84%EA%B6%8C%ED%98%BC%ED%95%A9%29-169530-20250731.pdf#page=29",
+      "type": "disclosure",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "fund-updates",
+      "publisher": "한화자산운용",
+      "title": "집합투자기구 투자설명서·규약 변경 공시",
+      "url": "https://www.hanwhafund.co.kr/ko/announce/31831",
+      "type": "disclosure",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "peer-etf",
+      "publisher": "삼성자산운용",
+      "title": "2026 ETF운용팀 경력 채용",
+      "url": "https://www.kofia.or.kr/brd/m_96/view.do?seq=38585",
+      "type": "peer",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "peer-solutions",
+      "publisher": "삼성자산운용",
+      "title": "2026 회사소개서 / 기관·채널 솔루션",
+      "url": "https://www.samsungfund.com/download/SAM_ProfileBook_2026_Kor.pdf#page=28",
+      "type": "peer",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "peer-mirae",
+      "publisher": "미래에셋자산운용",
+      "title": "미래에셋 채용 직무 소개",
+      "url": "https://career.miraeasset.com/job",
+      "type": "peer",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "gap-rule",
+      "publisher": "금융위원회",
+      "title": "단일종목 레버리지 상품 보완방안",
+      "url": "https://www.fsc.go.kr/po010106/87353",
+      "type": "regulator",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "retirement-rule",
+      "publisher": "금융위원회",
+      "title": "퇴직연금 사전지정운용제도 도입 안내",
+      "url": "https://www.fsc.go.kr/po010106/77049",
+      "type": "regulator",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "voting-guidelines",
+      "publisher": "한화자산운용",
+      "title": "의결권 행사 지침",
+      "url": "https://www.hanwhafund.co.kr/files/voting_rights_guidelines.pdf#page=10",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    }
+  ],
+  "cards": [
+    {
+      "id": "overview",
+      "topics": [
+        "company",
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [],
+      "scope": "company_fact",
+      "sourceId": "group",
+      "locator": "Overview / 사업영역",
+      "question": "어떤 자산이나 서비스를 다루나요?",
+      "fact": "국내외 주식·채권, ETF, 연금과 함께 부동산·인프라·사모투자 등을 다룬다. 공시된 사업영역은 집합투자업 및 투자일임업이다."
+    },
+    {
+      "id": "company-history",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [],
+      "businessIds": [],
+      "scope": "company_fact",
+      "sourceId": "company",
+      "locator": "회사소개 / 연혁",
+      "question": "회사의 이전 이름을 어디서 확인하나요?",
+      "fact": "회사 연혁에는 한화투자신탁운용 등 현재 회사명 이전의 상호와 변경 과정이 정리되어 있다."
+    },
+    {
+      "id": "equity-business",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "equity"
+      ],
+      "businessIds": [
+        "listed-equity"
+      ],
+      "scope": "company_fact",
+      "sourceId": "equity",
+      "locator": "유가증권부문 / Active주식 운용 원칙",
+      "question": "액티브 주식 운용은 어떤 기업을 검토하나요?",
+      "fact": "공개 원칙은 지속할 수 있는 성장과 매력적인 기업가치를 함께 검토하는 관점을 제시한다."
+    },
+    {
+      "id": "quant-research",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "equity"
+      ],
+      "businessIds": [
+        "listed-equity"
+      ],
+      "scope": "company_fact",
+      "sourceId": "quant",
+      "locator": "Quant / 운용 원칙",
+      "question": "퀀트에서 통계와 코딩을 어디에 쓰나요?",
+      "fact": "공개 운용 소개는 계량 모델로 종목을 검토하고 분산 포트폴리오를 만드는 접근을 제시한다. 모델이 쓰는 입력 변수와 위험을 검토하는 연습과 연결된다."
+    },
+    {
+      "id": "fi-process",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "fixed-income"
+      ],
+      "businessIds": [
+        "fixed-income"
+      ],
+      "scope": "company_fact",
+      "sourceId": "fi",
+      "locator": "FI / 운용 시스템",
+      "question": "채권 운용은 어떤 순서로 진행되나요?",
+      "fact": "채권시장 리서치, 국공채·은행채·회사채 비중과 종목 구성, 제약을 반영한 운용, 성과 모니터링을 공개 절차 예시로 제시한다."
+    },
+    {
+      "id": "fi-constraints",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "fixed-income"
+      ],
+      "businessIds": [
+        "fixed-income"
+      ],
+      "scope": "company_fact",
+      "sourceId": "credit",
+      "locator": "투자설명서 29쪽 / 운용 관련 주요 위험 관리",
+      "question": "채권 위험을 어떤 숫자로 살펴보나요?",
+      "fact": "이 채권혼합형 사례는 듀레이션과 거래 상대방·신용등급별 한도를 함께 설명한다. 금리 민감도와 신용위험을 다른 기준으로 검토하는 사례다."
+    },
+    {
+      "id": "fi-research-vs-manager",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "fixed-income"
+      ],
+      "businessIds": [
+        "fixed-income"
+      ],
+      "scope": "company_fact",
+      "sourceId": "fi",
+      "locator": "FI / 단계별 역할",
+      "question": "채권 애널리스트와 운용역은 어떻게 협업하나요?",
+      "fact": "공개 절차에는 두 역할이 시장전략과 자산 구성을 함께 검토하고, 실제 펀드 운용 단계에는 펀드매니저가 표시돼 있다."
+    },
+    {
+      "id": "etf-business",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "etf-product"
+      ],
+      "businessIds": [
+        "etf"
+      ],
+      "scope": "company_fact",
+      "sourceId": "etf-info",
+      "locator": "ETF 기초 / NAV와 시장가격",
+      "question": "ETF는 어떤 가격을 확인하나요?",
+      "fact": "ETF의 자산 가치를 나타내는 NAV와 거래소에서 체결되는 시장가격을 구분한다. 가격과 NAV의 차이는 괴리를 파악하는 데 쓰인다."
+    },
+    {
+      "id": "etf-role",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "etf-product"
+      ],
+      "businessIds": [
+        "etf"
+      ],
+      "scope": "archived_role",
+      "sourceId": "etf-recruit",
+      "locator": "2026-10 경력 채용 / 세부업무",
+      "question": "ETF 상품전략팀은 어떤 산출물을 다뤘나요?",
+      "fact": "과거 공고는 거래소 심사와 내부 인가, 해외 ETF 출시·관리, 국내외 시장 조사와 ETF 외 펀드 기획을 업무 사례로 제시했다."
+    },
+    {
+      "id": "etf-vs-market",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "etf-product",
+        "risk-compliance"
+      ],
+      "businessIds": [
+        "etf"
+      ],
+      "scope": "company_fact",
+      "sourceId": "etf-gap",
+      "locator": "괴리율 안내 / NAV·시장가격 비교",
+      "question": "ETF 운용에서 추적과 거래 가격을 어떻게 구분하나요?",
+      "fact": "시장가격과 NAV의 차이인 괴리율을 확인한다. 회사 공개 안내는 레버리지·인버스 상품의 수급 불균형이나 유동성 부족 시 괴리가 커질 수 있다고 설명한다."
+    },
+    {
+      "id": "ldi-objective",
+      "topics": [
+        "business",
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "multi-asset"
+      ],
+      "businessIds": [
+        "retirement"
+      ],
+      "scope": "company_fact",
+      "sourceId": "ldi",
+      "locator": "LDI / 운용 목표 및 의사결정 과정",
+      "question": "LDI 운용은 어떤 고객 정보를 출발점으로 보나요?",
+      "fact": "고객의 부채와 현금 유출입, 기대수익, 운용한도를 파악한 뒤 시장 분석과 자산배분을 한다. 이후 성과와 한도를 점검한다."
+    },
+    {
+      "id": "tdf-mix",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "multi-asset",
+        "channel-marketing"
+      ],
+      "businessIds": [
+        "retirement"
+      ],
+      "scope": "company_fact",
+      "sourceId": "tdf",
+      "locator": "운용보고서 4쪽 / 자산배분전략",
+      "question": "TDF는 일반 혼합형 펀드와 무엇이 다른가요?",
+      "fact": "공개 TDF 사례는 목표 시점과 생애주기를 반영해 장기 자산별 비중을 산출하고 시장에 따라 자산 비중을 조정한다."
+    },
+    {
+      "id": "alternatives-offering",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "private-assets"
+      ],
+      "businessIds": [
+        "alternatives"
+      ],
+      "scope": "company_fact",
+      "sourceId": "group",
+      "locator": "Overview / 대체투자 부문",
+      "question": "대체투자에는 어디까지 포함돼 있나요?",
+      "fact": "그룹 소개는 부동산과 인프라, 기업에 투자하는 PE·VC 및 사모대출을 대체투자 사업으로 소개한다."
+    },
+    {
+      "id": "infra-case",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "private-assets"
+      ],
+      "businessIds": [
+        "alternatives"
+      ],
+      "scope": "archived_role",
+      "sourceId": "guide-2023",
+      "locator": "2023 부서장 Q&A / 국내인프라팀 1·2번",
+      "question": "인프라 투자 운용에서는 무엇을 검토했나요?",
+      "fact": "도로·철도·발전 등 투자 사례에서 운영 기간의 현금 흐름과 여러 사업 참여자 간 계약을 검토하는 일이 소개됐다."
+    },
+    {
+      "id": "pe-portfolio",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "private-assets"
+      ],
+      "businessIds": [
+        "alternatives"
+      ],
+      "scope": "archived_role",
+      "sourceId": "guide-2023",
+      "locator": "2023 부서장 Q&A / Global P&I 1·2번",
+      "question": "해외 사모펀드 운용·관리는 어떻게 달랐나요?",
+      "fact": "당시 직무 소개는 자산 모니터링, 펀드 운용과 국내 투자자 소통을 다뤘고 재무·계량 분석과 상대방에 맞춘 소통을 강조했다."
+    },
+    {
+      "id": "private-venture",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "private-assets"
+      ],
+      "businessIds": [
+        "alternatives"
+      ],
+      "scope": "archived_role",
+      "sourceId": "guide-2023",
+      "locator": "2023 부서장 Q&A / Global Innovation 1번",
+      "question": "VC 투자에는 어떤 단계가 나오나요?",
+      "fact": "당시 안내는 해외 유망 벤처를 발굴하고 직접 혹은 공동 지분 투자를 검토하며 이후 자산을 관리하는 일을 소개했다."
+    },
+    {
+      "id": "institutional-role",
+      "topics": [
+        "roles",
+        "business"
+      ],
+      "roleIds": [
+        "institutional-marketing"
+      ],
+      "businessIds": [
+        "distribution"
+      ],
+      "scope": "archived_role",
+      "sourceId": "guide-2023",
+      "locator": "2023 부서장 Q&A / 기관컨설팅센터 1번",
+      "question": "운용사의 기관 마케팅은 광고를 만드는 일인가요?",
+      "fact": "당시 안내에 따르면 주요 연기금·은행·보험사 등 기관의 요구를 파악해 공모·사모 전략이나 일임 형태의 운용 솔루션을 연결하는 업무다."
+    },
+    {
+      "id": "institutional-deliverable",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "institutional-marketing"
+      ],
+      "businessIds": [
+        "distribution"
+      ],
+      "scope": "archived_role",
+      "sourceId": "guide-2023",
+      "locator": "2023 부서장 Q&A / 기관컨설팅센터 2번",
+      "question": "기관 컨설팅 준비에서 만들 수 있는 결과물은 무엇인가요?",
+      "fact": "제안서 작성, 자료 가공과 운용·리스크·오퍼레이션 부서 협업이 당시 안내에 나온다. 고객 요구와 제안 근거를 일치시키는 연습에 적합하다."
+    },
+    {
+      "id": "channel-role",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "channel-marketing"
+      ],
+      "businessIds": [
+        "retirement",
+        "distribution"
+      ],
+      "scope": "archived_role",
+      "sourceId": "guide-2023",
+      "locator": "2023 부서장 Q&A / CPC기획 1·2번",
+      "question": "연금 채널 마케팅의 실제 업무가 궁금해요.",
+      "fact": "고객·상품·채널을 함께 보고 전략 펀드를 선정하며, 온·오프라인에 쓸 콘텐츠를 만든다는 당시 직무 예시가 있다."
+    },
+    {
+      "id": "channel-skills",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "channel-marketing"
+      ],
+      "businessIds": [
+        "retirement",
+        "distribution"
+      ],
+      "scope": "archived_role",
+      "sourceId": "guide-2023",
+      "locator": "2023 부서장 Q&A / CPC기획 2번",
+      "question": "마케팅 희망자는 금융지식 외에 무엇을 준비할까요?",
+      "fact": "당시 안내는 여러 부서와의 소통, 데이터 분석, 시장 변화에 따른 문제 해결을 강조했다. 같은 자료를 판매채널과 고객에게 다르게 설명하는 연습과 연결된다."
+    },
+    {
+      "id": "risk-vs-compliance",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "risk-compliance"
+      ],
+      "businessIds": [
+        "etf",
+        "fixed-income",
+        "alternatives"
+      ],
+      "scope": "company_fact",
+      "sourceId": "risk",
+      "locator": "운용모니터링 체계 / 리스크관리 및 준법감시",
+      "question": "리스크관리와 준법감시는 무슨 질문을 다루나요?",
+      "fact": "공개 체계는 위험 요인과 투자 위험의 측정과, 법규·약관·특약 등 통제 기준 준수 감시를 구분해 설명한다."
+    },
+    {
+      "id": "limits",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "risk-compliance"
+      ],
+      "businessIds": [
+        "fixed-income"
+      ],
+      "scope": "company_fact",
+      "sourceId": "credit",
+      "locator": "투자설명서 29쪽 / 위험관리부서의 점검 범위",
+      "question": "운용 감시의 결과물에는 어떤 정보가 들어가나요?",
+      "fact": "공개 상품 설명서 사례에는 한도 준수, 핵심 위험 요인, 기준지수 대비 성과와 추적오차가 나온다."
+    },
+    {
+      "id": "fund-doc-update",
+      "topics": [
+        "trends",
+        "skills"
+      ],
+      "roleIds": [
+        "risk-compliance",
+        "etf-product",
+        "fixed-income"
+      ],
+      "businessIds": [
+        "fixed-income",
+        "etf"
+      ],
+      "scope": "company_fact",
+      "sourceId": "fund-updates",
+      "locator": "투자설명서·집합투자규약 변경내역",
+      "question": "운용 전략이 바뀌면 무엇을 업데이트하나요?",
+      "fact": "공개 변경 공시는 상품별로 어떤 투자설명서 항목과 규약이 바뀌었는지 정리한다. 모투자신탁 운용 전략의 기재를 보완한 사례가 있다."
+    },
+    {
+      "id": "voice-infra",
+      "topics": [
+        "employee_voice"
+      ],
+      "roleIds": [
+        "private-assets"
+      ],
+      "businessIds": [
+        "alternatives"
+      ],
+      "scope": "verified_interview",
+      "sourceId": "guide-2023",
+      "locator": "2023 부서장 Q&A / 국내인프라팀 2번",
+      "question": "인프라 업무를 하던 부서장이 강조한 관점은 무엇인가요?",
+      "fact": "2023년 부서장 답변은 정부·건설사·투자자 등의 계약으로 이루어지는 사업 특성상 팀워크와 협상, 계약을 이해하는 태도가 중요하다고 설명했다."
+    },
+    {
+      "id": "voice-institutional",
+      "topics": [
+        "employee_voice"
+      ],
+      "roleIds": [
+        "institutional-marketing"
+      ],
+      "businessIds": [
+        "distribution"
+      ],
+      "scope": "verified_interview",
+      "sourceId": "guide-2023",
+      "locator": "2023 부서장 Q&A / 기관컨설팅센터 2번",
+      "question": "기관 마케팅 부서장은 어떤 준비를 권했나요?",
+      "fact": "당시 부서장 답변은 기관 담당자와 관계를 맺고 내부 운용·리스크·오퍼레이션과 소통하며 자료를 제안서로 가공하는 일을 강조했다."
+    },
+    {
+      "id": "voice-private",
+      "topics": [
+        "employee_voice"
+      ],
+      "roleIds": [
+        "private-assets"
+      ],
+      "businessIds": [
+        "alternatives"
+      ],
+      "scope": "verified_interview",
+      "sourceId": "guide-2023",
+      "locator": "2023 부서장 Q&A / Global P&I 2번",
+      "question": "글로벌 사모자산 관리에는 왜 의사소통이 중요한가요?",
+      "fact": "당시 부서장 답변은 해외 기업과 연관된 자산을 다루므로 여러 상황에서의 의사소통 경험과 재무·계량 소양이 도움이 된다고 설명했다."
+    },
+    {
+      "id": "peer-etf-role",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "etf-product"
+      ],
+      "businessIds": [
+        "etf"
+      ],
+      "scope": "peer_example",
+      "sourceId": "peer-etf",
+      "locator": "ETF운용팀 / 담당 업무",
+      "question": "동종 운용사는 ETF 운용 역할을 어떻게 공개했나요?",
+      "fact": "삼성자산운용의 2026년 과거 공고에는 주식 기반 ETF·일임 운용, 신규 ETF 개발 및 조사, 마케팅 콘텐츠가 함께 명시됐다."
+    },
+    {
+      "id": "peer-solutions-role",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "institutional-marketing",
+        "channel-marketing"
+      ],
+      "businessIds": [
+        "distribution"
+      ],
+      "scope": "peer_example",
+      "sourceId": "peer-solutions",
+      "locator": "Business Overview / 기관과 판매채널",
+      "question": "다른 운용사의 기관·채널 업무와 어떤 점을 비교할 수 있나요?",
+      "fact": "삼성자산운용은 은행·증권 채널에 ETF와 사모펀드 솔루션을 제공하고 자금 성격·기간을 반영한 운용과 리스크 관리를 소개한다."
+    },
+    {
+      "id": "peer-private-role",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "private-assets"
+      ],
+      "businessIds": [
+        "alternatives"
+      ],
+      "scope": "peer_example",
+      "sourceId": "peer-mirae",
+      "locator": "미래에셋자산운용 / 대체투자",
+      "question": "동종 운용사의 대체투자에는 어떤 지식이 쓰이나요?",
+      "fact": "미래에셋자산운용 직무 소개는 여러 기관과 협업하고 법률·세무·회계 지식과 시장 네트워크를 복합 투자 구조에 활용한다고 설명한다."
+    },
+    {
+      "id": "etf-market-controls",
+      "topics": [
+        "trends"
+      ],
+      "roleIds": [
+        "etf-product",
+        "risk-compliance"
+      ],
+      "businessIds": [
+        "etf"
+      ],
+      "scope": "industry_update",
+      "sourceId": "gap-rule",
+      "locator": "2026-07-16 / 괴리율과 투자자 보호",
+      "question": "레버리지 ETF 관련 최근 이슈는 무엇인가요?",
+      "fact": "금융위는 2026년 7월 단일종목 레버리지 상품 보완방안에서 증권사 LP와 운용사의 괴리율 관리 및 투자자 교육 개선을 제시했다."
+    },
+    {
+      "id": "retirement-ecosystem",
+      "topics": [
+        "trends"
+      ],
+      "roleIds": [
+        "multi-asset",
+        "channel-marketing"
+      ],
+      "businessIds": [
+        "retirement"
+      ],
+      "scope": "industry_update",
+      "sourceId": "retirement-rule",
+      "locator": "2021 도입 발표 / 제도 및 대상 상품",
+      "question": "연금 운용과 디폴트옵션은 어떤 관계인가요?",
+      "fact": "제도 도입 설명은 DC·IRP 운용지시가 없을 때 사전에 지정한 방식의 운용을 안내한다. TDF를 포함한 장기투자용 상품은 이 제도를 이해하는 예시다."
+    },
+    {
+      "id": "voting-review",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "equity",
+        "risk-compliance"
+      ],
+      "businessIds": [
+        "listed-equity"
+      ],
+      "scope": "company_fact",
+      "sourceId": "voting-guidelines",
+      "locator": "별지 제1호 의결권 행사 업무처리 절차 / 제18조 내부통제",
+      "question": "주식 운용과 준법은 의결권 업무에서 어떻게 만날까요?",
+      "fact": "2026년 3월 4일 시행본의 절차에는 담당자의 의안 의견서 작성과 주식운용 담당자의 검토가 포함된다. 내부통제 조항은 준법감시인이 법규와 지침 준수 여부를 점검하도록 한다."
+    }
+  ],
+  "exercises": [
+    {
+      "roleId": "equity",
+      "businessId": "listed-equity",
+      "level": "beginner",
+      "brief": "가상 기업 3곳의 매출 성장·이익률·가격을 비교하고 적용한 기준과 한계를 적은 종목 비교표를 만든다."
+    },
+    {
+      "roleId": "fixed-income",
+      "businessId": "fixed-income",
+      "level": "beginner",
+      "brief": "가상 국채와 회사채를 놓고 금리·신용등급 변화에 따라 추가 확인할 위험을 적은 채권 검토표를 만든다."
+    },
+    {
+      "roleId": "fixed-income",
+      "businessId": "fixed-income",
+      "level": "experienced",
+      "brief": "실제로 수행한 분석 하나에서 위험을 나누는 기준이 결과에 미친 영향을 공개 가능한 형태로 정리해 1쪽 검토 메모를 만든다."
+    },
+    {
+      "roleId": "etf-product",
+      "businessId": "etf",
+      "level": "beginner",
+      "brief": "공개 ETF 소개 두 건의 기초지수·투자 대상·비용·위험 표현을 비교해 기준일을 표기한 상품 기획 검토표를 만든다."
+    },
+    {
+      "roleId": "etf-product",
+      "businessId": "etf",
+      "level": "experienced",
+      "brief": "실제로 참여한 상품·데이터 과제에서 비교 기준과 출처 관리 방식을 익명화하고 ETF 비교에 옮길 수 있는 상품 리서치 표를 만든다."
+    },
+    {
+      "roleId": "multi-asset",
+      "businessId": "retirement",
+      "level": "beginner",
+      "brief": "가상 고객 두 명의 현금 필요 시점과 손실 부담 차이를 기준으로 포트폴리오 제약 표를 만든다."
+    },
+    {
+      "roleId": "private-assets",
+      "businessId": "alternatives",
+      "level": "beginner",
+      "brief": "가상 태양광 사업의 발전량·판매단가·운영비·계약 상대방을 나누고 확인 질문을 포함한 투자 전 검토 질문표를 만든다."
+    },
+    {
+      "roleId": "institutional-marketing",
+      "businessId": "distribution",
+      "level": "beginner",
+      "brief": "가상 기관의 자금 성격과 운용 제약을 정리하고 추가 확인 항목 세 개를 담은 제안 미팅 브리프를 만든다."
+    },
+    {
+      "roleId": "channel-marketing",
+      "businessId": "retirement",
+      "level": "beginner",
+      "brief": "공개 TDF 설명서 한 건에서 투자 목적·위험·비용을 골라 쉬운 문장으로 바꾼 연금 안내 카드 한 장을 만든다."
+    },
+    {
+      "roleId": "channel-marketing",
+      "businessId": "retirement",
+      "level": "experienced",
+      "brief": "실제로 제작한 안내나 홍보 콘텐츠를 하나 골라 대상·표현·검토 방법을 익명화하고 근거가 붙은 콘텐츠 개선 메모를 만든다."
+    },
+    {
+      "roleId": "risk-compliance",
+      "businessId": "fixed-income",
+      "level": "beginner",
+      "brief": "가상 채권 펀드에서 신용·듀레이션·한도를 구분하고 확인 자료를 붙인 위험 모니터링 체크리스트를 만든다."
+    }
+  ],
+  "scopeNotes": {
+    "company_fact": "공개 기업 자료에서 확인되는 사업·서비스·보고 사례. 개인 배치, 채용 상태, 내부 방식으로 확대하지 않는다.",
+    "archived_role": "자료에 명시된 당시 업무 예시와 역량. 현재 조직도·채용 요건으로 사용하지 않는다.",
+    "historical_recruitment": "마감된 과거 채용 회차. 현재 지원 가능 여부를 뜻하지 않는다.",
+    "peer_example": "표시한 동종사의 업무·서비스 비교 사례. 한화 계열사의 사실로 인용하지 않는다.",
+    "industry_update": "발표 시점과 시행·입법예고 범위를 명시한 업권 동향. 개별 회사의 준비 상태를 추정하지 않는다.",
+    "verified_interview": "공개 인터뷰 본문 확인 후 요약한 출연자 관점. 발언 원문 인용이나 회사 전체 관행으로 일반화하지 않는다.",
+    "source_pointer": "제목·출처 확인용 링크. 발언이나 업무 사실 생성용 근거로 사용하지 않는다."
+  },
+  "coverageNotes": [
+    "2023년 부서장 Q&A는 당시 자료이며 현재 팀이나 직무 공고를 추정하지 않는다. 확인된 답변은 현업의 목소리에 요약으로만 둔다.",
+    "2026년 상품전략 공고의 업무를 별도 카드로 기록했다. 당시 경력 요건은 신입 전체의 기준으로 사용하지 않는다.",
+    "펀드 보고서·투자설명서 사례는 해당 상품과 시점 기준이다. 운용 원칙과 보고서 읽기 예시로 쓰며 수익률이나 매수를 안내하지 않는다.",
+    "현업 역할에는 자산군을 구분하고 상품전략·기관 마케팅·위험관리 업무가 각자 만드는 결과물을 따로 표시한다."
+  ]
+}

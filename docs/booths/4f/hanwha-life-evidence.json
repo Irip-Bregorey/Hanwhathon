@@ -1,0 +1,1280 @@
+{
+  "schemaVersion": 1,
+  "revision": "2026-12-01.1",
+  "booth": {
+    "floorId": "4f",
+    "boothId": "hanwha-life",
+    "company": "한화생명"
+  },
+  "topics": {
+    "company": "회사 소개",
+    "business": "사업 분야",
+    "roles": "직무와 실제 업무",
+    "employee_voice": "현업의 목소리",
+    "skills": "업무 역량",
+    "trends": "직무 관련 트렌드"
+  },
+  "roles": {
+    "sales": {
+      "label": "영업관리",
+      "aliases": [
+        "GA",
+        "BA",
+        "방카슈랑스",
+        "영업채널"
+      ]
+    },
+    "pension": {
+      "label": "퇴직연금 법인영업",
+      "aliases": [
+        "법인영업",
+        "퇴직연금",
+        "가입자교육"
+      ]
+    },
+    "marketing": {
+      "label": "브랜드·문화 마케팅",
+      "aliases": [
+        "브랜드전략",
+        "광고",
+        "캠페인",
+        "스폰서십"
+      ]
+    },
+    "product": {
+      "label": "상품개발·기획·프라이싱",
+      "aliases": [
+        "상품기획",
+        "상품개발",
+        "보험료",
+        "가격산정"
+      ]
+    },
+    "actuarial": {
+      "label": "보험계리",
+      "aliases": [
+        "계리",
+        "결산",
+        "책임준비금",
+        "보험부채"
+      ]
+    },
+    "risk": {
+      "label": "리스크관리",
+      "aliases": [
+        "ALM",
+        "K-ICS",
+        "ORSA",
+        "지급여력"
+      ]
+    },
+    "investment": {
+      "label": "투자·자산운용",
+      "aliases": [
+        "투자기획",
+        "투자심사",
+        "증권투자",
+        "전략투자",
+        "여신대출"
+      ]
+    },
+    "management": {
+      "label": "경영지원",
+      "aliases": [
+        "경영기획",
+        "경영관리",
+        "IR",
+        "손익",
+        "예산"
+      ]
+    },
+    "it": {
+      "label": "IT개발·UI/UX",
+      "aliases": [
+        "개발",
+        "보험 시스템",
+        "디자인 시스템",
+        "UX"
+      ]
+    },
+    "ai": {
+      "label": "AI기획·개발",
+      "aliases": [
+        "LLM",
+        "인공지능",
+        "거버넌스",
+        "모델"
+      ]
+    },
+    "data": {
+      "label": "데이터분석",
+      "aliases": [
+        "SQL",
+        "Python",
+        "분석",
+        "모델링"
+      ]
+    },
+    "underwriting": {
+      "label": "생명보험 언더라이팅",
+      "aliases": [
+        "청약",
+        "계약인수",
+        "KLU",
+        "U/W"
+      ]
+    },
+    "claims": {
+      "label": "보험심사·손익 기획",
+      "aliases": [
+        "클레임",
+        "보험금",
+        "사차손익"
+      ]
+    },
+    "consumer": {
+      "label": "금융소비자보호",
+      "aliases": [
+        "불완전판매",
+        "내부통제",
+        "소비자보호"
+      ]
+    },
+    "global": {
+      "label": "해외사업관리·신사업개발",
+      "aliases": [
+        "해외영업법인",
+        "시장 진출",
+        "글로벌",
+        "M&A"
+      ]
+    }
+  },
+  "businesses": {
+    "life-insurance": "생명보험",
+    "retirement-pension": "퇴직연금",
+    "asset-management": "투자·자산운용",
+    "distribution": "판매 채널",
+    "digital-insurance": "디지털 보험",
+    "global-finance": "글로벌 금융",
+    "consumer-protection": "금융소비자보호"
+  },
+  "sources": [
+    {
+      "id": "group",
+      "publisher": "한화그룹",
+      "title": "Hanwha Life 계열사 소개",
+      "url": "https://www.hanwha.com/companies/hanwha-life.do",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "jd25",
+      "publisher": "한화생명 2025 채용 사이트",
+      "title": "한화생명 직무소개",
+      "url": "https://recruit-hanwhalife.com/job/index.html",
+      "type": "archived_company_document",
+      "published": "2025",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "esg25",
+      "publisher": "한화생명",
+      "title": "2025년 지속가능경영보고서",
+      "url": "https://www.hanwha.co.kr/assets/data/philosophy/Hanwha_Life_Sustainability_Report_2025.pdf",
+      "type": "company_report",
+      "published": "2025-06",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "dart26",
+      "publisher": "한화생명 제출 · 금융감독원 전자공시",
+      "title": "2026년 반기보고서 XBRL",
+      "url": "https://opendart.fss.or.kr/xbrl/viewer/main.do?rcpNo=20260831001232",
+      "type": "company_filing",
+      "published": "2026-08-31",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "recruit26",
+      "publisher": "한화생명 공식 채널",
+      "title": "2026 한화금융 신입공채 라이브 채용설명회",
+      "url": "https://www.youtube.com/watch?v=pYStp5i7jlk",
+      "type": "company_interview",
+      "published": "2026-08-26",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "recruit25",
+      "publisher": "한화생명 공식 채널",
+      "title": "2025년 한화생명 라이브 채용설명회",
+      "url": "https://www.youtube.com/watch?v=yoAOeXCxies",
+      "type": "company_interview",
+      "published": "2025",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "samsung",
+      "publisher": "삼성생명 · 삼성커리어스",
+      "title": "삼성생명 관계사 및 직무 소개",
+      "url": "https://www.samsungcareers.com/subsid/detail/E11",
+      "type": "peer_company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "samsung-exp",
+      "publisher": "삼성생명 · 삼성커리어스",
+      "title": "삼성생명 경력사원 직무 공고",
+      "url": "https://www.samsungcareers.com/hr/?no=23547",
+      "type": "peer_company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "kyobo",
+      "publisher": "교보생명 채용",
+      "title": "교보생명 계리 직무 인터뷰",
+      "url": "https://career.kyobo.co.kr/evt/job_intro0/pages/sounbumsu/index.html",
+      "type": "peer_company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "alm",
+      "publisher": "금융위원회",
+      "title": "보험부채 할인율 조정과 듀레이션갭 관리",
+      "url": "https://fsc.go.kr/no010101/85446",
+      "type": "regulator",
+      "published": "2025-10-17",
+      "checkedOn": "2026-12-01"
+    }
+  ],
+  "cards": [
+    {
+      "id": "sales-ga",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "sales",
+        "marketing"
+      ],
+      "businessIds": [
+        "distribution",
+        "life-insurance"
+      ],
+      "scope": "company_fact",
+      "sourceId": "esg25",
+      "locator": "보험상품 영업 채널 / GA 및 GA-FP 영업지원 콘텐츠",
+      "question": "GA 채널과 콘텐츠 기획이 어떻게 연결되나요?",
+      "fact": "2025 보고서는 상품 교육과 마케팅 지원을 설명한다. 영업지원 콘텐츠 사례에는 상품 연계, 고객 관심 주제, 만족도 조사와 포맷 개선이 포함된다."
+    },
+    {
+      "id": "pension-corporate",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "pension",
+        "sales"
+      ],
+      "businessIds": [
+        "retirement-pension"
+      ],
+      "scope": "company_fact",
+      "sourceId": "esg25",
+      "locator": "보험상품 영업 채널 / 법인",
+      "question": "퇴직연금은 어떤 채널이 다루나요?",
+      "fact": "2025 보고서는 기업 대상 퇴직연금 판매와 단체연금·단체보장보험 판매를 법인 채널 범위로 설명한다."
+    },
+    {
+      "id": "company-alm",
+      "topics": [
+        "business",
+        "trends"
+      ],
+      "roleIds": [
+        "investment",
+        "risk",
+        "actuarial"
+      ],
+      "businessIds": [
+        "asset-management",
+        "life-insurance"
+      ],
+      "scope": "company_fact",
+      "sourceId": "esg25",
+      "locator": "자산운용 전략 방향 / 운용 리스크 관리",
+      "question": "한화생명은 자산 배분과 보험부채를 어떻게 연결하나요?",
+      "fact": "2025 보고서는 중장기 관점에서 부채를 고려해 자산을 배분하고, 보험상품 특성을 자산·부채관리 전략에 반영한다고 설명한다."
+    },
+    {
+      "id": "company-investment-controls",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "investment",
+        "risk"
+      ],
+      "businessIds": [
+        "asset-management"
+      ],
+      "scope": "company_fact",
+      "sourceId": "esg25",
+      "locator": "자산운용 / 운용 리스크 관리",
+      "question": "한화생명이 공개한 투자 위험관리 사례는 무엇인가요?",
+      "fact": "2025 보고서는 운용 기능과 사후 지원 기능을 분리하고 금리·신용·유동성 등 서로 다른 투자 위험을 관리한다고 소개한다."
+    },
+    {
+      "id": "global-local-research",
+      "topics": [
+        "business",
+        "trends"
+      ],
+      "roleIds": [
+        "global",
+        "it",
+        "data"
+      ],
+      "businessIds": [
+        "global-finance",
+        "digital-insurance"
+      ],
+      "scope": "company_fact",
+      "sourceId": "esg25",
+      "locator": "글로벌 금융 네트워크 구축 / 주재사무소 및 베트남 HFT",
+      "question": "해외사업의 현지 조사와 디지털 개발 사례는 무엇인가요?",
+      "fact": "2025 보고서에는 주재사무소의 현지 상품·규제 조사와 베트남 법인 및 HFT의 고객·설계사용 앱 공동 개발이 사례로 실려 있다."
+    },
+    {
+      "id": "company-history",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [],
+      "businessIds": [],
+      "scope": "company_fact",
+      "sourceId": "group",
+      "locator": "계열사 소개 첫 문단",
+      "question": "한화생명은 어떤 회사인가요?",
+      "fact": "1946년 설립된 생명보험 회사다."
+    },
+    {
+      "id": "company-lines",
+      "topics": [
+        "company",
+        "business"
+      ],
+      "roleIds": [
+        "product",
+        "pension",
+        "investment"
+      ],
+      "businessIds": [
+        "life-insurance",
+        "retirement-pension",
+        "asset-management"
+      ],
+      "scope": "company_fact",
+      "sourceId": "group",
+      "locator": "Our expertise",
+      "question": "어떤 사업을 하나요?",
+      "fact": "그룹 소개에는 생명보험, 주택담보·개인대출, 신탁·펀드·퇴직연금이 포함된다."
+    },
+    {
+      "id": "company-separation",
+      "topics": [
+        "company",
+        "business"
+      ],
+      "roleIds": [
+        "sales",
+        "marketing"
+      ],
+      "businessIds": [
+        "distribution"
+      ],
+      "scope": "company_fact",
+      "sourceId": "group",
+      "locator": "보험 사업의 판매 부문 분리 단락",
+      "question": "한화생명과 한화생명금융서비스는 어떤 관계인가요?",
+      "fact": "그룹은 보험상품 제조와 판매를 분리하는 과정에서 2021년 한화생명금융서비스가 출범했다고 설명한다."
+    },
+    {
+      "id": "company-global",
+      "topics": [
+        "company",
+        "business"
+      ],
+      "roleIds": [
+        "global"
+      ],
+      "businessIds": [
+        "global-finance"
+      ],
+      "scope": "company_fact",
+      "sourceId": "group",
+      "locator": "글로벌 사업 단락",
+      "question": "해외사업을 왜 보험 외에도 살펴야 하나요?",
+      "fact": "그룹 소개는 한화생명의 해외 금융 사업 범위를 보험·증권·은행으로 제시한다. 시장별 사업은 구체적 자료로 확인한다."
+    },
+    {
+      "id": "biz-pension",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "pension"
+      ],
+      "businessIds": [
+        "retirement-pension"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "영업관리 / 법인영업",
+      "question": "퇴직연금이 법인영업의 어떤 업무와 연결되나요?",
+      "fact": "2025 직무소개에 기업 제도 컨설팅, 가입자 교육, 부담금 처리와 퇴직급여 지급 관리가 함께 나온다."
+    },
+    {
+      "id": "biz-pension-operate",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "pension"
+      ],
+      "businessIds": [
+        "retirement-pension"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "법인영업 / 세부활동",
+      "question": "퇴직연금 신규 계약을 어떤 관점에서 보나요?",
+      "fact": "신규 계약 서류와 연계 계약의 적합성을 점검하는 활동이 제시된다. 디폴트옵션 처리 확인도 운영 사례로 소개된다."
+    },
+    {
+      "id": "pension-skill",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "pension"
+      ],
+      "businessIds": [
+        "retirement-pension"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "법인영업 / 직무소개·우대사항",
+      "question": "퇴직연금 법인영업 준비에서 문서 역량이 왜 필요한가요?",
+      "fact": "퇴직급여 관련 규정과 기업별 연금 규약을 이해하고 설명하는 업무이며 문서 작성 도구 활용을 우대 예시로 안내했다."
+    },
+    {
+      "id": "biz-sales-tech",
+      "topics": [
+        "business",
+        "trends"
+      ],
+      "roleIds": [
+        "sales",
+        "it",
+        "marketing"
+      ],
+      "businessIds": [
+        "distribution",
+        "digital-insurance"
+      ],
+      "scope": "company_fact",
+      "sourceId": "group",
+      "locator": "OrangeTree 및 OrangeTouch 단락",
+      "question": "한화생명의 디지털 도구는 판매를 어떻게 지원하나요?",
+      "fact": "그룹은 OrangeTree를 판매 지원, OrangeTouch를 고객 관계 관리 사례로 소개한다. 2025 보고서에서 OrangeTree 개발 주체는 한화생명금융서비스로 설명된다."
+    },
+    {
+      "id": "sales-ba",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "sales"
+      ],
+      "businessIds": [
+        "distribution"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "영업관리 / BA / 수행업무·세부활동",
+      "question": "방카슈랑스 영업관리는 어떤 데이터를 보나요?",
+      "fact": "은행·보험사·상품과 제도 변화를 읽고 영업 정책을 지원하며, 판매 교육을 기획한 뒤 결과를 분석하는 역할이 제시된다."
+    },
+    {
+      "id": "marketing-brand",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "marketing"
+      ],
+      "businessIds": [
+        "distribution",
+        "digital-insurance"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "브랜드전략 / 세부활동",
+      "question": "브랜드 마케터의 실제 일은 무엇인가요?",
+      "fact": "주요 상품 광고 및 디지털 캠페인을 기획·실행하고 소비자 조사와 광고 성과를 분석하는 업무가 소개된다."
+    },
+    {
+      "id": "marketing-culture",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "marketing"
+      ],
+      "businessIds": [
+        "distribution"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "문화마케팅 / 세부활동",
+      "question": "문화마케팅과 상품 광고의 차이는 무엇인가요?",
+      "fact": "문화마케팅은 스포츠 스폰서십 대상 발굴, 홍보·프로모션 기획, e스포츠 구단 관련 운영 등으로 브랜드를 지원하는 직무로 소개된다."
+    },
+    {
+      "id": "marketing-skill",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "marketing"
+      ],
+      "businessIds": [
+        "distribution"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "브랜드전략 / 광고효과·소비자조사",
+      "question": "보험 마케팅 포트폴리오에 어떤 역량을 보여줄 수 있나요?",
+      "fact": "공개 업무에는 광고 목적에 맞는 채널 기획, 소비자 조사, 광고 성과 분석이 함께 포함된다."
+    },
+    {
+      "id": "product-dev",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "product"
+      ],
+      "businessIds": [
+        "life-insurance"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "상품개발 / 직무소개·세부활동",
+      "question": "상품개발은 고객 수요를 어떻게 업무로 옮기나요?",
+      "fact": "시장 상품과 고객 요구를 조사하고 신상품 개발 또는 기존 상품 개정 계획을 세우는 일을 소개한다."
+    },
+    {
+      "id": "product-plan",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "product"
+      ],
+      "businessIds": [
+        "life-insurance"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "상품기획 / 세부활동",
+      "question": "상품기획과 상품개발은 어디가 다른가요?",
+      "fact": "상품기획은 중장기 상품 로드맵과 연간 계획, 제도 변화의 영향, 개발 절차 개선을 다룬다."
+    },
+    {
+      "id": "product-pricing",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "product"
+      ],
+      "businessIds": [
+        "life-insurance"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "상품프라이싱 / 수행업무·세부활동",
+      "question": "상품 프라이싱은 어떤 결과물을 만들어요?",
+      "fact": "업무 예로 보험료·준비금 계산표, 약관 등 기초서류, 현금흐름과 수익성 검토가 제시된다."
+    },
+    {
+      "id": "actuarial-close",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "actuarial"
+      ],
+      "businessIds": [
+        "life-insurance"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "계리 / 직무소개·세부활동",
+      "question": "보험 계리에서는 어떤 가치와 숫자를 산정하나요?",
+      "fact": "예상 현금흐름 모형을 관리하고 준비금·배당을 계산하며 결산과 손익 평가를 수행한다고 소개한다."
+    },
+    {
+      "id": "actuarial-skills",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "actuarial"
+      ],
+      "businessIds": [
+        "life-insurance"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "계리 / 직무소개",
+      "question": "계리에서 수학과 통계는 어디에 쓰이나요?",
+      "fact": "보험수리·통계 지식을 예상 현금흐름 모델과 평가 요소별 손익 검토에 사용하는 업무로 제시한다."
+    },
+    {
+      "id": "actuarial-filing",
+      "topics": [
+        "business",
+        "trends"
+      ],
+      "roleIds": [
+        "actuarial",
+        "risk"
+      ],
+      "businessIds": [
+        "life-insurance",
+        "asset-management"
+      ],
+      "scope": "company_fact",
+      "sourceId": "dart26",
+      "locator": "연결 주석 / 보험계약부채(자산)의 변동",
+      "question": "보험부채 자료를 어디서 직접 읽을 수 있나요?",
+      "fact": "2026년 반기 공시의 연결 주석에는 보험계약부채·자산 변동 항목이 있다. 공개 보고에서 계리 결과를 읽는 출발점으로 쓸 수 있다."
+    },
+    {
+      "id": "risk-alm",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "risk",
+        "investment"
+      ],
+      "businessIds": [
+        "asset-management",
+        "life-insurance"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "리스크관리 / 세부활동",
+      "question": "보험사 리스크관리와 자산운용은 어떤 지점에서 만나나요?",
+      "fact": "지급여력과 자산·부채관리 계획을 세우고, 투자자산과 위탁운용사의 위험을 관리하는 업무가 제시된다."
+    },
+    {
+      "id": "risk-solvency",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "risk",
+        "actuarial"
+      ],
+      "businessIds": [
+        "life-insurance"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "리스크관리 / 수행업무·세부활동",
+      "question": "위험관리에서 중장기 계획에는 무엇이 들어가나요?",
+      "fact": "공개 소개는 지급여력 계획, 자체 위험·지급여력 평가와 감독 정책 대응을 업무 범위에 포함한다."
+    },
+    {
+      "id": "investment-plan",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "investment"
+      ],
+      "businessIds": [
+        "asset-management"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "투자기획·증권투자·전략투자 / 세부활동",
+      "question": "투자기획의 결과물은 무엇인가요?",
+      "fact": "투자 사업계획, 운용 실적과 손익 추정, 위탁운용사 성과평가를 업무 사례로 안내한다."
+    },
+    {
+      "id": "investment-review",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "investment"
+      ],
+      "businessIds": [
+        "asset-management"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "투자심사 / 세부활동",
+      "question": "투자심사에서 기업을 볼 때 어떤 질문을 하나요?",
+      "fact": "기업의 신용과 재무 상태, 산업을 분석해 원리금 상환 가능성과 위험 대비 수익을 검토하고, 투자 후에도 이상 신호를 확인한다."
+    },
+    {
+      "id": "loans",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "investment"
+      ],
+      "businessIds": [
+        "asset-management"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "여신/대출 / 세부활동",
+      "question": "개인 대출 운용과 기업 투자심사는 무엇이 다른가요?",
+      "fact": "개인 대출 운용은 신용·담보대출 상품과 창구·전화·디지털 채널을 다루며 대출 가능 여부와 기존 대출을 관리한다."
+    },
+    {
+      "id": "finance-management",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "management"
+      ],
+      "businessIds": [
+        "asset-management",
+        "life-insurance"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "경영관리 / 수행업무·세부활동",
+      "question": "경영관리에서 재무 자료가 의사결정에 어떻게 쓰이나요?",
+      "fact": "사업 실적과 예산을 계획·비교하고 조직별 성과와 재무 이슈를 경영진에게 설명하는 업무로 소개된다."
+    },
+    {
+      "id": "strategy-management",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "management"
+      ],
+      "businessIds": [],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "경영기획 / 세부활동",
+      "question": "경영기획은 어떤 산출물이 있나요?",
+      "fact": "전사 전략의 목표를 지표로 구체화하고, 경영 현안을 분석해 회의체의 의사결정을 지원한다고 소개한다."
+    },
+    {
+      "id": "it-systems",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "it"
+      ],
+      "businessIds": [
+        "digital-insurance",
+        "distribution"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "IT개발 / 세부활동·우대사항",
+      "question": "개발자는 보험 사업에 어떤 시스템을 만드나요?",
+      "fact": "공개 소개는 보험업무 시스템과 영업 지원 채널 개발, 보장 분석 시뮬레이션 개발·운영을 예로 든다."
+    },
+    {
+      "id": "ux-services",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "it"
+      ],
+      "businessIds": [
+        "digital-insurance"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "UI/UX / 수행업무·세부활동",
+      "question": "보험 UX 직무는 디자인 전에 무엇을 하나요?",
+      "fact": "인터뷰와 설문으로 요구사항을 도출하고 디자인 시스템을 운영하며, 서비스 성과 데이터를 활용해 개선점을 찾는다."
+    },
+    {
+      "id": "ai-design",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "ai"
+      ],
+      "businessIds": [
+        "digital-insurance"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "AI / 수행업무·세부활동",
+      "question": "보험사의 AI 개발은 모델 구현 외에 무엇을 하나요?",
+      "fact": "업무 적용 가능성과 경제성을 평가하고 생성형 모델 기반 대화 서비스를 설계하는 영역이 소개된다."
+    },
+    {
+      "id": "ai-governance",
+      "topics": [
+        "skills",
+        "trends"
+      ],
+      "roleIds": [
+        "ai",
+        "data",
+        "consumer"
+      ],
+      "businessIds": [
+        "digital-insurance",
+        "consumer-protection"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "AI / 세부활동 / AI 거버넌스",
+      "question": "AI 서비스를 만들 때 어떤 검토도 함께 하나요?",
+      "fact": "공개 직무소개는 개인정보 보호와 데이터 보안, 기술의 윤리적 사용을 위한 원칙 수립을 업무로 제시한다."
+    },
+    {
+      "id": "data-inputs",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "data",
+        "product",
+        "marketing",
+        "risk"
+      ],
+      "businessIds": [
+        "digital-insurance",
+        "life-insurance"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "데이터분석 / 세부활동",
+      "question": "보험 분석가는 어떤 데이터를 어떤 팀에 연결하나요?",
+      "fact": "고객·계약·상품·지급 정보를 분석해 상품개발, 마케팅, 위험관리 의사결정을 지원하는 역할이 명시돼 있다."
+    },
+    {
+      "id": "data-skills",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "data",
+        "ai"
+      ],
+      "businessIds": [
+        "digital-insurance"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "데이터분석 / 우대사항",
+      "question": "데이터분석 지원자는 어떤 도구의 활용을 보여줄 수 있나요?",
+      "fact": "2025 안내는 SQL 관련 자격과 Python 활용을 우대 예시로 들었다. 현재 공고의 요구사항은 별도로 확인해야 한다."
+    },
+    {
+      "id": "uw-risk",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "underwriting"
+      ],
+      "businessIds": [
+        "life-insurance"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "언더라이팅 / 직무소개",
+      "question": "생명보험 언더라이터는 언제 어떤 판단을 하나요?",
+      "fact": "개별 청약의 위험을 평가해 인수 여부와 조건을 판단하고, 신계약·보험금·의학 통계 등을 검토해 인수 기준을 개선한다."
+    },
+    {
+      "id": "uw-skills",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "underwriting"
+      ],
+      "businessIds": [
+        "life-insurance"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "언더라이팅 / 수행업무·우대사항",
+      "question": "생명보험 인수심사에서 데이터는 어떻게 활용되나요?",
+      "fact": "공개 직무는 심사 기준과 데이터 관리, 절차 개선을 함께 다루며 생명보험 언더라이팅과 SQL을 우대 예시로 안내했다."
+    },
+    {
+      "id": "claims-trends",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "claims"
+      ],
+      "businessIds": [
+        "life-insurance"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "보험심사 / 수행업무·세부활동",
+      "question": "보험심사 기획은 청약 인수와 어떻게 다른가요?",
+      "fact": "2025 소개의 보험심사는 청구·지급 자료와 사차손익을 분석해 계획을 수립하고 심사 관련 기준과 대책을 검토하는 기획 범위를 제시한다."
+    },
+    {
+      "id": "claims-skills",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "claims",
+        "data"
+      ],
+      "businessIds": [
+        "life-insurance"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "보험심사 / 세부활동·우대사항",
+      "question": "보험심사에서 통계와 SQL은 어디에 쓰이나요?",
+      "fact": "보험금 지급 속성별 분석과 사차손익 통계 검토가 제시되며, SQL·SAS 등 분석 도구 관련 역량이 우대 예시다."
+    },
+    {
+      "id": "consumer-review",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "consumer",
+        "product",
+        "marketing"
+      ],
+      "businessIds": [
+        "consumer-protection",
+        "distribution"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "소비자보호 / 수행업무·세부활동",
+      "question": "소비자보호 담당자는 상품이나 판매 과정에 언제 관여하나요?",
+      "fact": "상품개발·판매 과정의 사전협의와 불완전판매 현황 분석, 교육, 내부통제 점검을 공개 업무로 소개한다."
+    },
+    {
+      "id": "global-growth",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "global"
+      ],
+      "businessIds": [
+        "global-finance"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "해외사업관리·해외신사업개발 / 세부활동",
+      "question": "해외 신사업 담당자는 어떻게 사업 기회를 검토하나요?",
+      "fact": "현지 금융 동향과 잠재 제휴사를 조사하고, 해외법인 투자와 신규 사업의 타당성을 검토하는 역할이 제시된다."
+    },
+    {
+      "id": "global-skills",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "global"
+      ],
+      "businessIds": [
+        "global-finance"
+      ],
+      "scope": "archived_role",
+      "sourceId": "jd25",
+      "locator": "해외사업관리·해외신사업개발 / 우대사항",
+      "question": "글로벌 금융 사업에서 어떤 조사 역량을 보여줄 수 있나요?",
+      "fact": "공개 안내는 시장 정보 수집과 분석을 제시한다. 경쟁사 비교와 제휴 기회 검토에 활용되는 역량이다."
+    },
+    {
+      "id": "peer-samsung-channel",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "sales",
+        "marketing"
+      ],
+      "businessIds": [
+        "distribution"
+      ],
+      "scope": "peer_example",
+      "sourceId": "samsung",
+      "locator": "영업관리 직무",
+      "question": "다른 생명보험사의 영업관리도 채널을 지원하나요?",
+      "fact": "삼성생명은 고객 수요에 맞는 보험상품의 판매를 여러 채널을 통해 지원하는 일로 영업관리를 설명한다."
+    },
+    {
+      "id": "peer-samsung-contract",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "underwriting",
+        "claims"
+      ],
+      "businessIds": [
+        "life-insurance"
+      ],
+      "scope": "peer_example",
+      "sourceId": "samsung",
+      "locator": "보험 운영 관련 직무",
+      "question": "경쟁사의 보험 운영은 어느 단계까지 다루나요?",
+      "fact": "삼성생명 직무 소개에는 가입, 유지, 지급까지 보험 거래 단계 전반을 기획·운영하는 사례가 있다."
+    },
+    {
+      "id": "peer-samsung-ops",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "investment"
+      ],
+      "businessIds": [
+        "asset-management"
+      ],
+      "scope": "peer_example",
+      "sourceId": "samsung",
+      "locator": "자산운용 지원 직무",
+      "question": "투자운용과 결제 업무는 어떤 차이가 있나요?",
+      "fact": "삼성생명은 운용부서가 실행한 거래를 확인하고 자금·실물 결제를 수행하는 투자 지원 업무를 별도로 소개한다."
+    },
+    {
+      "id": "peer-samsung-pension",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "pension"
+      ],
+      "businessIds": [
+        "retirement-pension"
+      ],
+      "scope": "peer_example",
+      "sourceId": "samsung-exp",
+      "locator": "법인영업(퇴직연금)",
+      "question": "다른 생보사 퇴직연금 직무도 수령 설계를 지원하나요?",
+      "fact": "삼성생명의 해당 경력 공고는 퇴직연금 운용과 연금 수령 설계를 지원하는 업무를 기재했다."
+    },
+    {
+      "id": "peer-samsung-ai",
+      "topics": [
+        "trends",
+        "roles"
+      ],
+      "roleIds": [
+        "underwriting",
+        "ai"
+      ],
+      "businessIds": [
+        "digital-insurance",
+        "life-insurance"
+      ],
+      "scope": "peer_example",
+      "sourceId": "samsung-exp",
+      "locator": "언더라이팅",
+      "question": "다른 생보사는 AI를 인수심사와 어떻게 연결하나요?",
+      "fact": "삼성생명 해당 경력 공고에는 AI 기반 심사 효율화 과제 발굴, 적용 효과 검증이 포함돼 있다."
+    },
+    {
+      "id": "peer-kyobo-actuary",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "actuarial",
+        "product"
+      ],
+      "businessIds": [
+        "life-insurance"
+      ],
+      "scope": "peer_example",
+      "sourceId": "kyobo",
+      "locator": "직무에 대해 소개해주세요",
+      "question": "계리와 상품개발이 만나는 다른 회사 사례가 있나요?",
+      "fact": "교보생명의 공개 계리 인터뷰는 위험률·해지율 제공과 상품 수익성 평가를 상품개발 지원 사례로 소개한다."
+    },
+    {
+      "id": "industry-alm",
+      "topics": [
+        "business",
+        "trends"
+      ],
+      "roleIds": [
+        "actuarial",
+        "risk",
+        "investment"
+      ],
+      "businessIds": [
+        "life-insurance",
+        "asset-management"
+      ],
+      "scope": "industry_update",
+      "sourceId": "alm",
+      "locator": "듀레이션갭 규제 도입 / 개념 및 현황",
+      "question": "장기 보험 계약은 투자 검토에 왜 영향을 주나요?",
+      "fact": "금융위는 장기상품 비중과 부채의 금리 민감도가 높은 국내 보험업권에서 자산의 금리 민감도도 함께 관리하는 경향을 설명했다."
+    },
+    {
+      "id": "recruit-2026",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [],
+      "businessIds": [],
+      "scope": "historical_recruitment",
+      "sourceId": "recruit26",
+      "locator": "공식 영상 설명란 / 접수 기간",
+      "question": "2026년 한화금융 채용설명회는 언제 열렸나요?",
+      "fact": "영상 설명에 적힌 해당 회차의 접수 기간은 2026년 8월 21일부터 9월 18일까지다. 과거 회차이며 현재 채용을 뜻하지 않는다."
+    },
+    {
+      "id": "voice-2026",
+      "topics": [
+        "employee_voice"
+      ],
+      "roleIds": [],
+      "businessIds": [],
+      "scope": "source_pointer",
+      "sourceId": "recruit26",
+      "locator": "1:03:50 / 현직자 직무 토크쇼 시작",
+      "question": "최근 현직자 설명회는 어디서 볼 수 있나요?",
+      "fact": "공식 영상 안내에서 현직자 직무 토크쇼 시작 위치를 확인했다. 발언 내용은 자료로 채택하지 않았다."
+    },
+    {
+      "id": "voice-2025",
+      "topics": [
+        "employee_voice"
+      ],
+      "roleIds": [
+        "actuarial",
+        "investment",
+        "it",
+        "ai",
+        "data",
+        "underwriting",
+        "claims"
+      ],
+      "businessIds": [],
+      "scope": "source_pointer",
+      "sourceId": "recruit25",
+      "locator": "영상 제목·설명란",
+      "question": "보험지원·투자·계리 등의 설명회가 있나요?",
+      "fact": "공식 채널 영상 제목과 설명에서 해당 직무 토크쇼의 범위를 확인했다. 발언 내용은 자료로 채택하지 않았다."
+    }
+  ],
+  "exercises": [
+    {
+      "roleId": "product",
+      "businessId": "life-insurance",
+      "level": "beginner",
+      "brief": "공개 상품 설명서 하나에서 고객 문제·보장 구조·확인할 가격 가정을 구분해 상품 기획 메모 한 장을 만든다."
+    },
+    {
+      "roleId": "actuarial",
+      "businessId": "life-insurance",
+      "level": "beginner",
+      "brief": "가상 장기보험 현금흐름에서 해지 가정 하나를 바꿔 준비금 변화 방향과 이유를 기록한 민감도 표를 만든다."
+    },
+    {
+      "roleId": "investment",
+      "businessId": "asset-management",
+      "level": "beginner",
+      "brief": "공개 회사채 발행사의 현금흐름과 만기 정보를 찾아 상환 가능성, 확인할 위험, 추가 질문이 담긴 검토 메모를 만든다."
+    },
+    {
+      "roleId": "underwriting",
+      "businessId": "life-insurance",
+      "level": "beginner",
+      "brief": "가상 청약 자료에서 확인된 정보·누락 정보·추가 질문을 구분해 인수 검토표를 만든다. 실제 인수 판단은 하지 않는다."
+    },
+    {
+      "roleId": "pension",
+      "businessId": "retirement-pension",
+      "level": "beginner",
+      "brief": "가상 기업의 가입자 교육 및 퇴직급여 관련 질문을 지급·교육·확인 필요로 묶어 제도 안내 체크리스트를 만든다."
+    },
+    {
+      "roleId": "marketing",
+      "businessId": "distribution",
+      "level": "experienced",
+      "brief": "자신이 맡았던 업무 하나를 고객·채널·메시지·성과 지표로 설명한 뒤 보험 안내 메시지의 개선 전후를 한 장에 비교한다."
+    },
+    {
+      "roleId": "data",
+      "businessId": "digital-insurance",
+      "level": "beginner",
+      "brief": "합성 고객·계약 데이터의 누락과 중복을 정리하고 월별 건수와 한계를 설명하는 분석 노트를 작성한다."
+    },
+    {
+      "roleId": "ai",
+      "businessId": "digital-insurance",
+      "level": "experienced",
+      "brief": "본인이 수행한 프로젝트의 목표와 검증 방식을 가져와 가상의 보험 FAQ 챗봇에 적용하고, 출처 확인과 개인정보 보호를 포함한 평가 계획서를 만든다."
+    },
+    {
+      "roleId": "consumer",
+      "businessId": "consumer-protection",
+      "level": "beginner",
+      "brief": "공개 상품 안내의 설명 순서를 검토해서 고객이 오해할 수 있는 질문과 원문 확인 위치를 모은 점검표를 작성한다."
+    }
+  ],
+  "coverageNotes": [
+    "직무군과 과제 분류는 부스 검색용이다. 2025 직무 안내는 현재 조직과 채용 요건을 보장하지 않는다.",
+    "공식 영상은 공개 설명란과 확인 가능한 타임코드만 기록했다. 현직자 실제 발언은 채택하지 않았다.",
+    "경쟁사 비교는 삼성생명·교보생명 사례가 있는 직무에 한정한다.",
+    "2026년 반기 XBRL은 연결 주석 항목을 확인했다. 수치·실적 또는 투자 판단에는 사용하지 않는다."
+  ],
+  "scopeNotes": {
+    "company_fact": "공식 공개 사실 범위. 현재 상품 조건이나 내부 업무 배정 근거로 사용할 수 없음.",
+    "archived_role": "2025 채용 사이트의 직무 예시. 현재 채용, 자격 요건 및 실제 배치는 별도 확인.",
+    "historical_recruitment": "마감된 해당 회차의 기록. 현재 채용 근거로 사용하지 않음.",
+    "peer_example": "경쟁사 공식 자료. 한화생명 사례로 전환하지 않음.",
+    "industry_update": "당국의 산업 자료. 개별 회사 운용 또는 실제 규제 적용 단정 금지.",
+    "source_pointer": "영상 안내와 위치를 확인. 발언 요약이나 인용에 사용하지 않음."
+  }
+}
