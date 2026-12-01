@@ -121,6 +121,11 @@ test('the three lowered entrance levels lead to reception before allowing access
   const [playground] = room.portals;
   assert.ok(findWalkRoute(room.arrival, { x: playground.x, z: playground.z + 1.45 }, canMove).length);
   assert.equal(admission.allowsInteraction(room.elevator), true);
+  const { elevator } = room;
+  assert.ok(elevator.canBoard(room.arrival), 'the marked arrival point offers boarding');
+  assert.ok(!elevator.canBoard(elevator.cabin), 'the prompt stays hidden inside the cabin');
+  assert.ok(!elevator.canBoard({ x: elevator.x + 1.6, z: room.arrival.z }), 'the prompt requires facing the doorway');
+  assert.ok(!elevator.canBoard({ x: elevator.x, z: elevator.z + 3 }), 'the prompt stays hidden farther down the aisle');
 });
 
 test('the playground and outdoor baseball portals connect walkable landings', async t => {
@@ -133,6 +138,8 @@ test('the playground and outdoor baseball portals connect walkable landings', as
   const [inbound] = park.portals;
   assert.equal(outbound.destination, 'eagles-park');
   assert.equal(inbound.destination, '1f');
+  assert.ok(outbound.interaction.meshes.some(mesh => mesh.name === 'ballpark-home-plate'));
+  assert.ok(inbound.interaction.meshes.every(mesh => mesh.name !== 'ballpark-home-plate'));
   assert.ok(first.admission.allowsInteraction(outbound) === false);
   first.admission.setAdmitted(true);
   assert.ok(first.admission.allowsInteraction(outbound));

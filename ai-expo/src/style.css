@@ -44,11 +44,17 @@ button:focus-visible,input:focus-visible,select:focus-visible { outline:2px soli
   #hud > .report-download { top: .5rem; right: .5rem; max-width: calc(100% - 1rem); }
 }
 #hud nav button:disabled { opacity:.76; color:#655d56 }
-#benson-entry:not([hidden]) { display:inline-flex; align-items:center; min-height:2.75rem; padding:.55rem .9rem; border:1px solid var(--orange); border-radius:.35rem; text-decoration:none; touch-action:manipulation }
-#benson-entry { background:#7fade3; color:#253746; font-weight:800 }
-#benson-entry:not([hidden]) { border-color:#7fade3 }
-#benson-entry:hover { background:#aacbf0 }
-#benson-entry:focus-visible { outline:2px solid #253746; outline-offset:2px }
+#nearby-actions {
+  position:fixed; left:50%; bottom:max(1rem, env(safe-area-inset-bottom)); transform:translateX(-50%);
+  display:flex; flex-wrap:wrap; justify-content:center; gap:.4rem; width:max-content;
+  max-width:calc(100% - 8rem); pointer-events:none;
+}
+#nearby-actions button { min-height:2.75rem; pointer-events:auto }
+.lift-confirmation > div { display:flex; justify-content:center; gap:.6rem }
+.lift-confirmation button { min-width:5rem }
+.lift-confirmation #lift-decline { background:transparent; color:#fff8ee; border-color:#b9c6d6 }
+.lift-confirmation #lift-decline:hover { background:#30455f }
+.lift-confirmation button:focus-visible { outline-color:#fff8ee }
 #location { color:var(--orange-dark) }
 #profile { margin-left:.65rem; font-size:.8rem; color:var(--muted) }
 dialog { width:min(94vw,54rem); max-height:91dvh; padding:clamp(.95rem,3vw,1.85rem); background:var(--paper); color:var(--ink); border:1px solid var(--line); border-top:.35rem solid var(--orange); border-radius:.45rem; box-shadow:0 24px 70px #16151570 }

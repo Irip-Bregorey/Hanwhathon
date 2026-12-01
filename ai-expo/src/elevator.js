@@ -72,6 +72,10 @@ export function createElevator(group, colliders, label, { anchor, doorWidth, doo
   return {
     x, z, barrier,
     cabin: { x, z: z - .9 },
+    canBoard(position) {
+      const distanceAhead = position.z - z;
+      return Math.abs(position.x - x) <= doorWidth / 2 && distanceAhead > 0 && distanceAhead <= 2.55;
+    },
     interaction: {
       meshes,
       setHovered(value) { hovered = value; glow.visible = hovered || escorting; },

@@ -11,6 +11,8 @@ const orange = '#ff6a13';
 const ink = '#20272f';
 const chalk = '#fff4de';
 const clay = '#a85e37';
+const wallBlue = '#213547';
+const outfieldRadius = 29.5;
 const home = { x: 0, z: 15 };
 const mound = { x: 0, z: 7.4 };
 const bases = [{ x: 8.4, z: 6.6 }, { x: 0, z: -1.8 }, { x: -8.4, z: 6.6 }];
@@ -45,18 +47,36 @@ function disc(group, { x, z }, radius, y, color) {
 }
 
 function drawDiamond(group, colliders) {
-  box(0, -.12, 4, 48, .2, 44, '#a8a495', group);
-  for (let strip = 0; strip < 12; strip++) {
-    box((strip - 5.5) * 3.9, -.012, 2, 3.9, .02, 37,
-      strip % 2 ? '#4b8656' : '#558e5d', group);
+  box(0, -.12, 4, 54, .2, 46, '#9b9790', group);
+  box(0, -.012, 1.8, 44, .02, 36.4, '#3e6f4e', group);
+  box(0, -.008, 21.65, 44, .025, 8.3, '#bbb6ab', group);
+  box(0, .007, 20.75, 4.8, .012, 10, '#ded2bd', group);
+  for (const x of [-16.6, 16.6]) {
+    box(x, .008, 22.3, 8.3, .014, .08, '#f9e7c8', group);
   }
   const arc = Array.from({ length: 33 }, (_, index) => {
     const angle = (index / 32 - .5) * Math.PI / 2;
-    return { x: Math.sin(angle) * 29.5, z: home.z - Math.cos(angle) * 29.5 };
+    return { x: Math.sin(angle) * outfieldRadius, z: home.z - Math.cos(angle) * outfieldRadius };
   });
+  const outfieldZ = home.z - outfieldRadius;
+  const mowingWidth = 3.3;
+  const bands = Array.from({ length: Math.floor(outfieldRadius / mowingWidth) },
+    (_, index) => outfieldZ + (index + 1) * mowingWidth);
+  const stripeZ = [...new Set([...arc.map(point => +point.z.toFixed(5)), ...bands, home.z])].sort((a, b) => a - b);
+  const halfWidth = z => Math.min(home.z - z, Math.sqrt(Math.max(0, outfieldRadius ** 2 - (home.z - z) ** 2)));
+  for (const [index, z] of stripeZ.slice(0, -1).entries()) {
+    const nextZ = stripeZ[index + 1];
+    const nearWidth = halfWidth(z);
+    const farWidth = halfWidth(nextZ);
+    const band = Math.floor(((z + nextZ) / 2 - outfieldZ) / mowingWidth);
+    groundShape(group, [
+      { x: -nearWidth, z }, { x: nearWidth, z },
+      { x: farWidth, z: nextZ }, { x: -farWidth, z: nextZ },
+    ], .004, band % 2 ? '#539052' : '#477e49');
+  }
   arc.slice(1).forEach((to, index) => {
-    segment(group, arc[index], to, .012, 1.3, .02, '#a66c49');
-    const fence = segment(group, arc[index], to, .7, .22, 1.4, '#343d43');
+    segment(group, arc[index], to, .012, 2.1, .02, '#a87351');
+    const fence = segment(group, arc[index], to, .7, .22, 1.4, index % 2 ? wallBlue : '#273d50');
     colliders.push(new THREE.Box3().setFromObject(fence));
     segment(group, arc[index], to, 1.43, .24, .085, orange);
   });
@@ -83,6 +103,14 @@ function drawDiamond(group, colliders) {
 
 function drawGrandstand(group, colliders) {
   const seats = [];
+  for (const side of [-1, 1]) {
+    const x = side * 25.25;
+    box(x, 4.45, 1, 5.4, .19, 25.8, wallBlue, group);
+    box(side * 22.5, 4.39, 1, .14, .28, 25.82, orange, group);
+    for (const z of [-10.7, .9, 12.7]) box(side * 27.66, 2.19, z, .2, 4.38, .2, wallBlue, group);
+    const banner = sign(group, 'HANWHA EAGLES', side * 22.38, 3.93, 2.4, 10, .55, orange, wallBlue, chalk);
+    banner.rotation.y = -side * Math.PI / 2;
+  }
   for (let row = 0; row < 5; row++) {
     const y = .43 + row * .68;
     for (const x of [-16, -8, 0, 8, 16]) {
@@ -115,10 +143,38 @@ function drawGrandstand(group, colliders) {
         box(x + offset, 8.55, z + .16, .56, .54, .05, '#ffffe9', group);
       }
     }
-    const dugout = box(x * .61, 1, 12, 5.4, 2, 2.2, '#39464f', group);
-    colliders.push(new THREE.Box3().setFromObject(dugout));
-    box(x * .61, 2.08, 12, 5.65, .19, 2.46, orange, group);
+    const side = Math.sign(x);
+    const dugoutX = x * .61;
+    colliders.push(new THREE.Box3(
+      new THREE.Vector3(dugoutX - 2.7, 0, 10.9), new THREE.Vector3(dugoutX + 2.7, 2, 13.1),
+    ));
+    box(dugoutX, .11, 12, 5.4, .22, 2.2, '#696d6c', group);
+    box(dugoutX, 1.05, 13, 5.4, 1.9, .15, wallBlue, group);
+    for (const edge of [-1, 1]) box(dugoutX + edge * 2.63, 1.05, 12, .14, 1.9, 2.12, wallBlue, group);
+    box(dugoutX, .52, 12.56, 4.85, .14, .48, '#e0672b', group);
+    box(dugoutX, 2.08, 12, 5.65, .19, 2.46, orange, group);
+    const label = sign(group, side > 0 ? 'EAGLES DUGOUT' : 'VISITOR DUGOUT', dugoutX, 1.78, 10.82,
+      4.65, .36, orange, wallBlue, chalk);
+    label.rotation.y = Math.PI;
   }
+}
+
+function drawBackstop(group, colliders) {
+  const bottom = .64;
+  const top = 3.85;
+  const z = 18.6;
+  const lines = [];
+  for (const [left, right] of [[-12, -3.05], [3.05, 12]]) {
+    const padding = box((left + right) / 2, bottom / 2, z, right - left, bottom, .21, wallBlue, group);
+    colliders.push(new THREE.Box3().setFromObject(padding));
+    box((left + right) / 2, top, z, right - left, .08, .08, wallBlue, group);
+    for (const x of [left, (left + right) / 2, right]) box(x, top / 2, z, .085, top, .085, wallBlue, group);
+    for (let x = left; x <= right; x += .24) lines.push(x, bottom, z, x, top, z);
+    for (let y = bottom; y < top; y += .24) lines.push(left, y, z, right, y, z);
+  }
+  const mesh = new THREE.BufferGeometry();
+  mesh.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3));
+  group.add(new THREE.LineSegments(mesh, new THREE.LineBasicMaterial({ color: '#263845', opacity: .46, transparent: true })));
 }
 
 function timingDrill({ title, ready, action, duration, onResult }) {
@@ -192,6 +248,7 @@ export function createEaglesPark() {
   const colliders = [];
   drawDiamond(group, colliders);
   drawGrandstand(group, colliders);
+  drawBackstop(group, colliders);
   const scoreboard = addEaglesScoreboard(group);
   const updateCheerleaders = addEaglesCheerleaders(group, colliders);
   const returnGate = addTravelPortal(group, {

@@ -470,6 +470,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach, onAdoption
     },
     enterElevator(reducedMotion) {
       const { elevator, arrival } = room;
+      leaveAudienceSeat();
       if (reducedMotion) {
         elevator.setEscort(1, 1);
         insideElevator = true;
@@ -483,6 +484,14 @@ export function createWorld(canvas, box, onPosition, onBoothApproach, onAdoption
       return new Promise(finish => {
         elevatorRide = { elapsed: 0, startYaw: Math.atan2(Math.sin(orbitYaw), Math.cos(orbitYaw)), finish };
       });
+    },
+    exitElevator() {
+      if (!insideElevator) return;
+      const { x, z } = room.arrival;
+      insideElevator = false;
+      room.elevator.setEscort(0, 0);
+      avatar.position.set(x, walkHeight(z) + (room.footOffset ?? 0), z);
+      orbitYaw = facing = avatar.rotation.y = room.arrivalYaw ?? Math.PI;
     },
     setActive(value) {
       active = value;
