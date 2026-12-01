@@ -15,6 +15,8 @@ test('interview stores exactly five confirmed answers across retries and isolate
   let failReport = true;
   const upstream = async (url, request) => {
     if (url.endsWith('/audio/transcriptions')) {
+      assert.equal(url, 'https://speech.example.test/v1/audio/transcriptions');
+      assert.equal(request.headers.Authorization, 'Bearer test-speech');
       assert.equal(request.body.get('model'), 'gpt-transcribe');
       assert.equal(request.body.get('languages[]'), 'ko');
       assert.equal(request.body.get('file').name, 'answer.webm');
@@ -45,7 +47,7 @@ test('interview stores exactly five confirmed answers across retries and isolate
     }
     return Response.json({ output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(output) }] }] });
   };
-  const options = { database, key: 'test-fixture', model: 'test-fixture', fetchAI: upstream };
+  const options = { database, key: 'test-fixture', model: 'test-fixture', sttKey: 'test-speech', sttBaseUrl: 'https://speech.example.test/v1/', fetchAI: upstream };
   let service = createInterviewHandler(options);
   const server = createServer((req, res) => service.handle(req, res));
   t.after(async () => {

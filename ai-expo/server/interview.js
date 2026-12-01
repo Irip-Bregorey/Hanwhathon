@@ -37,7 +37,7 @@ async function readJson(req) {
   catch { throw new RequestError(400, '입력 내용을 확인해 주세요.'); }
 }
 
-export function createInterviewHandler({ database, key, model, sttModel, fetchAI, logger, referenceFile = referencePath }) {
+export function createInterviewHandler({ database, key, model, sttModel, sttKey = key, sttBaseUrl, fetchAI, logger, referenceFile = referencePath }) {
   if (database !== ':memory:') mkdirSync(dirname(database), { recursive: true });
   const db = new DatabaseSync(database);
   db.exec(`
@@ -60,7 +60,7 @@ export function createInterviewHandler({ database, key, model, sttModel, fetchAI
   const insert = db.prepare('INSERT OR IGNORE INTO interview_sessions (id, owner, created, state) VALUES (?, ?, ?, ?)');
   const update = db.prepare('UPDATE interview_sessions SET progress = ?, state = ? WHERE owner = ? AND id = ? AND progress = ?');
   const running = new Map();
-  const ai = createInterviewAI({ key, model, sttModel, fetchAI });
+  const ai = createInterviewAI({ key, model, sttModel, sttKey, sttBaseUrl, fetchAI });
   const unpack = row => row ? { id: row.id, created: row.created, ...JSON.parse(row.state) } : null;
 
   async function once(id, operation) {
@@ -160,7 +160,7 @@ export function createInterviewHandler({ database, key, model, sttModel, fetchAI
       if (req.method === 'GET' && path === '/' + id) return reply(state);
       if (req.method === 'POST' && path === '/' + id + '/transcribe') {
         if (row.progress >= 5) throw new RequestError(409, '이미 완료된 면접입니다.');
-        if (!key) {
+        if (!sttKey) {
           record({ stage: 'transcription', outcome: 'skipped', reason: 'missing_key' });
           throw new RequestError(503, '서버에 AI 설정이 없어 음성 변환을 사용할 수 없습니다. 텍스트로 답해 주세요.');
         }

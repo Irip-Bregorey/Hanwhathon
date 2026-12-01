@@ -162,8 +162,11 @@ function renderSession(session, previousCamera) {
   const video = element('video');
   video.autoplay = video.muted = video.playsInline = video.hidden = true;
   let camera, microphone, recorder, timeout, captureVersion = 0, cameraVersion = 0;
+  const recordingError = element('p', '', { className: 'recording-error', role: 'alert', hidden: true });
+  const reportRecording = text => { recordingError.textContent = text; recordingError.hidden = !text; };
   const status = element('span', '', { role: 'status' });
   const cameraToggle = action('카메라 켜기', async () => {
+    reportRecording('');
     if (camera) return releaseCamera();
     const version = ++cameraVersion;
     try {
@@ -174,9 +177,10 @@ function renderSession(session, previousCamera) {
       video.hidden = false;
       cameraToggle.textContent = '카메라 끄기';
     } catch {
-      if (version === cameraVersion) report('카메라를 사용할 수 없습니다. 면접은 계속 진행할 수 있습니다.');
+      if (version === cameraVersion) reportRecording('카메라를 사용할 수 없습니다. 면접은 계속 진행할 수 있습니다.');
     }
   });
+  cameraToggle.classList.add('camera-toggle');
   function releaseCamera() {
     cameraVersion += 1;
     stop(camera);
@@ -185,7 +189,7 @@ function renderSession(session, previousCamera) {
     video.hidden = true;
     cameraToggle.textContent = '카메라 켜기';
   }
-  preview.append(video, cameraToggle);
+  preview.append(video, element('small', '카메라는 내 화면에만 표시됩니다.'));
 
   const field = element('textarea', '', { rows: 5, maxLength: 4000, placeholder: '직접 입력하거나 변환된 답변을 확인하고 수정하세요.' });
   const label = element('label', '제출할 답변');
@@ -205,26 +209,29 @@ function renderSession(session, previousCamera) {
     const version = ++captureVersion;
     audioPending = true;
     refreshControls();
-    report('');
+    reportRecording('');
     status.textContent = '마이크 권한을 확인하는 중입니다.';
     try {
       const mimeType = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find(type => globalThis.MediaRecorder?.isTypeSupported(type));
-      if (!mimeType) throw new Error('이 브라우저에서 녹음할 수 없습니다.');
+      if (!globalThis.MediaRecorder) throw new Error('이 브라우저에서 녹음할 수 없습니다.');
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
       if (version !== captureVersion) return stop(stream);
       microphone = stream;
       const chunks = [];
-      const recording = new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 64000 });
+      const recording = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: 64000 });
       recording.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
       recording.onerror = () => {
         if (version !== captureVersion) return;
         releaseAudio();
-        report('녹음에 실패했습니다. 다시 녹음하거나 텍스트로 답해 주세요.');
+        reportRecording('녹음에 실패했습니다. 다시 녹음하거나 텍스트로 답해 주세요.');
       };
       recording.onstop = async () => {
+        stop(stream);
+        if (microphone === stream) microphone = undefined;
         if (version !== captureVersion) return;
         try {
-          const type = recording.mimeType.split(';')[0];
+          const type = (recording.mimeType || chunks[0]?.type || '').split(';')[0];
+          if (!chunks.length) throw new Error('녹음이 비어 있습니다. 다시 녹음해 주세요.');
           const { transcript } = await api('/' + session.id + '/transcribe', {
             method: 'POST', headers: { 'Content-Type': type }, body: new Blob(chunks, { type }),
           });
@@ -235,7 +242,7 @@ function renderSession(session, previousCamera) {
         } catch (error) {
           if (version === captureVersion) {
             status.textContent = '';
-            report(error.message || '음성 변환에 실패했습니다. 텍스트로 답해 주세요.');
+            reportRecording(error.message || '음성 변환에 실패했습니다. 텍스트로 답해 주세요.');
           }
         } finally {
           if (version === captureVersion) {
@@ -258,7 +265,7 @@ function renderSession(session, previousCamera) {
       stop(microphone);
       microphone = undefined;
       status.textContent = '';
-      report('마이크 권한을 사용할 수 없거나 녹음을 시작하지 못했습니다. 텍스트로 답해 주세요.');
+      reportRecording('마이크 권한을 사용할 수 없거나 녹음을 시작하지 못했습니다. 텍스트로 답해 주세요.');
     } finally {
       if (version === captureVersion) {
         audioPending = false;
@@ -273,8 +280,6 @@ function renderSession(session, previousCamera) {
     clearInterval(timeout);
     recorder.stop();
     recorder = undefined;
-    stop(microphone);
-    microphone = undefined;
     status.textContent = '한국어 텍스트로 변환 중입니다.';
     refreshControls();
   }
@@ -295,8 +300,9 @@ function renderSession(session, previousCamera) {
   const finish = button('답변 완료', finishRecording);
   const submit = button('답변 제출', async () => {
     const answer = field.value.trim();
-    if (!answer) { report('답변을 입력해 주세요.'); field.focus(); return; }
+    if (!answer) { reportRecording('답변을 입력해 주세요.'); field.focus(); return; }
     submitting = true;
+    reportRecording('');
     refreshControls();
     report('답변을 제출하고 피드백을 준비 중입니다.');
     const at = screen;
@@ -322,7 +328,8 @@ function renderSession(session, previousCamera) {
             return;
           }
         }
-        report(error.message + ' 입력한 답변을 유지했습니다. 다시 시도해 주세요.');
+        report('');
+        reportRecording(error.message + ' 입력한 답변을 유지했습니다. 다시 시도해 주세요.');
         submit.textContent = number === 5 ? '보고서 생성 다시 시도' : '답변 제출 다시 시도';
       }
     } finally {
@@ -331,14 +338,13 @@ function renderSession(session, previousCamera) {
     }
   }, { className: 'primary' });
   const controls = element('div', '', { className: 'actions' });
-  controls.append(begin, finish, status);
+  controls.append(begin, cameraToggle, finish, status);
   const answers = element('div', '', { className: 'answers' });
-  answers.append(element('p', '녹음은 한국어 텍스트 변환을 위해 OpenAI로 전송되며 앱에 저장되지 않습니다. 제출한 답변은 면접 기록에 저장되고 AI 피드백에 사용됩니다.', { className: 'privacy-note' }), controls, label, submit);
-  preview.append(element('small', '카메라는 내 화면에만 표시됩니다.'));
+  answers.append(element('p', '녹음은 한국어 텍스트 변환을 위해 OpenAI로 전송되며 앱에 저장되지 않습니다. 제출한 답변은 면접 기록에 저장되고 AI 피드백에 사용됩니다.', { className: 'privacy-note' }), controls, recordingError, preview, label, submit);
   const restart = restartButton(session);
   refreshControls();
   show(...(lastFeedback.length ? [previous] : []),
-    question, answers, preview, interviewFooter(action('저장된 결과', () => load('history')), restart));
+    question, answers, interviewFooter(action('저장된 결과', () => load('history')), restart));
   releaseDevices = () => { releaseCamera(); releaseAudio(); };
   if (previousCamera) {
     camera = previousCamera;

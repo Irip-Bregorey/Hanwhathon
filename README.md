@@ -43,6 +43,8 @@ Codex에는 “난 3층 담당이야. A·B·C 회사 부스를 만들고 각 부
 
 공유 배포 서버를 운영할 때는 서비스의 서버 환경변수에 같은 값을 등록합니다. `npm --prefix ai-expo run build`로 만든 정적 파일과 함께 면접·챗봇 API를 처리하는 서버가 필요합니다. 현재 구성은 `npm --prefix ai-expo run preview`에서도 API를 제공합니다. 브라우저에서 별도 키를 입력할 필요가 없습니다. 서버 키가 없으면 기본 면접 연습과 전시 안내를 사용할 수 있으며 AI 생성과 음성 전사는 사용할 수 없습니다. 기존 레거시 전시 질의는 `EXPO_AI_ENABLED=true`로 별도 활성화합니다.
 
+Netlify의 질문 생성 경로에서 음성 전사를 지원하지 않으면 Functions 환경변수 `OPENAI_INTERVIEW_STT_API_KEY`에 음성 전사용 OpenAI 키를 등록하고 다시 배포하세요. 이 경우 음성 전사는 기본적으로 OpenAI에 직접 연결됩니다. 별도 전사 게이트웨이를 운영한다면 `OPENAI_INTERVIEW_STT_BASE_URL`도 설정할 수 있습니다.
+
 면접 AI와 한국어 음성 변환은 서버의 `OPENAI_API_KEY`를 사용합니다. 기존 `OPENAI_MODEL`과 별도로 음성 모델은 `OPENAI_INTERVIEW_STT_MODEL`로 설정할 수 있습니다(기본 `gpt-transcribe`). 키 없이 실행하면 텍스트와 질문 템플릿을 사용하는 기본 연습 모드가 열립니다. 질문 자료는 [면접 참고 자료](docs/booths/1f/interview-reference.md)에서 교체할 수 있습니다. 결과는 브라우저 쿠키 기준으로 조회하며 SQLite 기본 경로는 `ai-expo/.data/interview.sqlite`입니다. 영속 볼륨을 사용하는 환경에서는 `INTERVIEW_DATABASE_PATH`로 저장 경로를 지정하세요. 면접 API에는 Vite 개발 또는 프리뷰 서버가 필요합니다.
 
 사원증 포토부스 옆 **한화네컷** 부스에서 네 장을 촬영하고 한화 프레임으로 꾸민 포토스트립을 저장할 수 있습니다.

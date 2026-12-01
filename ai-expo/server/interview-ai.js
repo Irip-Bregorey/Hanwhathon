@@ -9,11 +9,15 @@ const questionKey = question => question.normalize('NFKC').replace(/[\s\p{P}]/gu
 const invalid = message => Object.assign(new Error(message), { failureType: 'validation' });
 const excerpt = answer => answer.split('\n').find(line => line.trim()).trim().slice(0, 80);
 
-export function createInterviewAI({ key, model, sttModel = 'gpt-transcribe', fetchAI = fetch }) {
+export function createInterviewAI({ key, model, sttModel = 'gpt-transcribe', fetchAI = fetch, sttKey = key, sttBaseUrl }) {
   async function call(endpoint, body, contentType) {
-    const headers = { Authorization: 'Bearer ' + key };
+    const audio = endpoint === 'audio/transcriptions';
+    const headers = { Authorization: 'Bearer ' + (audio ? sttKey : key) };
+    const url = audio && sttBaseUrl
+      ? sttBaseUrl.replace(/\/+$/, '').replace(/(?:\/v1)?$/, '/v1') + '/' + endpoint
+      : openAIEndpoint(endpoint);
     if (contentType) headers['Content-Type'] = contentType;
-    const response = await fetchAI(openAIEndpoint(endpoint), {
+    const response = await fetchAI(url, {
       method: 'POST', headers, body, signal: AbortSignal.timeout(45000),
     }).catch(error => { throw Object.assign(error, { failureType: error.name === 'TimeoutError' ? 'timeout' : 'network' }); });
     if (!response.ok) {

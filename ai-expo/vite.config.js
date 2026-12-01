@@ -70,11 +70,15 @@ export default defineConfig(({ mode }) => {
     middlewares.use(mount, (req, res) => handle(req, res));
     httpServer?.once('close', () => cafe.close());
   };
+  const sttKey = (process.env.OPENAI_INTERVIEW_STT_API_KEY ?? local.OPENAI_INTERVIEW_STT_API_KEY)?.trim();
   const configureInterview = ({ config, middlewares, httpServer }) => {
     const interview = createInterviewHandler({
       database: interviewDatabase,
       logger: event => config.logger.info('[interview] ' + JSON.stringify(event)),
       key, model,
+      sttKey: sttKey || undefined,
+      sttBaseUrl: (process.env.OPENAI_INTERVIEW_STT_BASE_URL ?? local.OPENAI_INTERVIEW_STT_BASE_URL)?.trim() ||
+        (sttKey ? 'https://api.openai.com/v1' : undefined),
       sttModel: (process.env.OPENAI_INTERVIEW_STT_MODEL ?? local.OPENAI_INTERVIEW_STT_MODEL)?.trim() || undefined,
     });
     middlewares.use(`${config.base}api/interview`, interview.handle);

@@ -1,4 +1,4 @@
-﻿import { getStore } from '@netlify/blobs';
+import { getStore } from '@netlify/blobs';
 import { createHash } from 'node:crypto';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -21,6 +21,9 @@ export default async function interview(request) {
     if (previous) await writeFile(database, Buffer.from(previous.data));
     const handler = createInterviewHandler({
       database, key: process.env.OPENAI_API_KEY, model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
+      sttKey: process.env.OPENAI_INTERVIEW_STT_API_KEY?.trim() || undefined,
+      sttBaseUrl: process.env.OPENAI_INTERVIEW_STT_BASE_URL?.trim() ||
+        (process.env.OPENAI_INTERVIEW_STT_API_KEY?.trim() ? 'https://api.openai.com/v1' : undefined),
       sttModel: process.env.OPENAI_INTERVIEW_STT_MODEL || undefined,
       referenceFile: join(process.env.LAMBDA_TASK_ROOT || process.cwd(), 'consultation-evidence/1f/interview-reference.md'),
       logger: event => console.info('[interview]', event),
