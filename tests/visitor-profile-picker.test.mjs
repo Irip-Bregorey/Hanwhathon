@@ -54,9 +54,14 @@ test('major catalog supports keyword search, legacy IDs, custom text normalizati
   assert.deepEqual(normalizeMajors(['software', 'computer-science', 'custom: 컴퓨터공학 ', 'custom:융합 국방학', 'custom:융합국방학', 'custom:<script>', 'custom:' + '가'.repeat(61), 'missing']), ['software', 'computer-science', 'custom:융합 국방학']);
   assert.equal(majorLabel('custom:융합 국방학'), '융합 국방학');
 });
-test('admission eligibility ignores default reading depth and accepts an actual major, role or company selection', () => {
+test('admission requires all three categories; every incomplete combination is rejected', () => {
   for (const value of [{}, { readingLevel: 'career' }, { readingLevel: 'detail' }, { majors: ['missing'], roles: ['missing'], companies: ['missing'] }]) assert.equal(hasVisitorSelections(value), false);
-  for (const value of [{ majors: ['computer-science'] }, { majors: ['custom:융합학'] }, { roles: ['research'] }, { companies: ['hanwha-systems'] }]) assert.equal(hasVisitorSelections(value), true);
+  for (let mask = 0; mask < 8; mask++) {
+    const value = { majors: mask & 1 ? ['computer-science'] : [], roles: mask & 2 ? ['research'] : [], companies: mask & 4 ? ['hanwha-systems'] : [], readingLevel: 'career' };
+    assert.equal(hasVisitorSelections(value), mask === 7, `selection combination ${mask}`);
+  }
+  assert.equal(hasVisitorSelections({ majors: ['custom:융합학'], roles: ['research'], companies: ['hanwha-systems'] }), true);
+  for (const key of ['majors', 'roles', 'companies']) assert.equal(hasVisitorSelections({ majors: ['computer-science'], roles: ['research'], companies: ['hanwha-systems'], [key]: ['missing'] }), false);
 });
 test('company hierarchy exactly matches the existing four floor assignments without additions or duplicates', () => {
   assert.deepEqual(new Set(sectorCompanies.defense), new Set(placeDivisionBooths().map(booth => booth.companyId)));
