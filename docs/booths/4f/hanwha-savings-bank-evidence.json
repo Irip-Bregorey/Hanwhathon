@@ -1,0 +1,939 @@
+{
+  "schemaVersion": 1,
+  "revision": "2026-12-01.2",
+  "booth": {
+    "floorId": "4f",
+    "boothId": "hanwha-savings-bank",
+    "company": "한화저축은행"
+  },
+  "topics": {
+    "company": "회사 소개",
+    "business": "사업 분야",
+    "roles": "직무와 실제 업무",
+    "employee_voice": "현업의 목소리",
+    "skills": "업무 역량",
+    "trends": "직무 관련 트렌드"
+  },
+  "roles": {
+    "deposit-operations": {
+      "label": "수신·영업점 운영",
+      "aliases": [
+        "수신",
+        "예적금 상담",
+        "창구",
+        "영업점"
+      ]
+    },
+    "retail-underwriting": {
+      "label": "개인여신 심사",
+      "aliases": [
+        "개인금융",
+        "신용심사",
+        "개인신용대출",
+        "CSS",
+        "여신심사"
+      ]
+    },
+    "corporate-credit": {
+      "label": "기업·사업자금융",
+      "aliases": [
+        "기업금융",
+        "사업자금융",
+        "기업여신",
+        "담보대출",
+        "PF"
+      ]
+    },
+    "credit-monitoring": {
+      "label": "여신 사후관리·감리",
+      "aliases": [
+        "여신감리",
+        "연체관리",
+        "채권관리",
+        "여신관리",
+        "사후관리"
+      ]
+    },
+    "risk": {
+      "label": "리스크관리·건전성",
+      "aliases": [
+        "건전성",
+        "충당금",
+        "자산건전성",
+        "포트폴리오 리스크"
+      ]
+    },
+    "digital-banking": {
+      "label": "디지털뱅킹·IT",
+      "aliases": [
+        "앱 기획",
+        "비대면",
+        "디지털금융",
+        "IT",
+        "금융데이터"
+      ]
+    },
+    "consumer-protection": {
+      "label": "금융소비자보호·준법",
+      "aliases": [
+        "준법감시",
+        "민원",
+        "금융소비자보호",
+        "내부통제"
+      ]
+    }
+  },
+  "businesses": {
+    "deposits": {
+      "label": "예금·적금 수신",
+      "aliases": [
+        "정기예금",
+        "정기적금",
+        "수신"
+      ]
+    },
+    "retail-lending": {
+      "label": "개인·가계 여신",
+      "aliases": [
+        "개인신용",
+        "오렌지론",
+        "예적금담보"
+      ]
+    },
+    "business-lending": {
+      "label": "기업·사업자 여신",
+      "aliases": [
+        "사업자대출",
+        "기업신용",
+        "부동산 PF",
+        "사장님론"
+      ]
+    },
+    "digital": {
+      "label": "비대면·전자금융",
+      "aliases": [
+        "SB톡톡플러스",
+        "스마트뱅킹",
+        "마이모"
+      ]
+    },
+    "governance": {
+      "label": "건전성·소비자보호",
+      "aliases": [
+        "채무조정",
+        "민원",
+        "신용위험",
+        "여신 사후관리"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "id": "history",
+      "publisher": "한화저축은행",
+      "title": "회사 연혁",
+      "url": "https://www.hanwhasbank.com/BnkList_008.act",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "group",
+      "publisher": "한화그룹",
+      "title": "한화 프로파일 2024 / 한화저축은행",
+      "url": "https://www.hanwha.co.kr/profile/src/pdf/2024%20Hanwha%20Profile%20Full%20Page%20KR%20Final%200829.pdf#page=85",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "recruit",
+      "publisher": "한화저축은행",
+      "title": "공식 인재채용·육성 안내",
+      "url": "https://www.hanwhasbank.com/BnkEmpmList_002.act",
+      "type": "recruitment",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "products",
+      "publisher": "한화저축은행",
+      "title": "인터넷뱅킹 / 예적금 및 고객 서비스 안내",
+      "url": "https://www.hanwhasbank.com/main_new.act",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "savings",
+      "publisher": "한화저축은행",
+      "title": "e뱅킹 정기적금 상품 공시",
+      "url": "https://www.hanwhasbank.com/ProdList_001.act?rnum=24",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "deposit",
+      "publisher": "한화저축은행",
+      "title": "e뱅킹 정기예금 상품 공시",
+      "url": "https://www.hanwhasbank.com/ProdList_001.act?rnum=33",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "loan-process",
+      "publisher": "한화저축은행",
+      "title": "대출신청절차",
+      "url": "https://www.hanwhasbank.com/LonQudiSetp0100.act",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "loan-docs",
+      "publisher": "한화저축은행",
+      "title": "대출이용안내·준비서류",
+      "url": "https://www.hanwhasbank.com/PtcLog_0200.act",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "open-account",
+      "publisher": "한화저축은행",
+      "title": "SB톡톡플러스 비대면 계좌개설 안내",
+      "url": "https://www.hanwhasbank.com/blog/tomsglitterwedges/PtcSbk_0100.act",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "smart",
+      "publisher": "한화저축은행",
+      "title": "스마트뱅킹 이용안내",
+      "url": "https://www.hanwhasbank.com/PtcUifoInfo_002.act",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "privacy",
+      "publisher": "한화저축은행",
+      "title": "고객정보 취급방침",
+      "url": "https://www.hanwhasbank.com/334_CstPrviInfo_006.act",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "consumer",
+      "publisher": "한화저축은행",
+      "title": "금융소비자보호체계",
+      "url": "https://www.hanwhasbank.com/334_PtcPstcInfo_005.act",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "complaint",
+      "publisher": "한화저축은행",
+      "title": "민원사무편람",
+      "url": "https://www.hanwhasbank.com/334_CstInfo_009.act",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "rate-request",
+      "publisher": "한화저축은행",
+      "title": "금리인하요구권 안내",
+      "url": "https://www.hanwhasbank.com/blog/tomsglitterwedges/334_PtcRdi_0100.act",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "debt-support",
+      "publisher": "한화저축은행",
+      "title": "채무조정제도 안내",
+      "url": "https://www.hanwhasbank.com/blog/tomsglitterwedges/334_LonQudiDbrc_001.act",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "disclosure-2023",
+      "publisher": "한화저축은행",
+      "title": "제27기 결산 경영공시",
+      "url": "https://www.hanwhasbank.com/view/comm/file/FileDown.jsp?DSTC1=pbnf&ORCP_FILE_NM=FY2023+%EC%A0%9C27%EA%B8%B0+%EA%B2%B0%EC%82%B0%2820231231%29+%EA%B2%BD%EC%98%81%EA%B3%B5%EC%8B%9C.pdf&SAVE_FILE_NM=334_pbnf_49332157320241329153217.pdf",
+      "type": "disclosure",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "review-2024",
+      "publisher": "한화저축은행",
+      "title": "제28기 2분기 검토보고서",
+      "url": "https://www.hanwhasbank.com/view/comm/file/FileDown.jsp?DSTC1=pbnf&ORCP_FILE_NM=FY2024+%EC%A0%9C28%EA%B8%B0+2%EB%B6%84%EA%B8%B0%2820240630%29+%EA%B2%80%ED%86%A0%EB%B3%B4%EA%B3%A0%EC%84%9C.pdf&SAVE_FILE_NM=334_pbnf_1793722820243530105819.pdf#page=18",
+      "type": "disclosure",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "deposit-rule",
+      "publisher": "금융위원회",
+      "title": "2025년 9월 예금보호한도 상향 안내",
+      "url": "https://www.fsc.go.kr/po010102/84974",
+      "type": "regulator",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "pf-rule",
+      "publisher": "금융위원회",
+      "title": "2026년 하반기 부동산 PF 상황 점검 및 제도 안내",
+      "url": "https://www.fsc.go.kr/no010101/87919",
+      "type": "regulator",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "peer-sbi",
+      "publisher": "SBI저축은행",
+      "title": "사이다뱅크 모바일 서비스 안내",
+      "url": "https://m.sbisb.co.kr/etc0010100.act",
+      "type": "peer",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "peer-ok",
+      "publisher": "OK저축은행",
+      "title": "개인신용대출 상품 설명 사례",
+      "url": "https://www.oksavingsbank.com/product/lon/favor.jsp",
+      "type": "peer",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "peer-ok-video",
+      "publisher": "OK금융그룹",
+      "title": "영업추진부 여신업무 직무 인터뷰",
+      "url": "https://www.youtube.com/watch?v=SKwARbOBliM",
+      "type": "video",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "consumer-charter",
+      "publisher": "한화저축은행",
+      "title": "금융소비자보호헌장",
+      "url": "https://www.hanwhasbank.com/PtcPstcInfo_004.act",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    }
+  ],
+  "cards": [
+    {
+      "id": "company-story",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [],
+      "businessIds": [],
+      "scope": "company_fact",
+      "sourceId": "history",
+      "locator": "회사연혁 / 1997·2008·2011년",
+      "question": "한화저축은행은 어떤 연혁을 갖고 있나요?",
+      "fact": "1997년 새누리상호신용금고로 설립되었고, 2008년 한화그룹이 인수한 뒤 2011년 현재 상호로 변경했다."
+    },
+    {
+      "id": "company-business",
+      "topics": [
+        "company",
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [],
+      "scope": "company_fact",
+      "sourceId": "group",
+      "locator": "Hanwha Profile 2024 / 한화저축은행",
+      "question": "저축은행은 어떤 금융 업무를 하나요?",
+      "fact": "예금과 적금으로 자금을 받는 수신, 개인·기업 고객에게 자금을 제공하는 여신을 다룬다. 그룹 프로파일은 기업신용·담보대출·PF도 사업 예시로 소개했다."
+    },
+    {
+      "id": "job-framework",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [],
+      "businessIds": [],
+      "scope": "company_fact",
+      "sourceId": "recruit",
+      "locator": "인재채용 / 직군·직무체계와 육성형 평가",
+      "question": "공식 채용 페이지에서는 무엇을 확인할 수 있나요?",
+      "fact": "회사는 사업별 직군·직무체계와 코칭·피드백 중심 평가를 소개한다. 세부 모집 여부와 업무는 회차별 공식 공고에서 확인할 사항이다."
+    },
+    {
+      "id": "deposit-products",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "deposit-operations"
+      ],
+      "businessIds": [
+        "deposits"
+      ],
+      "scope": "company_fact",
+      "sourceId": "products",
+      "locator": "인터넷뱅킹 / 추천 상품",
+      "question": "수신 업무에서 어떤 상품을 만날 수 있나요?",
+      "fact": "사이트에 정기예금·회전형 정기예금·정액 또는 자유 적금이 나온다. 상품별로 납입 방식과 적용 조건을 다르게 설명해야 한다."
+    },
+    {
+      "id": "deposit-terms",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "deposit-operations"
+      ],
+      "businessIds": [
+        "deposits"
+      ],
+      "scope": "company_fact",
+      "sourceId": "deposit",
+      "locator": "정기예금 공시 / 상품안내 및 유의사항",
+      "question": "정기예금 상품을 설명할 때 금리 말고 무엇을 확인하나요?",
+      "fact": "정기예금 안내는 가입 대상·기간과 이자 지급 방식 등 조건을 나눠 보여 준다. 고객이 헷갈리는 표현을 약관에 맞게 설명하는 연습을 할 수 있다."
+    },
+    {
+      "id": "savings-terms",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "deposit-operations"
+      ],
+      "businessIds": [
+        "deposits"
+      ],
+      "scope": "company_fact",
+      "sourceId": "savings",
+      "locator": "정기적금 공시 / 가입과 이자 지급",
+      "question": "적금 설명에 필요한 비교 항목은 무엇인가요?",
+      "fact": "적금 공시의 납입 방식·계약 기간·이자 지급 조건은 예금과 적금의 차이를 설명할 때 사용할 수 있는 확인 항목이다."
+    },
+    {
+      "id": "retail-steps",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "retail-underwriting"
+      ],
+      "businessIds": [
+        "retail-lending"
+      ],
+      "scope": "company_fact",
+      "sourceId": "loan-process",
+      "locator": "인터넷 대출 신청 / 신청·CSS·결과 안내",
+      "question": "개인여신 신청 뒤에 무엇이 이어지나요?",
+      "fact": "공개 절차에는 신청 정보 입력, 개인신용평가시스템(CSS) 심사, 승인 여부와 준비 서류 안내가 구분되어 있다."
+    },
+    {
+      "id": "retail-docs",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "retail-underwriting"
+      ],
+      "businessIds": [
+        "retail-lending"
+      ],
+      "scope": "company_fact",
+      "sourceId": "loan-process",
+      "locator": "인터넷·지점 대출 신청 / 결과와 준비 항목",
+      "question": "여신 심사 준비에서 어떤 정보를 다르게 보나요?",
+      "fact": "공개 신청 안내에서 신용대출과 담보대출에 요구되는 정보가 다르고, 심사 결과 확인과 서류 제출이 나뉜다. 입력·판단·안내 항목을 구분하는 연습에 적합하다."
+    },
+    {
+      "id": "company-credit-types",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "corporate-credit"
+      ],
+      "businessIds": [
+        "business-lending"
+      ],
+      "scope": "company_fact",
+      "sourceId": "group",
+      "locator": "Hanwha Profile 2024 / 기업금융 업무 소개",
+      "question": "기업대출에 어떤 종류가 있나요?",
+      "fact": "그룹 프로파일은 기업신용, 담보대출, PF와 자산유동화 대출을 다른 사례로 소개했다. 기업의 신용, 담보, 사업 현금흐름에서 무엇을 먼저 볼지 비교하는 출발점이다."
+    },
+    {
+      "id": "business-docs",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "corporate-credit"
+      ],
+      "businessIds": [
+        "business-lending"
+      ],
+      "scope": "company_fact",
+      "sourceId": "loan-docs",
+      "locator": "사업자 대출 / 대출신청 준비서류",
+      "question": "사업자대출을 볼 때 어떤 서류를 검토하나요?",
+      "fact": "공개 안내의 사업자대출 예에는 사업자등록, 소득과 부가가치세 과세표준 관련 증빙이 나온다. 서로 다른 서류가 어떤 질문에 답하는지 정리할 수 있다."
+    },
+    {
+      "id": "archived-review-committee",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "corporate-credit",
+        "risk"
+      ],
+      "businessIds": [
+        "business-lending",
+        "governance"
+      ],
+      "scope": "archived_role",
+      "sourceId": "disclosure-2023",
+      "locator": "33-2 여신심사위원회 / 심의 범위와 구성",
+      "question": "영업과 대출 심사는 어떻게 구별해 볼 수 있나요?",
+      "fact": "2023년 공시는 여신을 취급하는 쪽과 심의위원회의 역할을 구분해 공개했다. 과거 결산 공시 사례이며 현재 위임 기준은 별도로 확인해야 한다."
+    },
+    {
+      "id": "loan-monitoring",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "credit-monitoring"
+      ],
+      "businessIds": [
+        "governance",
+        "business-lending"
+      ],
+      "scope": "archived_role",
+      "sourceId": "disclosure-2023",
+      "locator": "33-3 여신감리 / 대상과 후속조치",
+      "question": "사후관리와 여신감리에서는 무엇을 확인하나요?",
+      "fact": "2023년 결산 공시는 건전성 악화 징후 시 수시감리와 승인조건 이행, 한도·기한 조정, 연체 거래 이관 같은 후속조치 사례를 설명했다."
+    },
+    {
+      "id": "debt-support-steps",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "credit-monitoring"
+      ],
+      "businessIds": [
+        "governance",
+        "retail-lending"
+      ],
+      "scope": "company_fact",
+      "sourceId": "debt-support",
+      "locator": "채무조정제도 / 요청권과 처리 절차",
+      "question": "연체 고객 업무에서 고객 권리를 어떻게 설명하나요?",
+      "fact": "고객 안내에 채무조정 요청 절차와 제출·처리 요건이 공개되어 있다. 신청 경로와 조정 여부 판단을 구분해 설명할 수 있다."
+    },
+    {
+      "id": "risk-classification",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "risk",
+        "credit-monitoring"
+      ],
+      "businessIds": [
+        "governance",
+        "business-lending"
+      ],
+      "scope": "company_fact",
+      "sourceId": "review-2024",
+      "locator": "2024년 2분기 / 대출채권 건전성 분류",
+      "question": "건전성 분류에서 어떤 점을 살펴보나요?",
+      "fact": "검토보고서 사례는 연체 기간, 부도 여부나 PF 사업성 같은 요인이 자산 분류와 관련된다고 설명한다. 지표 성격과 기준일을 함께 확인할 수 있다."
+    },
+    {
+      "id": "risk-oversight",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "risk"
+      ],
+      "businessIds": [
+        "governance"
+      ],
+      "scope": "archived_role",
+      "sourceId": "disclosure-2023",
+      "locator": "위험관리조직 구조 및 업무분장 / 위험수준과 투자한도",
+      "question": "한 건의 대출과 회사 전체 위험은 어떻게 다르게 보나요?",
+      "fact": "2023년 공시는 위험 수준·투자한도의 설정과 개별 여신 심의·후속관리를 함께 설명했다. 포트폴리오 한도와 개별 거래를 구별하는 공개 사례다."
+    },
+    {
+      "id": "account-opening",
+      "topics": [
+        "business",
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "digital-banking"
+      ],
+      "businessIds": [
+        "digital",
+        "deposits"
+      ],
+      "scope": "company_fact",
+      "sourceId": "open-account",
+      "locator": "비대면 계좌개설 / STEP 02~04",
+      "question": "비대면 금융 화면에서 어떤 단계를 설계하나요?",
+      "fact": "공개 SB톡톡플러스 흐름은 은행·상품 선택, 약관, 본인 확인, 고객 정보와 타행계좌 인증을 구분한다. 인증 실패나 재시도 설계를 학습할 수 있다."
+    },
+    {
+      "id": "digital-portfolio",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "digital-banking"
+      ],
+      "businessIds": [
+        "digital"
+      ],
+      "scope": "company_fact",
+      "sourceId": "smart",
+      "locator": "스마트뱅킹 / 서비스 소개",
+      "question": "디지털뱅킹으로 어떤 업무가 연결되나요?",
+      "fact": "스마트뱅킹 안내에는 조회·이체·계좌 개설·해지·대출·사고신고 등 기능이 나온다. 업무별 확인 정보와 실패 복구가 다른 이유를 탐색할 수 있다."
+    },
+    {
+      "id": "digital-privacy",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "digital-banking",
+        "consumer-protection"
+      ],
+      "businessIds": [
+        "digital",
+        "governance"
+      ],
+      "scope": "company_fact",
+      "sourceId": "privacy",
+      "locator": "고객정보취급방침 / 승인·접근 및 보호 조치",
+      "question": "금융 데이터에 접근할 때 무엇을 검토하나요?",
+      "fact": "공개 방침은 승인 절차, 접근 권한과 송수신·저장 보호를 설명한다. 서비스 기획에서 데이터 최소화·권한·보관 처리의 검토 항목으로 연결할 수 있다."
+    },
+    {
+      "id": "consumer-team",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "consumer-protection"
+      ],
+      "businessIds": [
+        "governance"
+      ],
+      "scope": "company_fact",
+      "sourceId": "consumer",
+      "locator": "금융소비자보호체계 / 조직도",
+      "question": "저축은행의 소비자보호는 어떤 접점에 있나요?",
+      "fact": "공개 조직도에 총괄책임자, 보호팀, 지점·부서 담당자와 내부통제위원회가 표시되어 있다."
+    },
+    {
+      "id": "consumer-complaints",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "consumer-protection"
+      ],
+      "businessIds": [
+        "governance"
+      ],
+      "scope": "company_fact",
+      "sourceId": "complaint",
+      "locator": "민원사무편람 / 정의와 접수",
+      "question": "금융민원 업무를 연습하려면 무엇을 구분하나요?",
+      "fact": "공개 사무편람은 금융민원과 기타민원의 범위를 설명하고 접수 방법을 안내한다. 고객 요청, 확인할 사실과 후속 안내를 구분하는 연습을 할 수 있다."
+    },
+    {
+      "id": "consumer-rate",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "consumer-protection",
+        "retail-underwriting"
+      ],
+      "businessIds": [
+        "governance",
+        "retail-lending"
+      ],
+      "scope": "company_fact",
+      "sourceId": "rate-request",
+      "locator": "금리인하요구권 / 권리 설명과 안내",
+      "question": "금리 인하 요청을 어떻게 안내하나요?",
+      "fact": "공개 안내는 신용상태가 개선된 차주가 금리 인하를 요청할 수 있는 권리와 절차를 설명한다. 요청 접수와 승인 여부를 나눠 설명하는 사례다."
+    },
+    {
+      "id": "compliance-advertising",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "consumer-protection"
+      ],
+      "businessIds": [
+        "governance"
+      ],
+      "scope": "archived_role",
+      "sourceId": "disclosure-2023",
+      "locator": "준법감시인 / 주요 업무와 광고 사전승인",
+      "question": "상품 안내문은 준법과 어떤 관련이 있나요?",
+      "fact": "2023년 공시는 사내 기준 제정·자문, 민원과 상품 광고 사전승인 관련 역할을 공개 사례로 소개했다."
+    },
+    {
+      "id": "peer-digital",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "digital-banking",
+        "deposit-operations"
+      ],
+      "businessIds": [
+        "digital",
+        "deposits"
+      ],
+      "scope": "peer_example",
+      "sourceId": "peer-sbi",
+      "locator": "사이다뱅크 / 서비스 안내",
+      "question": "동종사 디지털뱅킹 사례는 무엇인가요?",
+      "fact": "SBI저축은행은 사이다뱅크를 예금·대출·체크카드 업무를 연결한 모바일 전용 뱅킹으로 소개한다. 회사별 고객 여정 비교에 쓰는 사례다."
+    },
+    {
+      "id": "peer-credit",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "retail-underwriting",
+        "consumer-protection"
+      ],
+      "businessIds": [
+        "retail-lending",
+        "governance"
+      ],
+      "scope": "peer_example",
+      "sourceId": "peer-ok",
+      "locator": "OK한도우대론 / 신청·심사, 소비자 유의사항",
+      "question": "다른 저축은행의 여신 심사 안내는 어떤가요?",
+      "fact": "OK저축은행 상품 사례는 상담과 심사에 따라 금리·한도가 달라질 수 있다는 점과 거래 전 확인할 유의사항을 안내한다."
+    },
+    {
+      "id": "peer-interview-pointer",
+      "topics": [
+        "employee_voice"
+      ],
+      "roleIds": [
+        "corporate-credit",
+        "retail-underwriting"
+      ],
+      "businessIds": [
+        "business-lending",
+        "retail-lending"
+      ],
+      "scope": "source_pointer",
+      "sourceId": "peer-ok-video",
+      "locator": "OK금융그룹 영상 설명 / 영업추진부 여신업무",
+      "question": "유사한 저축은행 직무의 공개 인터뷰가 있나요?",
+      "fact": "OK금융그룹의 여신업무 인터뷰 참고 링크다. 출연자의 발언 및 한화저축은행 직무 사실의 근거로 사용하지 않는다."
+    },
+    {
+      "id": "industry-deposit",
+      "topics": [
+        "trends",
+        "skills"
+      ],
+      "roleIds": [
+        "deposit-operations",
+        "consumer-protection"
+      ],
+      "businessIds": [
+        "deposits",
+        "governance"
+      ],
+      "scope": "industry_update",
+      "sourceId": "deposit-rule",
+      "locator": "2025-07-22 발표 / 2025-09-01 시행",
+      "question": "예금 안내에 반영할 업권 변화가 있었나요?",
+      "fact": "금융위는 2025년 9월부터 보호 대상 예금의 보호한도를 1억원으로 높였고, 대상 금융권에 저축은행도 포함된다. 적용 상품과 보호 표기를 확인하는 사례다."
+    },
+    {
+      "id": "industry-pf",
+      "topics": [
+        "trends"
+      ],
+      "roleIds": [
+        "corporate-credit",
+        "risk",
+        "credit-monitoring"
+      ],
+      "businessIds": [
+        "business-lending",
+        "governance"
+      ],
+      "scope": "industry_update",
+      "sourceId": "pf-rule",
+      "locator": "2026년 하반기 상황 점검 / PF 건전성 관리",
+      "question": "기업여신과 리스크 준비에 참고할 업권 변화는 무엇인가요?",
+      "fact": "금융위 자료는 PF 사업성 구분에 따른 지원·정리와 주거·비주거 사업장의 자기자본비율 규제 일정 차이를 안내한다. 특정 저축은행의 대출 승인 기준은 공개 자료만으로 확정할 수 없다."
+    },
+    {
+      "id": "digital-history",
+      "topics": [
+        "trends"
+      ],
+      "roleIds": [
+        "digital-banking"
+      ],
+      "businessIds": [
+        "digital"
+      ],
+      "scope": "company_fact",
+      "sourceId": "group",
+      "locator": "Hanwha Profile 2024 / Mymo 출시 기록",
+      "question": "회사가 디지털 서비스를 확장한 공개 사례가 있나요?",
+      "fact": "그룹 프로파일에는 2022년 개인·사업자 대상 마이모 앱 출시가 과거 사례로 기록되어 있다. 최신 기능과 판매 현황은 현재 서비스 안내에서 확인하는 항목이다."
+    },
+    {
+      "id": "fraud-notice",
+      "topics": [
+        "trends"
+      ],
+      "roleIds": [
+        "digital-banking",
+        "consumer-protection"
+      ],
+      "businessIds": [
+        "digital",
+        "governance"
+      ],
+      "scope": "company_fact",
+      "sourceId": "products",
+      "locator": "알려드려요 / 2026-11-20",
+      "question": "디지털뱅킹에서 고객 보호가 드러나는 최근 사례는 무엇인가요?",
+      "fact": "2026년 11월 회사 공지 목록에는 저축은행 전화번호 진위확인 서비스 안내가 올라왔다. 비대면 업무에서 확인 경로를 어떻게 알리는지 살펴볼 수 있다."
+    },
+    {
+      "id": "consumer-value",
+      "topics": [
+        "company",
+        "skills"
+      ],
+      "roleIds": [
+        "consumer-protection"
+      ],
+      "businessIds": [
+        "governance"
+      ],
+      "scope": "company_fact",
+      "sourceId": "consumer-charter",
+      "locator": "금융소비자보호헌장 본문",
+      "question": "고객 응대 업무에서 무엇을 우선하나요?",
+      "fact": "한화저축은행은 공개 헌장에서 임직원이 금융소비자 보호를 핵심 가치로 삼는다고 밝힌다. 구체적인 상품이나 민원 처리 결과를 보장하는 문구는 아니다."
+    }
+  ],
+  "exercises": [
+    {
+      "roleId": "deposit-operations",
+      "businessId": "deposits",
+      "level": "beginner",
+      "brief": "공개 정기예금·적금 안내에서 납입 방식·기간·만기와 해지 항목을 확인해 금리 숫자를 넣지 않은 고객용 비교 카드 한 장을 만든다."
+    },
+    {
+      "roleId": "retail-underwriting",
+      "businessId": "retail-lending",
+      "level": "beginner",
+      "brief": "합성 신청 사례에서 이미 확인한 사실, 누락된 정보, 고객에게 다시 물을 질문을 나눈 여신 접수 검토표를 만든다."
+    },
+    {
+      "roleId": "retail-underwriting",
+      "businessId": "retail-lending",
+      "level": "experienced",
+      "brief": "실제로 수행한 검토 업무에서 입력 누락이 만든 문제를 익명화해 추가 확인 기준과 전달 방식을 담은 업무 검토 메모를 만든다."
+    },
+    {
+      "roleId": "corporate-credit",
+      "businessId": "business-lending",
+      "level": "beginner",
+      "brief": "가상 소상공인의 매출·고정비·기존 상환 부담을 정리하고 매출 감소 시 질문을 추가한 현금흐름 검토 메모 한 장을 만든다."
+    },
+    {
+      "roleId": "credit-monitoring",
+      "businessId": "governance",
+      "level": "beginner",
+      "brief": "가상 거래처 세 곳의 계약 조건, 미수금, 제출 서류를 비교해 추가 확인 순서를 적은 사후관리 점검표를 만든다."
+    },
+    {
+      "roleId": "risk",
+      "businessId": "governance",
+      "level": "beginner",
+      "brief": "가상 대출 장부에서 연체·특정 업종 집중·담보 민감도를 나눠 각각 확인할 지표를 붙인 포트폴리오 위험 표를 만든다."
+    },
+    {
+      "roleId": "digital-banking",
+      "businessId": "digital",
+      "level": "beginner",
+      "brief": "공개 비대면 가입 흐름에서 인증 실패와 재시도 경우를 추가해 가상 고객의 오류·복구 흐름도 한 장을 그린다."
+    },
+    {
+      "roleId": "digital-banking",
+      "businessId": "digital",
+      "level": "experienced",
+      "brief": "실제로 수행한 서비스·데이터 업무를 익명화해 실패를 감지하는 지표와 고객 복구 방식이 담긴 서비스 검토 메모 한 장을 만든다."
+    },
+    {
+      "roleId": "consumer-protection",
+      "businessId": "governance",
+      "level": "beginner",
+      "brief": "가상 민원의 고객 요청, 확인할 사실, 회신에 포함할 권리 안내를 분리한 민원 분류 카드 한 장을 만든다."
+    },
+    {
+      "roleId": "consumer-protection",
+      "businessId": "governance",
+      "level": "experienced",
+      "brief": "실제 작성했던 설명·안내문을 공개 가능한 형태로 바꾸고 오해하기 쉬운 표현과 검토 근거를 표시한 안내문 검토표를 만든다."
+    }
+  ],
+  "scopeNotes": {
+    "company_fact": "공개 기업 자료에서 확인되는 사업·서비스·보고 사례. 개인 배치, 채용 상태, 내부 방식으로 확대하지 않는다.",
+    "archived_role": "자료에 명시된 당시 업무 예시와 역량. 현재 조직도·채용 요건으로 사용하지 않는다.",
+    "historical_recruitment": "마감된 과거 채용 회차. 현재 지원 가능 여부를 뜻하지 않는다.",
+    "peer_example": "표시한 동종사의 업무·서비스 비교 사례. 한화 계열사의 사실로 인용하지 않는다.",
+    "industry_update": "발표 시점과 시행·입법예고 범위를 명시한 업권 동향. 개별 회사의 준비 상태를 추정하지 않는다.",
+    "verified_interview": "공개 인터뷰 본문 확인 후 요약한 출연자 관점. 발언 원문 인용이나 회사 전체 관행으로 일반화하지 않는다.",
+    "source_pointer": "제목·출처 확인용 링크. 발언이나 업무 사실 생성용 근거로 사용하지 않는다."
+  },
+  "coverageNotes": [
+    "직무는 공개 서비스·공시에 연결해 정의한 상담용 분류다. 현재 팀과 모집 직군, 사내 CSS 변수·심사 기준은 이 자료로 확정하지 않는다.",
+    "결산·검토보고서의 업무분장과 분류 예시는 표시된 결산 및 반기 시점 기준이며, 현재 회사 건전성 수치 해석이나 개별 업무 지시로 쓰지 않는다.",
+    "한화저축은행 현직자 인터뷰 본문은 이번 공개 자료 조사에서 확인되지 않았다. OK금융그룹 영상 링크는 동종사 참고용이다.",
+    "상품 금리, 한도와 자격은 담지 않았다. 현행 조건 안내나 개인 대출·상품 판단 대신 업무 학습 예시에 사용한다."
+  ]
+}

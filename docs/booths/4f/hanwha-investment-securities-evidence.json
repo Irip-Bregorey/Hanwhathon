@@ -1,0 +1,974 @@
+{
+  "schemaVersion": 1,
+  "revision": "2026-12-01.2",
+  "booth": {
+    "floorId": "4f",
+    "boothId": "hanwha-investment-securities",
+    "company": "한화투자증권"
+  },
+  "topics": {
+    "company": "회사 소개",
+    "business": "사업 분야",
+    "roles": "직무와 실제 업무",
+    "employee_voice": "현업의 목소리",
+    "skills": "업무 역량",
+    "trends": "직무 관련 트렌드"
+  },
+  "roles": {
+    "wm": {
+      "label": "WM·PB 자산관리",
+      "aliases": [
+        "PB",
+        "지점영업",
+        "고객 자산관리",
+        "웰스매니지먼트"
+      ]
+    },
+    "ib": {
+      "label": "IB·기업금융",
+      "aliases": [
+        "기업금융",
+        "IPO",
+        "인수금융",
+        "부동산 PF",
+        "채권 발행"
+      ]
+    },
+    "wholesale": {
+      "label": "법인·기관영업",
+      "aliases": [
+        "법인영업",
+        "기관영업",
+        "홀세일",
+        "기관 중개"
+      ]
+    },
+    "trading": {
+      "label": "트레이딩·운용",
+      "aliases": [
+        "채권운용",
+        "FICC",
+        "상품운용",
+        "자기자본 운용"
+      ]
+    },
+    "research": {
+      "label": "증권 리서치",
+      "aliases": [
+        "RA",
+        "애널리스트",
+        "기업분석",
+        "채권 리서치"
+      ]
+    },
+    "digital": {
+      "label": "디지털 금융·IT",
+      "aliases": [
+        "IT개발",
+        "AI/데이터",
+        "MTS",
+        "디지털자산 기획",
+        "핀테크"
+      ]
+    },
+    "risk": {
+      "label": "리스크관리",
+      "aliases": [
+        "시장위험",
+        "신용위험",
+        "유동성위험",
+        "위험관리"
+      ]
+    },
+    "global": {
+      "label": "글로벌 사업지원",
+      "aliases": [
+        "글로벌 전략",
+        "해외법인",
+        "해외사업",
+        "파트너십"
+      ]
+    }
+  },
+  "businesses": {
+    "wealth": {
+      "label": "개인 자산관리·리테일",
+      "aliases": [
+        "WM",
+        "PB",
+        "연금",
+        "지점"
+      ]
+    },
+    "corporate-finance": {
+      "label": "자금조달·기업금융",
+      "aliases": [
+        "IB",
+        "IPO",
+        "회사채",
+        "PF"
+      ]
+    },
+    "institutional": {
+      "label": "기관투자자 서비스",
+      "aliases": [
+        "Wholesale",
+        "기관 중개",
+        "법인금융"
+      ]
+    },
+    "markets": {
+      "label": "증권시장 운용·리서치",
+      "aliases": [
+        "트레이딩",
+        "채권",
+        "파생상품",
+        "기업분석"
+      ]
+    },
+    "digital-assets": {
+      "label": "디지털 플랫폼·디지털자산",
+      "aliases": [
+        "MTS",
+        "토큰증권",
+        "STO",
+        "AI"
+      ]
+    },
+    "global": {
+      "label": "글로벌 금융",
+      "aliases": [
+        "해외 사업",
+        "해외 현지법인"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "id": "recruit",
+      "publisher": "한화투자증권",
+      "title": "2026 상반기 신입사원 공개채용",
+      "url": "https://www.recruit-hanwhawm2026.com/",
+      "type": "recruitment",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "digital-career",
+      "publisher": "한화투자증권",
+      "title": "2026 디지털·글로벌 경력채용",
+      "url": "https://www.recruit-hanwhawm.com/",
+      "type": "recruitment",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "report",
+      "publisher": "한화투자증권",
+      "title": "2025 지속가능경영보고서",
+      "url": "https://www.hanwha.co.kr/assets/data/philosophy/Hanwha_Investment%26Securities_Sustainability_Report_2025.pdf",
+      "type": "disclosure",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "annual",
+      "publisher": "한화투자증권",
+      "title": "2024 사업보고서",
+      "url": "https://www.hanwhawm.com/main/common/common_file/fileView.cmd?category=1&dir=notice%2F2025%2F03&file=20250311043841632.pdf&store=20250311043841632.pdf#page=35",
+      "type": "disclosure",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "outlook",
+      "publisher": "한화투자증권 리서치센터",
+      "title": "2026 산업전망 기업분석 자료 예시",
+      "url": "https://www.hanwhawm.com/main/common/common_file/fileView.cmd?bldid=bbs10031&category=2&depth3_id=anls2&key1=65091&key2=1#page=1",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "research-teams",
+      "publisher": "한화투자증권 리서치센터",
+      "title": "2026 리서치 발간물 담당 분야",
+      "url": "https://www.hanwhawm.com/main/common/common_file/fileView.cmd?bldid=bbs10031&category=2&depth3_id=anls2&key1=66768&key2=1#page=59",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "digital-research",
+      "publisher": "한화투자증권",
+      "title": "2026년 9월 디지털자산 규제 동향 분석",
+      "url": "https://www.hanwhawm.com/main/research/main/view.cmd?depth3_id=anls2&seq=66564&templet=default",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "token",
+      "publisher": "금융위원회",
+      "title": "토큰증권 하위법규 개정안 입법예고",
+      "url": "https://www.fsc.go.kr/no010101/87838",
+      "type": "regulator",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "ai",
+      "publisher": "금융위원회",
+      "title": "금융분야 인공지능 가이드라인 개정 발표",
+      "url": "https://www.fsc.go.kr/po010105/87142",
+      "type": "regulator",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "peer-jobs",
+      "publisher": "미래에셋증권",
+      "title": "미래에셋 채용 직무 소개",
+      "url": "https://career.miraeasset.com/job",
+      "type": "peer",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "peer-disclosure",
+      "publisher": "미래에셋증권",
+      "title": "2025년 1분기 분기보고서",
+      "url": "https://kind.krx.co.kr/external/2025/05/15/002856/20250515006691/11013.htm",
+      "type": "peer",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "video",
+      "publisher": "한화투자증권",
+      "title": "팀장이 알려주는 한화투자증권 합격 노하우",
+      "url": "https://www.youtube.com/watch?v=vhnoJonYZuI",
+      "type": "video",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "fy2025-report",
+      "publisher": "한화투자증권",
+      "title": "2025 사업보고서",
+      "url": "https://www.hanwhawm.com/main/common/common_file/fileView.cmd?category=1&dir=notice%2F2026%2F03&file=20260310052343886.pdf&store=20260310052343886.pdf#page=41",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "brand-business",
+      "publisher": "한화투자증권",
+      "title": "브랜드스토리 사업부문 소개",
+      "url": "https://www.hanwhawm.com/main/bbs/index.cmd?nn_id=4&vc_bid=brandstory",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    }
+  ],
+  "cards": [
+    {
+      "id": "company-lines",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [],
+      "businessIds": [],
+      "scope": "company_fact",
+      "sourceId": "annual",
+      "locator": "사업의 내용 / 사업의 개요",
+      "question": "무슨 일을 하는 증권사인가요?",
+      "fact": "주식·채권 중개, 금융상품 개발·판매, 고객 포트폴리오 관리, 자기자본 운용, 인수주선과 M&A 자문 등을 하는 증권사다."
+    },
+    {
+      "id": "company-divisions",
+      "topics": [
+        "company",
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [],
+      "scope": "company_fact",
+      "sourceId": "recruit",
+      "locator": "Our Business",
+      "question": "사업을 어떤 관점으로 나눠 보면 되나요?",
+      "fact": "2026년 회사 소개는 개인 자산관리 WM, 기업금융 IB, Trading, 기관·법인 서비스 Wholesale, 디지털을 나눠 설명했다."
+    },
+    {
+      "id": "wm-business",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "wm"
+      ],
+      "businessIds": [
+        "wealth"
+      ],
+      "scope": "company_fact",
+      "sourceId": "recruit",
+      "locator": "Our Business / WM",
+      "question": "WM에서는 누구를 만나나요?",
+      "fact": "영업점과 전문 인력을 통해 고객에게 맞춤형 자산관리 상담을 제공하고 디지털 플랫폼으로 거래를 지원한다."
+    },
+    {
+      "id": "ib-business",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "ib"
+      ],
+      "businessIds": [
+        "corporate-finance"
+      ],
+      "scope": "company_fact",
+      "sourceId": "recruit",
+      "locator": "Our Business / IB",
+      "question": "IB는 기업에 어떤 서비스를 제공하나요?",
+      "fact": "기업 자금조달 전략을 세우고 실행하는 데 관여한다. 채권 발행, 구조화금융, 프로젝트금융과 실물자산 투자가 소개된 업무 사례다."
+    },
+    {
+      "id": "wholesale-business",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "wholesale"
+      ],
+      "businessIds": [
+        "institutional"
+      ],
+      "scope": "company_fact",
+      "sourceId": "recruit",
+      "locator": "Our Business / Wholesale",
+      "question": "법인영업은 개인 고객 상담과 어떻게 다른가요?",
+      "fact": "연기금·공제회·운용사·일반법인 등 기관 고객에게 주식·채권·ETF·파생상품 중개와 투자 정보를 제공한다."
+    },
+    {
+      "id": "trading-business",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "trading"
+      ],
+      "businessIds": [
+        "markets"
+      ],
+      "scope": "company_fact",
+      "sourceId": "recruit",
+      "locator": "Our Business / Trading",
+      "question": "트레이딩이 하는 일은 무엇인가요?",
+      "fact": "회사 자금을 운용하는 일과, 고객 수요에 맞춰 상품을 개발·공급하고 운용하는 일이 공개 사업 소개에 함께 나온다."
+    },
+    {
+      "id": "digital-business",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "digital"
+      ],
+      "businessIds": [
+        "digital-assets"
+      ],
+      "scope": "company_fact",
+      "sourceId": "recruit",
+      "locator": "Our Business / 디지털",
+      "question": "증권사의 디지털 직무에는 어떤 일이 있나요?",
+      "fact": "공개 사업 소개는 디지털 플랫폼, AI·데이터, IT 개발을 디지털 업무 역량으로 꼽는다."
+    },
+    {
+      "id": "global-support",
+      "topics": [
+        "business",
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "global"
+      ],
+      "businessIds": [
+        "global"
+      ],
+      "scope": "archived_role",
+      "sourceId": "recruit",
+      "locator": "Our Job Interview / 윤종우 팀장 / 팀 업무",
+      "question": "글로벌 지원 직무는 어떤 일을 했나요?",
+      "fact": "해외 법인 운영 지원, 신규 시장 타당성 검토, 협업 방식 설계와 파트너 소통을 담당한 업무 사례다. 국가별 규제·시장·문화 차이를 함께 보도록 설명했다."
+    },
+    {
+      "id": "research-coverage",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "research"
+      ],
+      "businessIds": [
+        "markets",
+        "digital-assets"
+      ],
+      "scope": "company_fact",
+      "sourceId": "research-teams",
+      "locator": "보고서 마지막 부분 / 리서치센터 담당 분야",
+      "question": "리서치는 어떤 대상을 나누어 보나요?",
+      "fact": "공개 보고서에는 기업·산업, 채권, 디지털자산을 담당하는 연구진이 구분되어 있다. 관심 대상에 따라 보는 자료와 질문이 달라지는 이유다."
+    },
+    {
+      "id": "risk-book",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "risk"
+      ],
+      "businessIds": [
+        "markets",
+        "corporate-finance"
+      ],
+      "scope": "company_fact",
+      "sourceId": "report",
+      "locator": "2025 지속가능경영보고서 / 기후 리스크의 재무적 영향",
+      "question": "증권사 리스크에서는 어떤 위험을 구분하나요?",
+      "fact": "보고서는 신용·시장·운영·유동성 등으로 위험 전달 경로를 구분하고 시나리오를 통해 재무적 영향을 평가하는 사례를 보여 준다."
+    },
+    {
+      "id": "wm-pb-path",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "wm"
+      ],
+      "businessIds": [
+        "wealth"
+      ],
+      "scope": "historical_recruitment",
+      "sourceId": "recruit",
+      "locator": "상단 접수 일정 / 영업점 PB",
+      "question": "신입 영업점 PB를 뽑은 적 있나요?",
+      "fact": "2026년 상반기 공식 채용 사이트는 영업점 PB에 별도 접수 일정을 안내했다. 해당 회차의 사례다."
+    },
+    {
+      "id": "wm-explain",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "wm"
+      ],
+      "businessIds": [
+        "wealth"
+      ],
+      "scope": "company_fact",
+      "sourceId": "recruit",
+      "locator": "Our Business / WM 상담·플랫폼",
+      "question": "PB 지원자는 어떤 설명을 연습할 수 있나요?",
+      "fact": "고객의 목표, 투자 기간, 위험을 감수할 수 있는 범위를 먼저 질문하고 설명하는 능력이 맞춤형 상담을 이해하는 출발점이다."
+    },
+    {
+      "id": "ib-examples",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "ib"
+      ],
+      "businessIds": [
+        "corporate-finance"
+      ],
+      "scope": "company_fact",
+      "sourceId": "report",
+      "locator": "사업 소개 / IB부문",
+      "question": "IB 사례는 무엇을 비교해야 하나요?",
+      "fact": "보고서는 회사채 인수, 기업공개, 인수금융과 인프라 투자를 서로 다른 사례로 제시한다. 고객이 조달하려는 자금의 목적과 자금 공급자를 구분해 읽을 수 있다."
+    },
+    {
+      "id": "wholesale-segments",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "wholesale"
+      ],
+      "businessIds": [
+        "institutional"
+      ],
+      "scope": "company_fact",
+      "sourceId": "recruit",
+      "locator": "Our Business / Wholesale",
+      "question": "같은 시장 정보도 기관별로 다르게 전달하나요?",
+      "fact": "고객군에는 연기금·은행·보험·운용사 등이 있다. 기관별 관심 자산과 거래 목적에 따라 전달할 정보의 우선순위를 비교해 볼 수 있다."
+    },
+    {
+      "id": "trading-rate",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "trading"
+      ],
+      "businessIds": [
+        "markets"
+      ],
+      "scope": "company_fact",
+      "sourceId": "report",
+      "locator": "사업 소개 / Trading부문",
+      "question": "금리 변화가 채권 운용에 왜 중요하죠?",
+      "fact": "보고서는 금리 인하 시기에 대응한 채권 운용을 과거 사례로 제시한다. 금리 변화와 보유 채권의 가격 변화를 연결해 보는 연습에 적합하다."
+    },
+    {
+      "id": "trading-products",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "trading"
+      ],
+      "businessIds": [
+        "markets"
+      ],
+      "scope": "company_fact",
+      "sourceId": "report",
+      "locator": "사업 소개 / Trading부문",
+      "question": "트레이딩과 상품 업무가 만나는 지점은 어디인가요?",
+      "fact": "보고서는 운용에 더해 상품 공급과 판매 채널 확대를 설명한다. 운용 판단과 고객에게 공급하는 상품의 조건을 따로 읽을 수 있다."
+    },
+    {
+      "id": "research-deliverable",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "research"
+      ],
+      "businessIds": [
+        "markets"
+      ],
+      "scope": "company_fact",
+      "sourceId": "outlook",
+      "locator": "2026 산업전망 / 리서치센터 기업분석",
+      "question": "애널리스트가 만드는 결과물을 어디서 보나요?",
+      "fact": "공개 산업전망은 리서치팀의 결과물 예시다. 작성 시점, 분석 대상과 방향을 확인하고 관찰 사실과 전망을 나눠 읽을 수 있다."
+    },
+    {
+      "id": "research-policy",
+      "topics": [
+        "roles",
+        "skills",
+        "trends"
+      ],
+      "roleIds": [
+        "research"
+      ],
+      "businessIds": [
+        "markets",
+        "digital-assets"
+      ],
+      "scope": "company_fact",
+      "sourceId": "digital-research",
+      "locator": "2026-09-08 / 국내외 규제 동향",
+      "question": "디지털자산 리서치는 가격 외에 무엇을 보나요?",
+      "fact": "회사 공개 자료는 국가별 정책 제안을 비교한다. 발표, 의견수렴, 시행을 구분해 각 변화가 시장에 미칠 수 있는 영향을 정리한 예시다."
+    },
+    {
+      "id": "platform-poc",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "digital"
+      ],
+      "businessIds": [
+        "digital-assets"
+      ],
+      "scope": "archived_role",
+      "sourceId": "recruit",
+      "locator": "Our Job Interview / 이병철 팀장 / 업무와 성장",
+      "question": "금융 플랫폼 기획과 개발은 어떻게 만나나요?",
+      "fact": "당시 팀 소개와 프로젝트 경험에는 상품·플랫폼 기획, 파트너십, 신기술 도입과 토큰화 개념검증이 나온다. 자산운용사와 내부 실무·IT 조직이 협업한 사례다."
+    },
+    {
+      "id": "digital-mts",
+      "topics": [
+        "business",
+        "trends"
+      ],
+      "roleIds": [
+        "digital",
+        "wm"
+      ],
+      "businessIds": [
+        "digital-assets",
+        "wealth"
+      ],
+      "scope": "company_fact",
+      "sourceId": "report",
+      "locator": "사업 소개 / WM부문",
+      "question": "개인 고객에게 디지털 전략이 어떻게 보이나요?",
+      "fact": "보고서는 2025년 2월 새 MTS 출시를 과거 사례로 제시한다. 고객 관점에서는 시세·정보와 거래 절차가 모바일에서 어떻게 이어지는지 관찰할 수 있다."
+    },
+    {
+      "id": "global-coordination",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "global"
+      ],
+      "businessIds": [
+        "global"
+      ],
+      "scope": "archived_role",
+      "sourceId": "recruit",
+      "locator": "Our Job Interview / 윤종우 팀장 / 글로벌지원 직무",
+      "question": "해외사업에서 외국어 외에 필요한 건 뭔가요?",
+      "fact": "일하는 국가의 규제, 시장과 문화를 이해하고 국내외 관계자가 같은 결정을 내릴 수 있도록 이견을 조율하는 역량을 강조했다."
+    },
+    {
+      "id": "voice-da",
+      "topics": [
+        "employee_voice"
+      ],
+      "roleIds": [
+        "digital"
+      ],
+      "businessIds": [
+        "digital-assets"
+      ],
+      "scope": "verified_interview",
+      "sourceId": "recruit",
+      "locator": "Our Job Interview / 이병철 팀장 / 어떤 성장을 이루셨나요",
+      "question": "토큰화 개념검증에서 어떤 점을 배웠나요?",
+      "fact": "인터뷰에서 이병철 팀장은 토큰화 플랫폼 개념검증을 하며 현업과 자산운용사, IT 조직과 설계한 경험이 금융과 기술을 함께 보는 시각을 키워 줬다고 회고했다."
+    },
+    {
+      "id": "voice-platform",
+      "topics": [
+        "employee_voice"
+      ],
+      "roleIds": [
+        "digital",
+        "wm"
+      ],
+      "businessIds": [
+        "wealth",
+        "digital-assets"
+      ],
+      "scope": "verified_interview",
+      "sourceId": "recruit",
+      "locator": "Our Job Interview / 홍원일 상무 / 자기소개와 본부 업무",
+      "question": "다른 업종에서 증권사로 온 사례가 있나요?",
+      "fact": "홍원일 상무는 항공업에서 연구기획을 하다 증권사에 합류해 전략과 상품·연금 기획, WM 전략을 경험했다고 소개했다."
+    },
+    {
+      "id": "voice-global",
+      "topics": [
+        "employee_voice"
+      ],
+      "roleIds": [
+        "global"
+      ],
+      "businessIds": [
+        "global"
+      ],
+      "scope": "verified_interview",
+      "sourceId": "recruit",
+      "locator": "Our Job Interview / 윤종우 팀장 / 팀 업무",
+      "question": "해외 사업에서 기억할 협업 관점은 무엇인가요?",
+      "fact": "윤종우 팀장은 해외법인 지원을 설명하며 시장·규제·문화가 다른 이해관계자의 이견을 조정하는 일을 중요하게 봤다."
+    },
+    {
+      "id": "voice-role-video",
+      "topics": [
+        "employee_voice"
+      ],
+      "roleIds": [
+        "wm",
+        "trading",
+        "ib"
+      ],
+      "businessIds": [
+        "wealth",
+        "markets",
+        "corporate-finance"
+      ],
+      "scope": "source_pointer",
+      "sourceId": "video",
+      "locator": "영상 제목과 출연 직무",
+      "question": "WM·트레이딩·IB 담당자 영상이 있나요?",
+      "fact": "한화투자증권이 공개한 WM·트레이딩·IB 리더 영상이다. 발언 원문 확인 전까지 참고 링크로 사용한다."
+    },
+    {
+      "id": "peer-ib",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "ib"
+      ],
+      "businessIds": [
+        "corporate-finance"
+      ],
+      "scope": "peer_example",
+      "sourceId": "peer-jobs",
+      "locator": "미래에셋증권 / 기업금융",
+      "question": "동종 증권사의 IB 직무는 어떤가요?",
+      "fact": "미래에셋증권은 IPO·회사채·인수금융과 함께 대체자산 발굴을 기업금융 직무 사례로 제시한다."
+    },
+    {
+      "id": "peer-wm",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "wm"
+      ],
+      "businessIds": [
+        "wealth"
+      ],
+      "scope": "peer_example",
+      "sourceId": "peer-jobs",
+      "locator": "미래에셋증권 / 자산관리",
+      "question": "다른 증권사의 WM은 고객 보호와 상품 설명을 어떻게 공부할 수 있나요?",
+      "fact": "미래에셋증권은 고객 성향에 맞춘 상품, 연금·해외주식 모바일 서비스와 랩어카운트를 WM 서비스 예시로 소개한다."
+    },
+    {
+      "id": "peer-trading",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "trading",
+        "wholesale"
+      ],
+      "businessIds": [
+        "markets",
+        "institutional"
+      ],
+      "scope": "peer_example",
+      "sourceId": "peer-disclosure",
+      "locator": "사업의 내용 / Trading 사업",
+      "question": "동종사 운용과 시장조성 업무에는 어떤 예시가 있나요?",
+      "fact": "미래에셋증권은 주식·채권·외환·파생상품 운용과 ETF 유동성 공급 및 시장조성을 사업 사례로 기재했다."
+    },
+    {
+      "id": "peer-research",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "research"
+      ],
+      "businessIds": [
+        "markets"
+      ],
+      "scope": "peer_example",
+      "sourceId": "peer-jobs",
+      "locator": "미래에셋증권 / 리서치",
+      "question": "다른 증권사는 리서치가 어떻게 영업을 지원한다고 보나요?",
+      "fact": "미래에셋증권의 직무 소개는 시장 변화에 대한 분석과 투자 판단 지원, 영업과 상품 경쟁력 지원을 함께 설명한다."
+    },
+    {
+      "id": "token-rule",
+      "topics": [
+        "trends"
+      ],
+      "roleIds": [
+        "digital",
+        "research",
+        "ib"
+      ],
+      "businessIds": [
+        "digital-assets",
+        "corporate-finance"
+      ],
+      "scope": "industry_update",
+      "sourceId": "token",
+      "locator": "2026-10-01 / 하위법규 입법예고·시행 예정일",
+      "question": "토큰증권 직무를 탐색할 때 무엇을 읽으면 되나요?",
+      "fact": "2026년 10월 하위법규 개정안은 발행 범위, 분산원장 요건 및 장외거래소 인가를 다뤘다. 당국이 안내한 개정 법률 시행 예정일은 2027년 2월 4일이다."
+    },
+    {
+      "id": "ai-controls",
+      "topics": [
+        "trends",
+        "skills"
+      ],
+      "roleIds": [
+        "digital",
+        "risk"
+      ],
+      "businessIds": [
+        "digital-assets"
+      ],
+      "scope": "industry_update",
+      "sourceId": "ai",
+      "locator": "2026-06-18 발표 / 금융분야 인공지능 가이드라인",
+      "question": "금융 AI를 개발할 때 모델 정확도 외에 무엇을 보나요?",
+      "fact": "금융위는 2026년 6월 금융 AI 가이드라인 개정과 위험관리·보안 관련 별도 자료 배포를 안내했다. 기능 설계와 함께 관리·통제 관점을 살펴볼 수 있다."
+    },
+    {
+      "id": "company-digital-roles",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "digital",
+        "global"
+      ],
+      "businessIds": [
+        "digital-assets",
+        "global"
+      ],
+      "scope": "historical_recruitment",
+      "sourceId": "digital-career",
+      "locator": "2026 디지털·글로벌 경력 채용 / 직무 소개",
+      "question": "공개 경력 공고는 어떻게 활용하면 되나요?",
+      "fact": "당시 회사가 소개한 디지털·글로벌 업무의 범위를 확인하는 자료다. 경력 조건은 해당 공고에만 해당한다."
+    },
+    {
+      "id": "fy25-wm-ib",
+      "topics": [
+        "company",
+        "business"
+      ],
+      "roleIds": [
+        "wm",
+        "ib"
+      ],
+      "businessIds": [
+        "wealth",
+        "corporate-finance"
+      ],
+      "scope": "company_fact",
+      "sourceId": "fy2025-report",
+      "locator": "II. 사업의 내용 / 1. 사업의 개요 / 가. 지배회사의 사업의 개요",
+      "question": "자산관리와 기업금융은 어떤 고객 문제를 다루나요?",
+      "fact": "2025 사업보고서는 고객 포트폴리오 설계와 금융상품 공급을 자산관리 분야로, 증권 인수주선과 M&A 자문 등을 기업의 자금조달을 돕는 투자은행 업무로 소개한다."
+    },
+    {
+      "id": "fy25-trading",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "trading"
+      ],
+      "businessIds": [
+        "markets"
+      ],
+      "scope": "company_fact",
+      "sourceId": "fy2025-report",
+      "locator": "II. 사업의 내용 / 1. 사업의 개요 / 가. 지배회사의 사업의 개요",
+      "question": "증권사 트레이딩은 어떤 자산을 운용하나요?",
+      "fact": "2025 사업보고서는 트레이딩의 사업 범위에 자기자본 투자와 고객상품 운용을 포함한다."
+    },
+    {
+      "id": "institutional-clients",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "wholesale"
+      ],
+      "businessIds": [
+        "institutional"
+      ],
+      "scope": "company_fact",
+      "sourceId": "brand-business",
+      "locator": "Wholesale부문",
+      "question": "홀세일 부문은 누구에게 어떤 서비스를 제공하나요?",
+      "fact": "홀세일 부문은 국내외 연기금, 은행, 보험사, 운용사 등 기관과 법인에 여러 금융상품의 투자 정보와 중개를 제공한다고 소개한다."
+    }
+  ],
+  "exercises": [
+    {
+      "roleId": "wm",
+      "businessId": "wealth",
+      "level": "beginner",
+      "brief": "가상 고객의 목표·기간·손실 부담·추가 확인 항목을 정리하고 상품명 없이 첫 상담 질문표 한 장을 만든다."
+    },
+    {
+      "roleId": "wm",
+      "businessId": "wealth",
+      "level": "experienced",
+      "brief": "실제 했던 고객 응대나 정보 전달 업무를 하나 고른다. 받은 질문과 설명을 보완한 이유를 익명화해 상담 개선 메모 한 장으로 정리한다."
+    },
+    {
+      "roleId": "ib",
+      "businessId": "corporate-finance",
+      "level": "beginner",
+      "brief": "가상 회사의 조달 목적과 필요한 기간을 정하고 회사채와 증자의 상환·지분 측면을 비교한 자금조달 검토 메모를 만든다."
+    },
+    {
+      "roleId": "wholesale",
+      "businessId": "institutional",
+      "level": "beginner",
+      "brief": "가상 연기금과 일반 법인에 공통으로 보낼 시장 정보를 세 항목으로 고르고 추가 질문을 다르게 적은 기관 미팅 준비표를 만든다."
+    },
+    {
+      "roleId": "trading",
+      "businessId": "markets",
+      "level": "beginner",
+      "brief": "가상의 단기·장기 채권 두 개를 두고 금리 상승·하락 시 가격 방향이 어떻게 달라지는지 가정과 함께 채권 시나리오 표로 정리한다."
+    },
+    {
+      "roleId": "research",
+      "businessId": "markets",
+      "level": "beginner",
+      "brief": "공개 기업 보고서 하나에서 검증된 사실, 분석 가설, 더 확인할 수치를 골라 출처가 달린 1쪽 리서치 노트를 만든다."
+    },
+    {
+      "roleId": "research",
+      "businessId": "markets",
+      "level": "experienced",
+      "brief": "실제 분석했던 프로젝트에서 사용한 데이터와 해석, 추가 검증할 가정을 공개 가능한 형태로 바꿔 1쪽 리서치 노트로 만든다."
+    },
+    {
+      "roleId": "digital",
+      "businessId": "digital-assets",
+      "level": "beginner",
+      "brief": "가상 모바일 계좌의 조회·주문·확인 흐름에서 중복 요청과 실패 후 다시 시도를 포함해 테스트 시나리오 한 장을 작성한다."
+    },
+    {
+      "roleId": "digital",
+      "businessId": "digital-assets",
+      "level": "experienced",
+      "brief": "실제로 참여한 서비스·데이터 과제 하나에서 사용자의 문제, 관측 지표, 실패 시 처리 흐름을 가리고 공개 가능한 기획 메모 한 장을 만든다."
+    },
+    {
+      "roleId": "risk",
+      "businessId": "markets",
+      "level": "beginner",
+      "brief": "가상 포트폴리오의 가격 하락, 거래 상대방 문제, 현금 수요 증가가 각각 어떤 위험인지 분류한 위험 확인표를 만든다."
+    },
+    {
+      "roleId": "global",
+      "businessId": "global",
+      "level": "beginner",
+      "brief": "공개 자료로 두 시장의 자본시장 제도와 사업 진입 질문을 비교하고 출처·기준일이 있는 사전검토 메모 한 장을 만든다."
+    }
+  ],
+  "scopeNotes": {
+    "company_fact": "공개 기업 자료에서 확인되는 사업·서비스·보고 사례. 개인 배치, 채용 상태, 내부 방식으로 확대하지 않는다.",
+    "archived_role": "자료에 명시된 당시 업무 예시와 역량. 현재 조직도·채용 요건으로 사용하지 않는다.",
+    "historical_recruitment": "마감된 과거 채용 회차. 현재 지원 가능 여부를 뜻하지 않는다.",
+    "peer_example": "표시한 동종사의 업무·서비스 비교 사례. 한화 계열사의 사실로 인용하지 않는다.",
+    "industry_update": "발표 시점과 시행·입법예고 범위를 명시한 업권 동향. 개별 회사의 준비 상태를 추정하지 않는다.",
+    "verified_interview": "공개 인터뷰 본문 확인 후 요약한 출연자 관점. 발언 원문 인용이나 회사 전체 관행으로 일반화하지 않는다.",
+    "source_pointer": "제목·출처 확인용 링크. 발언이나 업무 사실 생성용 근거로 사용하지 않는다."
+  },
+  "coverageNotes": [
+    "직무·사업 ID는 상담용 분류이며 채용 직군명이나 현재 배치의 단정에 쓰지 않는다.",
+    "개인 WM, 기관 중개, 기업 자금조달과 증권사 자체 운용은 각각 대상으로 삼는 고객·자산·결과물을 구분한다.",
+    "공개 채용 인터뷰 본문에서 확인한 경험만 현업의 목소리에 사용한다. 팀 리더 영상에는 발언을 추가하지 않았다.",
+    "계좌·거래·상품·제도 사례는 취업 학습용이다. 수익 전망이나 개인 상품 추천으로 바꾸지 않는다."
+  ]
+}
