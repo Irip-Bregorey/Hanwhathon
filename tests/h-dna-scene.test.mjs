@@ -5,6 +5,7 @@ import floor from '../ai-expo/src/floors/1f/index.js';
 import { createSharedRoom } from '../ai-expo/src/shared-room.js';
 import { findWalkRoute } from '../ai-expo/src/navigation.js';
 import { playgroundZones } from '../ai-expo/src/layout.js';
+import { adoptionPoint } from '../ai-expo/src/floors/1f/robot-adoption.js';
 
 test('H-DNA is left of reception, reachable from all four sides, and clear of interview routes', t => {
   const original = globalThis.document; t.after(() => { globalThis.document = original; });
@@ -18,8 +19,19 @@ test('H-DNA is left of reception, reachable from all four sides, and clear of in
   const lobbyApproach = { x: reception.x, z: 6.4 };
   assert.ok(canMove(lobbyApproach.x, lobbyApproach.z), 'lobby approach is clear');
   const interview = room.booths.find(b => b.id === 'interview-booth');
+  const interviewFront = { x: interview.x, z: interview.interaction.bounds.max.z + .65 };
+  assert.equal(room.adoption.x, adoptionPoint.x);
+  assert.equal(room.adoption.z, adoptionPoint.z);
+  assert.ok(interview.x < room.adoption.x && room.adoption.x - interview.x < 6);
+  assert.ok(findWalkRoute(lobbyApproach, interviewFront, canMove).length);
+  assert.ok(findWalkRoute(interviewFront, room.adoption, canMove).length);
+  assert.ok(findWalkRoute(interviewFront, room.arrival, canMove).length);
   for (const { id, bounds: [left, right, back, front] } of playgroundZones) {
-    const activity = room.booths.find(item => item.id === id);
+    const activity = id ? room.booths.find(item => item.id === id) : room.portals[0];
+    if (!id) {
+      assert.ok(activity.x > left && activity.x < right && activity.z > back && activity.z < front);
+      continue;
+    }
     const { min, max } = activity.interaction.bounds;
     assert.ok(min.x > left && max.x < right && min.z > back && max.z < front, id);
     const approaches = [

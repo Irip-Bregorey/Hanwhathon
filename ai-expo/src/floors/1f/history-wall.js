@@ -197,10 +197,11 @@ export function addHistoryWall(group, wallFaceZ) {
         return;
       }
       camera = currentCamera;
+      opener.hidden = Math.abs(position.x - x) > width / 2 + 1 || Math.abs(position.z - wallFaceZ) > 4;
       if (listeners) return;
       listeners = new AbortController();
       const options = { capture: true, signal: listeners.signal };
-      document.querySelector('#hud nav').append(opener);
+      document.querySelector('#nearby-actions').append(opener);
       canvas.addEventListener('pointermove', event => {
         if (start && event.pointerId === start.id
           && Math.hypot(event.clientX - start.x, event.clientY - start.y) >= 6) start = null;

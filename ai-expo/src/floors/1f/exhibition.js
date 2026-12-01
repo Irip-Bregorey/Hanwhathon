@@ -12,6 +12,7 @@ import { lobbyBounds, playgroundZones } from '../../layout.js';
 import { addFloorMapStand } from './map-booth.js';
 
 const receptionPosition = { x: .85, z: 8.3 };
+const interviewPosition = { x: 2.55, z: -9.05 };
 
 const ivory = '#fff3e6';
 const navy = '#172a43';
@@ -98,10 +99,12 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
   const hdna = booths.find(booth => booth.id === 'h-dna');
   if (hdna) Object.assign(hdna, { x: (-15.5 + receptionPosition.x) / 2, z: (6.8 + receptionPosition.z) / 2 });
   const interview = booths.find(booth => booth.id === 'interview-booth');
+  if (interview) Object.assign(interview, interviewPosition);
   Object.assign(reception, receptionPosition);
-  for (const { id, bounds: [left, right, back, front], offsetZ = 0 } of playgroundZones) {
+  for (const { id, bounds: [left, right, back, front] } of playgroundZones) {
+    if (!id) continue;
     const booth = booths.find(item => item.id === id);
-    if (booth) Object.assign(booth, { x: (left + right) / 2, z: (back + front) / 2 + offsetZ });
+    if (booth) Object.assign(booth, { x: (left + right) / 2, z: (back + front) / 2 });
   }
 
   for (const booth of booths) {

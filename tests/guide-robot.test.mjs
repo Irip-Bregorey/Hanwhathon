@@ -78,7 +78,7 @@ test('server uses explicit activation and a key, rejects unrelated questions, an
   const fetchAI = async (_url, options) => {
     requests++;
     const payload = JSON.parse(options.body);
-    assert.match(payload.input, /주황색 안내선/);
+    assert.match(payload.input, /엘리베이터.*표지판/);
     assert.equal(payload.store, false);
     return Response.json({ output: [{ type: 'message', content: [{ type: 'output_text', text: '모의 답변' }] }] });
   };

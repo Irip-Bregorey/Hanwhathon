@@ -30,6 +30,7 @@ const closeButton = $('#close');
 const body = $('#panel-body');
 const hint = $('#hint');
 const lift = $('#lift');
+const liftPrompt = $('#lift-confirmation');
 const boothButton = $('#booth');
 const adoptionButton = button('분양받기', openAdoption, { hidden: true, className: 'robot-chat-launch personal-launch robot-adopt-action' });
 const adoptionIcon = element('span', '✦', { className: 'robot-adopt-icon' });
@@ -122,20 +123,12 @@ function toggleFavorite() {
   if (!result.ok) favoriteStatus.textContent = '최대 5개까지 찜할 수 있어요. 기존 찜을 해제해 주세요.';
   else favoriteStatus.textContent += result.selected ? ' · 찜했어요' : ' · 해제했어요';
 }
-const bensonEntry = $('#benson-entry');
 const mapButton = button('🗺', () => {
   if (!admitted || moving || seating || document.querySelector('dialog[open]')) return;
   showFloorMap(mapButton);
 }, { className: 'floor-map-launch', hidden: true, title: '층별 안내도' });
 mapButton.setAttribute('aria-label', '층별 안내도 열기');
 document.querySelector('main').append(mapButton);
-bensonEntry.addEventListener('click', () => {
-  if (!admitted || panel.open || moving || seating || guideChat?.dialog.open) return;
-  const cafe = current.room.booths.find(booth => booth.id === 'benson-career-cafe');
-  if (!cafe) return;
-  if (nearbyBooth === cafe) openBooth(cafe);
-  else world.approachBooth(cafe);
-});
 const ticketStatus = element('span', '', { className: 'visitor-ticket-status' });
 ticketStatus.setAttribute('role', 'status');
 $('#location').after(ticketStatus);
@@ -155,6 +148,9 @@ let welcomeTimer;
 let dismissedBooth;
 let seating = false;
 let moving = false;
+let boardedElevator = false;
+let liftDeclined = false;
+let liftError = '';
 let admitted = false;
 let onboardingReception;
 let panelTrigger;
@@ -186,7 +182,6 @@ const visitorTicket = {
     setVisitorType(id);
     admitted = true;
     current.room.admission?.setAdmitted(true);
-    bensonEntry.hidden = current.id !== '1f';
     mapButton.hidden = false;
     updateTicketStatus();
     guideChat?.refresh();
@@ -220,6 +215,8 @@ async function loadFloor(id) {
 
 function installFloor(floor, arriving, entry) {
   setPortal(null);
+  liftDeclined = arriving;
+  liftError = '';
   nearbyTravel?.interaction.setNearby(false);
   nearbyTravel = null;
   dismissedBooth = null;
@@ -229,7 +226,6 @@ function installFloor(floor, arriving, entry) {
   world.setRoom(floor.room, arriving, entry);
   const label = floor.label ?? contract.floors.find(item => item.id === floor.id).label;
   $('#location').textContent = `${label} · ${floor.name}`;
-  bensonEntry.hidden = !admitted || floor.id !== '1f';
   updateTicketStatus();
 }
 
@@ -260,8 +256,12 @@ function updatePosition(position, walking) {
     const dz = Math.max(min.z - position.z, position.z - max.z, 0);
     return Math.hypot(dx, dz) <= 1.05;
   };
-  lift.hidden = !current.room.elevator;
-  lift.disabled = !admitted || !current.room.elevator || !near(current.room.elevator, 2.55);
+  const atLift = current.room.elevator?.canBoard(position);
+  if (!atLift) {
+    liftDeclined = false;
+    liftError = '';
+  }
+  liftPrompt.hidden = !admitted || walking || moving || seating || boardedElevator || !atLift || liftDeclined;
   const [travel] = current.room.portals ?? [];
   const nextTravel = admitted && travel && closeTo(travel) ? travel : null;
   if (nearbyTravel !== nextTravel) {
@@ -269,9 +269,9 @@ function updatePosition(position, walking) {
     nearbyTravel = nextTravel;
     nearbyTravel?.interaction.setNearby(true);
   }
-  travelButton.hidden = !admitted || !travel;
-  if (travel) {
-    const title = nearbyTravel ? travel.name + ' 포털 이용' : travel.name + ' 포털로 이동';
+  travelButton.hidden = !nearbyTravel || walking || moving;
+  if (nearbyTravel) {
+    const title = nearbyTravel.name + ' 포털 이용';
     if (travelButton.textContent !== title) travelButton.textContent = title;
   }
   const adoption = current.room.adoption;
@@ -282,14 +282,14 @@ function updatePosition(position, walking) {
     return closeTo(booth);
   });
   if (nearbyBooth !== dismissedBooth) dismissedBooth = null;
-  setPortal(admitted && !walking && !panel.open && !seating && nearbyBooth?.interaction && !nearbyBooth.standing && nearbyBooth !== dismissedBooth ? nearbyBooth : null);
-  boothButton.hidden = !admitted || !nearbyBooth || Boolean(nearbyBooth.openOnClick);
+  setPortal(admitted && !walking && !moving && !panel.open && !seating && liftPrompt.hidden && nearbyBooth?.interaction && !nearbyBooth.standing && nearbyBooth !== dismissedBooth ? nearbyBooth : null);
+  boothButton.hidden = !admitted || walking || moving || !nearbyBooth || Boolean(nearbyBooth.openOnClick);
   const boothLabel = nearbyBooth?.openLabel ?? (nearbyBooth?.standing ? '체험 열기' : '부스 보기');
   if (boothButton.textContent !== boothLabel) boothButton.textContent = boothLabel;
   const controls = '바닥 클릭 이동 · 드래그 회전 · 휠 확대/축소';
-  const message = travelError || current.room.statusMessage?.() || (!admitted ? '리셉션으로 이동하는 중…' :
+  const message = travelError || liftError || current.room.statusMessage?.() || (!admitted ? '리셉션으로 이동하는 중…' :
     nearbyTravel ? `E · ${nearbyTravel.name} 포털 이용 | ${controls}` :
-    !lift.disabled ? `E · 엘리베이터 열기 | ${controls}` :
+    !liftPrompt.hidden ? `E · 엘리베이터 탑승 | ${controls}` :
     !adoptionButton.hidden ? `E · 동행 로봇 분양 | ${controls}` : nearbyBooth ? `E · ${nearbyBooth.name} 보기 | ${controls}` : controls);
   if (hint.textContent !== message) hint.textContent = message;
 }
@@ -300,6 +300,7 @@ function openPanel(title, presentation = false, boothInfo = false) {
   favoriteBooth = null;
   favoriteButton.hidden = favoriteStatus.hidden = true;
   panelTrigger = null;
+  liftPrompt.hidden = true;
   setPortal(null);
   titleText.textContent = title;
   panel.classList.toggle('presentation-dialog', presentation);
@@ -321,6 +322,10 @@ panel.addEventListener('close', () => {
     return;
   }
   body.replaceChildren();
+  if (boardedElevator) {
+    boardedElevator = false;
+    world.exitElevator();
+  }
   world.setSeated(null);
   world.setActive(true);
   if (admitted && robotSession.current && guideChat?.launcher.hidden) enableCompanion();
@@ -332,9 +337,34 @@ panel.addEventListener('close', () => {
 panel.addEventListener('cancel', event => { if (!admitted || moving) event.preventDefault(); });
 closeButton.addEventListener('click', () => { if (admitted && !moving) panel.close(); });
 
-function openLift(message = '') {
-  if (!admitted || lift.disabled || panel.open || seating || moving) return;
-  openPanel('엘리베이터');
+async function boardElevator() {
+  if (liftPrompt.hidden || moving || document.querySelector('dialog[open]')) return;
+  moving = true;
+  liftPrompt.hidden = true;
+  liftError = '';
+  boothButton.hidden = true;
+  adoptionButton.hidden = true;
+  setPortal(null);
+  world.setActive(false);
+  hint.textContent = '도어맨의 안내에 따라 엘리베이터에 탑승합니다.';
+  try {
+    await world.enterElevator(matchMedia('(prefers-reduced-motion: reduce)').matches);
+    boardedElevator = true;
+    showLiftChoices();
+  } catch (error) {
+    console.error(error);
+    boardedElevator = false;
+    world.exitElevator();
+    liftError = '엘리베이터에 탑승하지 못했습니다. 다시 시도해 주세요.';
+    world.setActive(true);
+    canvas.focus();
+  } finally {
+    moving = false;
+  }
+}
+
+function showLiftChoices(message = '') {
+  openPanel('이동할 층을 선택하세요');
   const choices = element('div', '', { className: 'lift-grid' });
   const status = element('p', message);
   status.setAttribute('role', 'status');
@@ -354,6 +384,7 @@ function openLift(message = '') {
     choices.append(choice);
   }
   body.append(choices, status);
+  choices.querySelector('button:enabled')?.focus();
 }
 
 async function fadeTransition(from, to, duration) {
@@ -366,13 +397,9 @@ async function fadeTransition(from, to, duration) {
 
 async function useTravelPortal() {
   if (!admitted || moving || seating || panel.open || guideChat?.dialog.open) return;
-  const [travel] = current.room.portals ?? [];
+  const travel = nearbyTravel;
   if (!travel) return;
   travelError = '';
-  if (nearbyTravel !== travel) {
-    if (!world.approachBooth(travel)) travelError = '포털까지 이동할 수 없습니다. 가까운 바닥을 클릭해 다시 시도해 주세요.';
-    return;
-  }
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   moving = true;
@@ -401,42 +428,34 @@ async function useTravelPortal() {
 }
 
 async function moveFloor(id) {
-  if (!admitted || moving || id === current.id) return;
+  if (!boardedElevator || moving || id === current.id) return;
   moving = true;
   const source = current;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let boarding = false;
-  let failure = '';
   panel.close();
-  lift.disabled = true;
-  boothButton.hidden = true;
-  adoptionButton.hidden = true;
-  hint.textContent = '엘리베이터 탑승을 준비하는 중…';
+  hint.textContent = '엘리베이터로 이동하는 중…';
   try {
     const floor = await loadFloor(id);
-    boarding = true;
-    hint.textContent = '도어맨의 안내에 따라 엘리베이터에 탑승합니다.';
-    await world.enterElevator(reducedMotion);
     await fadeTransition(0, 1, reducedMotion ? 0 : 380);
     installFloor(floor, true);
+    boardedElevator = false;
     await fadeTransition(1, 0, reducedMotion ? 0 : 420);
   } catch (error) {
     console.error(error);
-    if (boarding) installFloor(source, true);
-    lift.disabled = false;
-    failure = '층을 이동하지 못했습니다. 목적지를 다시 선택해 주세요.';
+    if (current === source) showLiftChoices('층을 이동하지 못했습니다. 목적지를 다시 선택해 주세요.');
   } finally {
     elevatorFade.hidden = true;
     moving = false;
-    world.setActive(true);
-    canvas.focus();
+    if (!boardedElevator) {
+      world.setActive(true);
+      canvas.focus();
+    }
   }
-  if (!failure && routeDestination?.floor.id === current.id) {
+  if (!boardedElevator && routeDestination?.floor.id === current.id) {
     const destination = routeDestination;
     routeDestination = undefined;
     routeToBooth(destination);
   }
-  if (failure) openLift(failure);
 }
 
 function sitAtBooth(booth = portalBooth) {
@@ -535,7 +554,7 @@ function routeToBooth(destination) {
       return;
     }
     world.approachElevator();
-    routeStatus.textContent = destination.name + ' 안내 · 엘리베이터에서 ' + destination.floor.label + '를 선택하세요.';
+    routeStatus.textContent = destination.name + ' 안내 · 엘리베이터에 탑승한 뒤 ' + destination.floor.label + '를 선택하세요.';
     routeStatus.hidden = false;
     return;
   }
@@ -551,12 +570,17 @@ function enterNearbyBooth() {
   else if (portalBooth === nearbyBooth) sitAtBooth(nearbyBooth);
 }
 
-lift.addEventListener('click', () => openLift());
+lift.addEventListener('click', () => void boardElevator());
+$('#lift-decline').addEventListener('click', () => {
+  liftDeclined = true;
+  liftPrompt.hidden = true;
+  canvas.focus();
+});
 boothButton.addEventListener('click', enterNearbyBooth);
 addEventListener('keydown', event => {
   if (event.code !== 'KeyE' || event.repeat || event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]') || moving) return;
   if (nearbyTravel) void useTravelPortal();
-  else if (!lift.disabled) openLift();
+  else if (!liftPrompt.hidden) lift.click();
   else if (!adoptionButton.hidden) openAdoption();
   else enterNearbyBooth();
 });
@@ -614,6 +638,7 @@ function installGuideChat() {
     getFavorites: () => favorites.list(),
     onOpen() {
       if (!admitted || !robotSession.current || document.querySelector('dialog[open]') || moving || seating || onboardingReception) return false;
+      liftPrompt.hidden = true;
       setPortal(null);
       world.setActive(false);
       return true;

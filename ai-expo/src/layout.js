@@ -8,7 +8,7 @@ const [west, east, north, south] = playgroundBounds;
 const middleX = (west + east) / 2;
 const middleZ = (north + south) / 2;
 export const playgroundZones = [
-  { id: 'interview-booth', bounds: [west, middleX, north, middleZ], color: '#ecd6c9', offsetZ: -1.9 },
+  { bounds: [west, middleX, north, middleZ], color: '#ecd6c9' },
   { id: 'benson-career-cafe', bounds: [middleX, east, north, middleZ], color: '#e8d9b9' },
   { id: 'employee-badge-photo', bounds: [west, middleX, middleZ, south], color: '#cfdfec' },
   { id: 'hanwha-four-cut', bounds: [middleX, east, middleZ, south], color: '#e8d5df' },
