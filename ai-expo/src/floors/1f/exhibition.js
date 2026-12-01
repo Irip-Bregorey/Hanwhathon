@@ -97,7 +97,7 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
   const [reception, photo, fourCut] = booths;
   const cafe = booths.find(booth => booth.id === 'benson-career-cafe');
   const hdna = booths.find(booth => booth.id === 'h-dna');
-  if (hdna) Object.assign(hdna, { x: -6.925, z: 7.55 });
+  if (hdna) Object.assign(hdna, { x: -6.925, z: 6.2 });
   const interview = booths.find(booth => booth.id === 'interview-booth');
   if (interview) Object.assign(interview, interviewPosition);
   Object.assign(reception, receptionPosition);

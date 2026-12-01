@@ -53,7 +53,7 @@ test('H-DNA is left of reception, reachable from all four sides, and clear of in
       findWalkRoute(lobbyApproach, point, canMove).length), `${id} is reachable from reception`);
   }
   assert.equal(reception.x, .85);
-  assert.deepEqual([booth.x, booth.z], [-6.925, 7.55]);
+  assert.deepEqual([booth.x, booth.z], [-6.925, 6.2]);
   assert.ok(interview.interaction.meshes.length);
   const { min, max } = booth.interaction.bounds;
   for (const [x, z] of [[min.x - .65, booth.z], [max.x + .65, booth.z], [booth.x, min.z - .65], [booth.x, max.z + .65]]) {
