@@ -1,0 +1,263 @@
+{
+  "schemaVersion": 1,
+  "revision": "2026-12-01.1",
+  "booth": {
+    "floorId": "3f",
+    "boothId": "hanwha-engine",
+    "company": "한화엔진"
+  },
+  "topics": {
+    "company": "회사 개요",
+    "business": "사업과 공개 사례",
+    "roles": "채용과 직무",
+    "employee_voice": "현업의 공개 발언",
+    "skills": "역량과 결과물",
+    "trends": "산업과 기술 동향"
+  },
+  "roles": {
+    "test": {
+      "label": "엔진 시험",
+      "aliases": [
+        "시험 평가"
+      ]
+    },
+    "service": {
+      "label": "기술 서비스",
+      "aliases": [
+        "엔진 정비"
+      ]
+    }
+  },
+  "businesses": {
+    "marine": "선박 추진 엔진",
+    "lifecycle": "엔진 수명주기 서비스"
+  },
+  "sources": [
+    {
+      "id": "source-1",
+      "publisher": "한화그룹",
+      "title": "한화엔진 출범 보도자료",
+      "url": "https://www.hanwha.com/newsroom/news/press-releases/hanwha-announces-launch-of-hanwha-engine-rounding-off-its-total-shipbuilding-solutions.do",
+      "type": "press_release",
+      "checkedOn": "2026-12-01",
+      "published": "2024-03-06"
+    },
+    {
+      "id": "source-2",
+      "publisher": "한화엔진",
+      "title": "기술 서비스",
+      "url": "https://www.hanwha-engine.com/en/solution/lifecycle/technical-service.do",
+      "type": "service",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-3",
+      "publisher": "한화엔진",
+      "title": "보증 서비스",
+      "url": "https://www.hanwha-engine.com/solution/lifecycle/warranty-service.do",
+      "type": "service",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-4",
+      "publisher": "한화엔진",
+      "title": "글로벌 네트워크",
+      "url": "https://www.hanwha-engine.com/en/company/global-network.do",
+      "type": "company_profile",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-5",
+      "publisher": "한화그룹",
+      "title": "한화그룹 한화엔진 회사 소개",
+      "url": "https://www.hanwha.com/companies/hanwha-engine.do",
+      "type": "company_profile",
+      "checkedOn": "2026-12-01"
+    }
+  ],
+  "cards": [
+    {
+      "id": "fact-01",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "marine"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "출범 보도자료 본문",
+      "question": "한화엔진은 어떤 과정을 거쳐 출범했나요?",
+      "fact": "한화가 HSD엔진을 인수한 뒤 한화엔진을 출범시켰습니다."
+    },
+    {
+      "id": "fact-02",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "marine"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "출범 보도자료, 주요 제품",
+      "question": "대형 선박에는 어떤 엔진을 공급하나요?",
+      "fact": "대형 선박을 추진하는 저속 엔진을 공급합니다."
+    },
+    {
+      "id": "fact-03",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "marine"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "출범 보도자료, 공급 대상",
+      "question": "공개된 저속 엔진 고객 사례가 있나요?",
+      "fact": "한화오션이 저속 엔진을 공급받는 조선사로 언급됩니다."
+    },
+    {
+      "id": "fact-04",
+      "topics": [
+        "trends"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "marine"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "출범 보도자료, 대체연료 추진",
+      "question": "출범 발표가 제시한 기술 개발 방향은 무엇인가요?",
+      "fact": "출범 당시 대체연료 추진 시스템 개발을 추진한다고 밝혔습니다."
+    },
+    {
+      "id": "fact-05",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "service"
+      ],
+      "businessIds": [
+        "lifecycle"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-2",
+      "locator": "Technical Service, 서비스 범위",
+      "question": "기술 서비스는 어느 시점까지 이어지나요?",
+      "fact": "엔진 제조부터 선박 퇴역까지 기술 서비스를 제공한다고 설명합니다."
+    },
+    {
+      "id": "fact-06",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "service"
+      ],
+      "businessIds": [
+        "lifecycle"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-2",
+      "locator": "Engine Maintenance Service",
+      "question": "엔진 유지보수에 어떤 기술 활동이 포함되나요?",
+      "fact": "엔진 상태 점검과 기술 진단을 서비스로 소개합니다."
+    },
+    {
+      "id": "fact-07",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "service"
+      ],
+      "businessIds": [
+        "lifecycle"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-2",
+      "locator": "Engine Maintenance Service",
+      "question": "예방정비에 어떤 작업이 포함되나요?",
+      "fact": "정기 점검과 주요 부품 교체를 지원합니다."
+    },
+    {
+      "id": "fact-08",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "service"
+      ],
+      "businessIds": [
+        "lifecycle"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-3",
+      "locator": "24/7 글로벌 지원 체계",
+      "question": "긴급 지원은 어떤 방식으로 안내되나요?",
+      "fact": "보증 서비스는 연중무휴 글로벌 지원 채널을 안내합니다."
+    },
+    {
+      "id": "fact-09",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "lifecycle"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-4",
+      "locator": "Global Network, 해외 거점 목록",
+      "question": "해외 서비스 네트워크는 어디에서 볼 수 있나요?",
+      "fact": "공식 네트워크에는 노르웨이 법인과 싱가포르·독일 지사가 나옵니다."
+    },
+    {
+      "id": "fact-10",
+      "topics": [
+        "trends"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "marine"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-5",
+      "locator": "저온 SCR 개발 문단",
+      "question": "배기가스 관리와 관련해 어떤 기술을 개발했나요?",
+      "fact": "한화엔진은 2013년 선박용 저온 선택적 촉매 환원(SCR) 기술을 개발했다고 소개합니다."
+    },
+    {
+      "id": "fact-11",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "service"
+      ],
+      "businessIds": [
+        "lifecycle"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-5",
+      "locator": "애프터마켓, 수리와 검사 문단",
+      "question": "공식 소개에 따르면 서비스 엔지니어는 무엇을 하나요?",
+      "fact": "서비스 엔지니어가 엔진 수리와 검사를 수행한다고 설명합니다."
+    }
+  ],
+  "exercises": [
+    {
+      "roleId": "test",
+      "businessId": "marine",
+      "level": "beginner",
+      "brief": "가상의 엔진 시험 기록을 살펴보고 측정값, 기준과 편차를 나눠 표로 정리한 뒤, 서비스 조직에 넘길 확인 질문 두 개를 적습니다."
+    }
+  ]
+}

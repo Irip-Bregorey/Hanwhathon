@@ -1,0 +1,299 @@
+{
+  "schemaVersion": 1,
+  "revision": "2026-12-01.1",
+  "booth": {
+    "floorId": "3f",
+    "boothId": "qcells",
+    "company": "한화솔루션"
+  },
+  "topics": {
+    "company": "회사 개요",
+    "business": "사업과 공개 사례",
+    "roles": "채용과 직무",
+    "employee_voice": "현업의 공개 발언",
+    "skills": "역량과 결과물",
+    "trends": "산업과 기술 동향"
+  },
+  "roles": {
+    "design": {
+      "label": "모듈 설계",
+      "aliases": [
+        "태양광 설계"
+      ]
+    },
+    "quality": {
+      "label": "모듈 품질",
+      "aliases": [
+        "품질 검증"
+      ]
+    }
+  },
+  "businesses": {
+    "solar": "태양광 셀·모듈",
+    "storage": "에너지저장",
+    "project": "발전소 개발·EPC"
+  },
+  "sources": [
+    {
+      "id": "source-1",
+      "publisher": "한화그룹",
+      "title": "한화그룹 큐셀 부문 소개",
+      "url": "https://www.hanwha.com/companies/hanwha-solutions-qcells-division.do",
+      "type": "company_profile",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-2",
+      "publisher": "Qcells 북미",
+      "title": "북미 태양광 모듈",
+      "url": "https://us.qcells.com/complete-energy-solutions/solar-panel/",
+      "type": "product",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-3",
+      "publisher": "Qcells 북미",
+      "title": "북미 문의",
+      "url": "https://us.qcells.com/utility/contact-us/",
+      "type": "business",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-4",
+      "publisher": "Qcells 북미",
+      "title": "북미 채용",
+      "url": "https://us.qcells.com/careers-at-qcells/",
+      "type": "careers",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-5",
+      "publisher": "한화그룹",
+      "title": "모듈 재활용 기술",
+      "url": "https://www.hanwha.com/newsroom/news/feature-stories/tech-tutor-closing-the-loop-with-solar-panel-recycling.do",
+      "type": "feature",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-6",
+      "publisher": "한화그룹",
+      "title": "태양광 셀과 시스템 기술",
+      "url": "https://www.hanwha.com/newsroom/news/feature-stories/why-the-next-leap-in-solar-depends-on-better-cells-and-smarter-systems.do",
+      "type": "feature",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-7",
+      "publisher": "Qcells 북미",
+      "title": "북미 주거용 에너지 저장",
+      "url": "https://us.qcells.com/qhome-core/",
+      "type": "product",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-8",
+      "publisher": "한화그룹",
+      "title": "한화그룹 사업 프로필 · Clean Energy & Ocean Solutions",
+      "url": "https://www.hanwha.com/profile/hanwha_businesses/clean-energy-ocean-solutions.html",
+      "type": "company_profile",
+      "checkedOn": "2026-12-01"
+    }
+  ],
+  "cards": [
+    {
+      "id": "fact-01",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "solar"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "회사 소개와 주요 사업",
+      "question": "큐셀 부스는 어떤 조직을 다루나요?",
+      "fact": "큐셀은 한화솔루션에서 태양광 사업을 하는 부문입니다."
+    },
+    {
+      "id": "fact-02",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "project"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "주요 사업 목록",
+      "question": "대형 발전 프로젝트에서 무엇을 하나요?",
+      "fact": "발전 프로젝트 개발과 설계·조달·시공(EPC)을 제공합니다."
+    },
+    {
+      "id": "fact-03",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "storage"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "가상발전소 문단",
+      "question": "분산자원을 묶어 어디에 활용하나요?",
+      "fact": "큐셀은 분산형 자원을 활용하는 가상발전소 시스템을 구축한다고 소개합니다."
+    },
+    {
+      "id": "fact-04",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "design"
+      ],
+      "businessIds": [
+        "solar"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-2",
+      "locator": "북미 모듈 Q.ANTUM 소개",
+      "question": "북미 모듈에 어떤 기술을 소개하나요?",
+      "fact": "북미 제품 페이지는 Q.ANTUM 기술을 적용한 모듈을 안내합니다."
+    },
+    {
+      "id": "fact-05",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "quality"
+      ],
+      "businessIds": [
+        "solar"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-2",
+      "locator": "품질 인증 소개",
+      "question": "모듈 품질을 어떤 외부 표기로 확인할 수 있나요?",
+      "fact": "북미 모듈 안내에 TÜV Rheinland의 Quality Controlled PV 인증이 소개됩니다."
+    },
+    {
+      "id": "fact-06",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "project"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-3",
+      "locator": "북미 Utility FAQ, 사업 범위",
+      "question": "큐셀 USA는 북미에서 어떤 프로젝트를 맡나요?",
+      "fact": "큐셀 USA는 북미의 대규모 태양광 및 에너지저장 프로젝트 개발과 EPC를 수행합니다."
+    },
+    {
+      "id": "fact-07",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "solar"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-4",
+      "locator": "Careers at Qcells, 본문",
+      "question": "북미 큐셀 채용은 어디에서 확인하나요?",
+      "fact": "북미 큐셀은 공식 사이트에 별도 채용 페이지를 운영합니다."
+    },
+    {
+      "id": "fact-08",
+      "topics": [
+        "business",
+        "trends"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "solar"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-5",
+      "locator": "EcoRecycle by Qcells 문단",
+      "question": "사용이 끝난 패널은 어떻게 활용하나요?",
+      "fact": "미국 조지아의 EcoRecycle 시설은 폐모듈에서 소재를 회수합니다."
+    },
+    {
+      "id": "fact-09",
+      "topics": [
+        "trends"
+      ],
+      "roleIds": [
+        "design"
+      ],
+      "businessIds": [
+        "solar"
+      ],
+      "scope": "industry_update",
+      "sourceId": "source-6",
+      "locator": "주요 내용 요약, 셀과 시스템",
+      "question": "태양광 기술 해설이 다루는 개선 방향은 무엇인가요?",
+      "fact": "한화그룹 해설은 셀 효율 향상과 시스템 개선을 함께 다룹니다."
+    },
+    {
+      "id": "fact-10",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "solar"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "연구개발 거점 문단",
+      "question": "연구개발 거점은 어디에 있나요?",
+      "fact": "큐셀은 미국·독일·한국의 연구개발 거점이 협력한다고 소개합니다."
+    },
+    {
+      "id": "fact-11",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "storage"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-7",
+      "locator": "Q.HOME CORE 제품 소개",
+      "question": "북미 주택의 에너지저장 제품은 무엇인가요?",
+      "fact": "북미 큐셀은 주거용 에너지저장 솔루션으로 Q.HOME CORE를 소개합니다."
+    },
+    {
+      "id": "fact-12",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "project"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-8",
+      "locator": "한화솔루션 사업 영역, 큐셀 부문",
+      "question": "큐셀 부문의 태양광 금융 사업도 공식 목록에 있나요?",
+      "fact": "그룹 사업 프로필은 큐셀 부문의 사업에 태양광 금융을 포함합니다."
+    }
+  ],
+  "exercises": [
+    {
+      "roleId": "quality",
+      "businessId": "solar",
+      "level": "beginner",
+      "brief": "가상 모듈 시험 두 건의 조건과 관측값을 비교해 조건 차이와 재시험 항목을 표시한 시험 결과표를 작성합니다."
+    }
+  ]
+}

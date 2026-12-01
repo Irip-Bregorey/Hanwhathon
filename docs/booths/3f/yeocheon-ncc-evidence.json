@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "revision": "2026-12-01.1",
+  "booth": {
+    "floorId": "3f",
+    "boothId": "yeocheon-ncc",
+    "company": "여천NCC"
+  },
+  "topics": {
+    "company": "회사 개요",
+    "business": "사업과 공개 사례",
+    "roles": "채용과 직무",
+    "employee_voice": "현업의 공개 발언",
+    "skills": "역량과 결과물",
+    "trends": "산업과 기술 동향"
+  },
+  "roles": {
+    "process": {
+      "label": "공정·제조",
+      "aliases": [
+        "공정기술"
+      ]
+    },
+    "production": {
+      "label": "생산지원",
+      "aliases": [
+        "설비 지원"
+      ]
+    }
+  },
+  "businesses": {
+    "feedstocks": "석유화학 기초원료",
+    "aromatics": "방향족 제품"
+  },
+  "sources": [
+    {
+      "id": "source-1",
+      "publisher": "여천NCC",
+      "title": "회사 개요",
+      "url": "https://www.yncc.co.kr/ko/company/overview.do",
+      "type": "company_profile",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-2",
+      "publisher": "여천NCC",
+      "title": "제품·공장 소개",
+      "url": "https://www.yncc.co.kr/ko/product/factory.do",
+      "type": "business",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-3",
+      "publisher": "여천NCC",
+      "title": "채용 가이드",
+      "url": "https://www.yncc.co.kr/ko/ir/recruitGuide2.do",
+      "type": "careers",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-4",
+      "publisher": "여천NCC",
+      "title": "제품 계통도",
+      "url": "https://www.yncc.co.kr/ko/product/capacity2.do",
+      "type": "business",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-5",
+      "publisher": "여천NCC",
+      "title": "채용 FAQ",
+      "url": "https://www.yncc.co.kr/ko/ir/recruitFAQ.do",
+      "type": "careers",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-6",
+      "publisher": "여천NCC",
+      "title": "제2사업장 소개",
+      "url": "https://www.yncc.co.kr/ko/product/factory/2/info.do",
+      "type": "business",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-7",
+      "publisher": "여천NCC",
+      "title": "여천NCC 채용가이드 · 직무소개",
+      "url": "https://www.yncc.co.kr/ko/ir/recruitGuide1.do",
+      "type": "careers",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-8",
+      "publisher": "여천NCC",
+      "title": "공식 홈페이지",
+      "url": "https://www.yncc.co.kr/ko/index.do",
+      "type": "company_profile",
+      "checkedOn": "2026-12-01"
+    }
+  ],
+  "cards": [
+    {
+      "id": "fact-01",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "feedstocks"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "회사개요, 설립 문단",
+      "question": "여천NCC는 어떤 방식으로 설립됐나요?",
+      "fact": "1999년 DL케미칼과 한화솔루션의 나프타분해시설을 통합해 설립했습니다."
+    },
+    {
+      "id": "fact-02",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "feedstocks"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "회사개요, 주사업",
+      "question": "NCC 사업이 하는 일은 무엇인가요?",
+      "fact": "나프타를 열분해해 석유화학 기초원료를 생산합니다."
+    },
+    {
+      "id": "fact-03",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "feedstocks"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-2",
+      "locator": "공장소개 본문",
+      "question": "주요 제품에는 무엇이 있나요?",
+      "fact": "여수국가산업단지 공장에서 에틸렌과 프로필렌을 생산합니다."
+    },
+    {
+      "id": "fact-04",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "aromatics"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-2",
+      "locator": "공장소개 본문",
+      "question": "어떤 방향족 제품을 생산하나요?",
+      "fact": "벤젠·톨루엔·자일렌을 생산합니다."
+    },
+    {
+      "id": "fact-05",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "production"
+      ],
+      "businessIds": [
+        "feedstocks"
+      ],
+      "scope": "archived_role",
+      "sourceId": "source-3",
+      "locator": "채용절차, 관련 전공",
+      "question": "생산지원 업무와 연결해 소개하는 전공은 무엇인가요?",
+      "fact": "공개 채용 가이드는 생산·생산지원 관련 전공으로 화학공학·화학·전기전자·기계를 열거합니다."
+    },
+    {
+      "id": "fact-06",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "process"
+      ],
+      "businessIds": [
+        "feedstocks"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-4",
+      "locator": "제품 계통도, 에틸렌과 SM 공장 연결",
+      "question": "에틸렌의 후속 용도는 무엇인가요?",
+      "fact": "제품 계통도는 에틸렌을 스티렌모노머 공장의 원료로 연결합니다."
+    },
+    {
+      "id": "fact-07",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "process"
+      ],
+      "businessIds": [
+        "feedstocks"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-4",
+      "locator": "제품 계통도, C4와 BD 연결",
+      "question": "C4유분은 어느 공정으로 이어지나요?",
+      "fact": "에틸렌공장의 C4유분을 부타디엔 공장의 원료로 사용한다고 설명합니다."
+    },
+    {
+      "id": "fact-08",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "feedstocks"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-5",
+      "locator": "채용 FAQ, 근무지 안내",
+      "question": "직군별 근무지는 어디에서 알아볼 수 있나요?",
+      "fact": "채용 FAQ는 서울 본사와 여수 공장의 근무지 구분을 안내합니다."
+    },
+    {
+      "id": "fact-09",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "aromatics"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-6",
+      "locator": "제2사업장 소개 본문",
+      "question": "제2사업장에는 어떤 시설이 있나요?",
+      "fact": "제2사업장은 에틸렌·방향족·부타디엔 공장과 제품 저장시설을 갖췄습니다."
+    },
+    {
+      "id": "fact-10",
+      "topics": [
+        "roles",
+        "skills",
+        "trends"
+      ],
+      "roleIds": [
+        "process"
+      ],
+      "businessIds": [
+        "feedstocks"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-7",
+      "locator": "직무소개, 기술제조 부문 생산",
+      "question": "생산 직무는 에너지 사용을 어떻게 다루나요?",
+      "fact": "생산 직무 소개는 에너지 절감 사업 추진을 업무 범위에 포함합니다."
+    },
+    {
+      "id": "fact-11",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "production"
+      ],
+      "businessIds": [
+        "feedstocks"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-7",
+      "locator": "직무소개, 기술제조 부문 정비",
+      "question": "공개 직무 안내의 정비 역할은 무엇인가요?",
+      "fact": "설비의 예방정비·고장정비·계획정비를 담당한다고 소개합니다."
+    },
+    {
+      "id": "fact-12",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "feedstocks"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-8",
+      "locator": "Our Business, 제1사업장 주요 생산품목",
+      "question": "제1사업장의 공개 생산 품목은 무엇인가요?",
+      "fact": "회사 홈페이지는 제1사업장 주요 생산품목에 에틸렌을 포함합니다."
+    }
+  ],
+  "exercises": [
+    {
+      "roleId": "process",
+      "businessId": "feedstocks",
+      "level": "beginner",
+      "brief": "공개 제품 계통도의 원료 하나를 골라 중간제품과 후속 산출물을 연결한 흐름도와 확인 질문 두 개를 작성합니다."
+    }
+  ]
+}
