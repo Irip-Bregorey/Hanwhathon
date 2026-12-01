@@ -1,3 +1,5 @@
+import { openAIEndpoint } from './openai-url.js';
+
 export const audioFormats = {
   'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'mp4', 'audio/wav': 'wav',
 };
@@ -11,7 +13,7 @@ export function createInterviewAI({ key, model, sttModel = 'gpt-transcribe', fet
   async function call(endpoint, body, contentType) {
     const headers = { Authorization: 'Bearer ' + key };
     if (contentType) headers['Content-Type'] = contentType;
-    const response = await fetchAI('https://api.openai.com/v1/' + endpoint, {
+    const response = await fetchAI(openAIEndpoint(endpoint), {
       method: 'POST', headers, body, signal: AbortSignal.timeout(45000),
     }).catch(error => { throw Object.assign(error, { failureType: error.name === 'TimeoutError' ? 'timeout' : 'network' }); });
     if (!response.ok) {
