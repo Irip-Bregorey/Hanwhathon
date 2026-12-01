@@ -112,7 +112,7 @@ export function createInsuranceConsultationHandler({ key, model, allowSample = f
           model, store: false, max_output_tokens: 3600, text: { format: { type: 'json_object' } },
           instructions: consultationInstructions + ' Return only one JSON object conforming to the supplied schema. Copy the exact evidence IDs.',
           input: JSON.stringify({
-            schema: outputFormat(evidence).schema, company, division: division?.label, profile: !sample && input.boothId !== insuranceBoothId ? { ...visitor, companies: profile.companies.map(id => profileOptions.companies[id]) } : visitor,
+            jsonSchema: outputFormat(evidence).schema, company, division: division?.label, profile: !sample && input.boothId !== insuranceBoothId ? { ...visitor, companies: profile.companies.map(id => profileOptions.companies[id]) } : visitor,
             exerciseBrief: chooseExercise(dataset, selectors, scenario?.level),
             evidence: Object.fromEntries(Object.entries(evidence).map(([topic, cards]) => [topic, cards.map(card => ({
               id: card.id, fact: card.fact, scope: card.scope, relatedBusinessOnly: card.relatedBusinessOnly, publisher: card.source.publisher, published: card.source.published,
