@@ -35,8 +35,8 @@ test('major, role and reading depth change actual facts shown in the first guide
   let differences = 0;
   for (const booth of placeDivisionBooths()) {
     const slides = resolveVisitorSlides(booth, 'jobseeker');
-    const engineering = personalizeSlides(booth, slides, 'jobseeker', { majors: ['mechanical'], roles: ['production'], readingLevel: 'detail' });
-    const software = personalizeSlides(booth, slides, 'jobseeker', { majors: ['software'], roles: ['software'], readingLevel: 'career' });
+    const engineering = personalizeSlides(booth, slides, 'jobseeker', { majors: ['mechanical-engineering'], roles: ['production'], readingLevel: 'detail' });
+    const software = personalizeSlides(booth, slides, 'jobseeker', { majors: ['computer-science'], roles: ['software'], readingLevel: 'career' });
     if (JSON.stringify(engineering[0].points) !== JSON.stringify(software[0].points)) differences++;
     const intro = personalizeSlides(booth, slides, 'visitor', { readingLevel: 'intro' });
     assert.notEqual(intro[0].title, software[0].title);

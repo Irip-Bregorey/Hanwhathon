@@ -1,5 +1,6 @@
+import { majorOptions, majorLabel, majorGroup, normalizeMajors, sectorCompanies } from './visitor-profile-data.js';
 export const profileOptions = {
-  majors: { mechanical: '기계·항공·조선', electrical: '전기·전자', software: '컴퓨터·데이터', science: '화학·소재·환경', business: '경영·경제·금융', humanities: '인문·사회·디자인', exploring: '탐색 중' },
+  majors: majorOptions,
   roles: { research: '연구·설계', software: 'SW·데이터', production: '생산·공정', quality: '품질·안전', planning: '기획·사업관리', sales: '영업·고객지원', finance: '금융·투자' },
   sectors: { defense: '우주항공·방산', energy: '에너지·해양·소재', finance: '금융', life: '테크·라이프' },
   companies: {
@@ -11,7 +12,40 @@ export const profileStorageKey = 'hanwha-universe:visitor-profile';
 let memory;
 let writable = true;
 export function normalizeProfile(value = {}) {
-  return Object.fromEntries([...Object.entries(profileOptions).map(([key, options]) => [key, [...new Set(Array.isArray(value?.[key]) ? value[key].filter(id => Object.hasOwn(options, id)) : [])]]), ['readingLevel', Object.hasOwn(readingLevels, value?.readingLevel) ? value.readingLevel : '']]);
+  const ids = (key, options) => [...new Set(Array.isArray(value?.[key]) ? value[key].filter(id => Object.hasOwn(options, id)) : [])];
+  let companies = ids('companies', profileOptions.companies);
+  if (value?.version !== 2) {
+    // Legacy sector checkboxes were independent. Preserve their intent as whole groups once.
+    companies = [...new Set([...companies, ...ids('sectors', profileOptions.sectors).flatMap(id => sectorCompanies[id])])];
+  }
+  const selected = new Set(companies);
+  return {
+    version: 2,
+    majors: normalizeMajors(value?.majors),
+    roles: ids('roles', profileOptions.roles),
+    sectors: Object.keys(sectorCompanies).filter(id => sectorCompanies[id].some(company => selected.has(company))),
+    companies,
+    readingLevel: Object.hasOwn(readingLevels, value?.readingLevel) ? value.readingLevel : '',
+  };
+}
+export function sectorState(profile, sector) {
+  const children = sectorCompanies[sector] || [];
+  const selected = new Set(profile.companies || []);
+  const count = children.filter(id => selected.has(id)).length;
+  return { count, total: children.length, checked: count > 0 && count === children.length, indeterminate: count > 0 && count < children.length };
+}
+export function hasVisitorSelections(value) {
+  const profile = normalizeProfile(value);
+  return profile.majors.length > 0 || profile.roles.length > 0 || profile.companies.length > 0;
+}
+export function selectSector(profile, sector, checked) {
+  const current = normalizeProfile(profile);
+  const children = sectorCompanies[sector] || [];
+  return normalizeProfile({ ...current, companies: checked ? [...current.companies, ...children] : current.companies.filter(id => !children.includes(id)) });
+}
+export function selectCompany(profile, company, checked) {
+  const current = normalizeProfile(profile);
+  return normalizeProfile({ ...current, companies: checked ? [...current.companies, company] : current.companies.filter(id => id !== company) });
 }
 export function getVisitorProfile() {
   if (writable) { try { memory = normalizeProfile(JSON.parse(globalThis.sessionStorage.getItem(profileStorageKey) || '{}')); } catch { /* Keep memory when storage is unavailable. */ } }
@@ -33,7 +67,7 @@ export function personalizeSlides(booth, slides, type, rawProfile = getVisitorPr
   const active = Object.keys(profileOptions).some(key => profile[key].length) || profile.readingLevel;
   const company = Object.entries(profileOptions.companies).find(([id, name]) => booth.id === id || booth.id?.startsWith(id + '-') || booth.name?.startsWith(name));
   if (!active || !company) return slides;
-  const interests = [...profile.majors, ...profile.roles].map(id => keywords[id]).filter(Boolean);
+  const interests = [...profile.majors.map(majorGroup), ...profile.roles].map(id => keywords[id]).filter(Boolean);
   const sectorPatterns = { defense: /항공|우주|방산|엔진|위성|레이더|국방/, energy: /에너지|해양|소재|선박|화학|발전|탄소/, finance: /금융|보험|투자|자산|보장|금리/, life: /서비스|로봇|반도체|영상|호텔|고객/ };
   interests.push(...profile.sectors.map(id => sectorPatterns[id]));
   const depth = profile.readingLevel || (type === 'jobseeker' ? 'career' : 'intro');
@@ -49,7 +83,7 @@ export function personalizeSlides(booth, slides, type, rawProfile = getVisitorPr
   })).filter(c => c.text.trim());
   const unique = [...new Map(candidates.map(c => [c.text, c])).values()].sort((a, b) => b.score - a.score || a.order - b.order).slice(0, 3);
   if (!unique.length) return slides;
-  const selections = [...profile.majors.map(id => profileOptions.majors[id]), ...profile.roles.map(id => profileOptions.roles[id]), ...profile.sectors.map(id => profileOptions.sectors[id])];
+  const selections = [...profile.majors.map(majorLabel), ...profile.roles.map(id => profileOptions.roles[id]), ...profile.sectors.map(id => profileOptions.sectors[id])];
   const interested = profile.companies.includes(company[0]);
   const guide = {
     ...unique[0].slide, chapter: '나의 관심 가이드', title: `${booth.name} · ${readingLevels[depth]}`,

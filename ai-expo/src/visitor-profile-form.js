@@ -1,12 +1,17 @@
 import { element, button } from './exhibit.js';
 import { profileOptions, readingLevels, normalizeProfile } from './visitor-profile.js';
-export function createProfileForm(initial, onChange) {
+import { createMajorFields } from './visitor-major-fields.js';
+import { createCompanyTree } from './visitor-company-tree.js';
+if (import.meta.env) void import('./visitor-profile-form.css');
+export function createProfileForm(initial, onChange, { footerAction } = {}) {
   let profile = normalizeProfile(initial);
-  const area = element('section', '', { className: 'visitor-profile-form' });
-  area.append(element('h3', '나에게 맞는 부스 안내'), element('p', '관심 항목과 설명 깊이를 선택하면 취업준비생을 위한 맞춤 안내에 반영됩니다. 이름·연락처는 받지 않습니다.'));
-  const titles = { majors: '전공·배경', roles: '관심 직무', sectors: '관심 부문', companies: '관심 계열사' };
+  const area = element('section', '', { className: 'visitor-profile-form profile-form-v2' });
+  const majors = createMajorFields(profile.majors, values => { profile = normalizeProfile({ ...profile, majors: values }); onChange(profile); });
+  area.append(majors);
+  const titles = { roles: '관심 직무' };
   const inputs = [];
-  for (const [key, options] of Object.entries(profileOptions)) {
+  for (const key of ['roles']) {
+    const options = profileOptions[key];
     const field = element('fieldset', '', { className: 'profile-field' }); field.append(element('legend', titles[key]));
     const choices = element('div', '', { className: 'profile-choices' });
     for (const [id, label] of Object.entries(options)) {
@@ -16,11 +21,16 @@ export function createProfileForm(initial, onChange) {
     }
     field.append(choices); area.append(field);
   }
+  const companies = createCompanyTree(profile, value => { profile = normalizeProfile({ ...profile, companies: value.companies }); onChange(profile); });
+  area.append(companies);
   const label = element('label', '설명 깊이 ');
   const select = element('select', '', { name: 'profile-reading-level' });
   for (const [id, text] of Object.entries(readingLevels)) select.append(element('option', text, { value: id }));
   select.value = profile.readingLevel || 'career';
   select.addEventListener('change', () => { profile.readingLevel = select.value; onChange(normalizeProfile(profile)); });
-  label.append(select); area.append(label, button('관심 선택 초기화', () => { profile = normalizeProfile({ readingLevel: profile.readingLevel || 'career' }); for (const input of inputs) input.checked = false; onChange(profile); }));
+  const reset = button('관심 선택 초기화', () => { profile = normalizeProfile({ readingLevel: profile.readingLevel || 'career' }); for (const input of inputs) input.checked = false; majors.reset(); companies.sync(profile); onChange(profile); });
+  label.append(select); area.append(label, footerAction || reset);
+  area.resetButton = reset;
+  area.validate = () => majors.validate();
   return area;
 }
