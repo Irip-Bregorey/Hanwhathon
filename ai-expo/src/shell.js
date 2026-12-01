@@ -35,12 +35,19 @@ const body = $('#panel-body');
 const hint = $('#hint');
 const lift = $('#lift');
 const liftPrompt = $('#lift-confirmation');
+const liftStatus = element('p', '', { hidden: true });
+liftStatus.setAttribute('role', 'status');
+liftPrompt.append(liftStatus);
 const boothButton = $('#booth');
-const adoptionButton = button('분양받기', openAdoption, { hidden: true, className: 'robot-chat-launch personal-launch robot-adopt-action' });
+const nearbyActions = $('#nearby-actions');
+const nearbyStatus = element('p', '', { hidden: true });
+nearbyStatus.setAttribute('role', 'status');
+nearbyActions.prepend(nearbyStatus);
+const adoptionButton = button('분양받기', openAdoption, { hidden: true, className: 'robot-adopt-action' });
 const adoptionIcon = element('span', '✦', { className: 'robot-adopt-icon' });
 adoptionIcon.setAttribute('aria-hidden', 'true');
 adoptionButton.prepend(adoptionIcon);
-document.querySelector('main').append(adoptionButton);
+nearbyActions.append(adoptionButton);
 const travelButton = button('', useTravelPortal, { hidden: true });
 boothButton.after(travelButton);
 const robotSession = createRobotSession();
@@ -49,7 +56,7 @@ const specialistHistory = createSpecialistHistory();
 let routeDestination;
 const routeStatus = element('small', '', { hidden: true });
 routeStatus.setAttribute('role', 'status');
-hint.after(routeStatus);
+nearbyActions.prepend(routeStatus);
 const favorites = createBoothFavorites();
 $('#hud').prepend(createReportDownload({ favorites, readFloors: readGuideFloors, getType: getVisitorType }));
 let favoriteBooth;
@@ -127,12 +134,43 @@ function toggleFavorite() {
   if (!result.ok) favoriteStatus.textContent = '최대 5개까지 찜할 수 있어요. 기존 찜을 해제해 주세요.';
   else favoriteStatus.textContent += result.selected ? ' · 찜했어요' : ' · 해제했어요';
 }
-const mapButton = button('🗺', () => {
+const mapButton = button('', () => {
   if (!admitted || moving || seating || document.querySelector('dialog[open]')) return;
   showFloorMap(mapButton);
 }, { className: 'floor-map-launch', hidden: true, title: '층별 안내도' });
 mapButton.setAttribute('aria-label', '층별 안내도 열기');
+const mapIcon = element('span', '', { className: 'floor-map-icon', 'aria-hidden': 'true' });
+mapIcon.append(element('i', ''), element('i', ''), element('i', ''));
+mapButton.append(mapIcon);
 document.querySelector('main').append(mapButton);
+const favoritesLaunch = button('', showFavorites, {
+  className: 'floor-map-launch favorites-launch', hidden: true, title: '찜한 기업',
+});
+favoritesLaunch.setAttribute('aria-label', '찜한 기업 보기');
+const favoritesLaunchIcon = favoriteIcon.cloneNode(true);
+favoritesLaunchIcon.querySelector('path').setAttribute('fill', 'currentColor');
+favoritesLaunch.append(favoritesLaunchIcon);
+document.querySelector('main').append(favoritesLaunch);
+
+function showFavorites() {
+  if (!admitted || moving || seating || document.querySelector('dialog[open]')) return;
+  openPanel('찜한 기업');
+  panelTrigger = favoritesLaunch;
+  const entries = favorites.list();
+  if (!entries.length) {
+    body.append(element('p', '아직 찜한 기업이 없어요. 계열사 부스에서 하트를 눌러 추가할 수 있어요.'));
+    return;
+  }
+  const list = element('ul', '', { className: 'favorites-launch-list' });
+  for (const entry of entries) {
+    const floorLabel = contract.floors.find(floor => floor.id === entry.floorId)?.label ?? entry.floorId;
+    const item = element('li', '');
+    item.append(element('span', floorLabel), element('strong', entry.name));
+    list.append(item);
+  }
+  body.append(list);
+}
+
 const ticketStatus = element('span', '', { className: 'visitor-ticket-status' });
 ticketStatus.setAttribute('role', 'status');
 $('#location').after(ticketStatus);
@@ -189,7 +227,7 @@ const visitorTicket = {
     setVisitorType(id);
     admitted = true;
     current.room.admission?.setAdmitted(true);
-    mapButton.hidden = false;
+    mapButton.hidden = favoritesLaunch.hidden = false;
     updateTicketStatus();
     guideChat?.refresh();
     const label = body.querySelector('.presentation-visitor');
@@ -283,24 +321,29 @@ function updatePosition(position, walking) {
     if (travelButton.textContent !== title) travelButton.textContent = title;
   }
   const adoption = current.room.adoption;
-  adoptionButton.hidden = !admitted || Boolean(robotSession.current) || !adoption || !near(adoption, adoption.radius);
+  adoptionButton.hidden = !admitted || walking || moving || Boolean(robotSession.current) || !adoption || !near(adoption, adoption.radius);
   nearbyBooth = current.room.booths.find(booth => {
     if (!admitted && booth.id !== 'reception') return false;
     if (!booth.interaction) return near({ x: booth.x, z: booth.z + 1.45 }, 1.5);
     return closeTo(booth);
   });
   if (nearbyBooth !== dismissedBooth) dismissedBooth = null;
-  setPortal(admitted && !walking && !moving && !panel.open && !seating && liftPrompt.hidden && nearbyBooth?.interaction && !nearbyBooth.standing && nearbyBooth !== dismissedBooth ? nearbyBooth : null);
-  boothButton.hidden = !admitted || walking || moving || !nearbyBooth || Boolean(nearbyBooth.openOnClick)
-    || supportsCareerConsultation(nearbyBooth);
+  setPortal(admitted && !walking && !moving && !panel.open && !seating && liftPrompt.hidden && travelButton.hidden && adoptionButton.hidden && nearbyBooth?.interaction && !nearbyBooth.standing && nearbyBooth !== dismissedBooth ? nearbyBooth : null);
+  const hasSeatPrompt = nearbyBooth && supportsCareerConsultation(nearbyBooth) && nearbyBooth.interaction && !nearbyBooth.standing;
+  boothButton.hidden = !admitted || walking || moving || !nearbyBooth || Boolean(nearbyBooth.openOnClick) || supportsCareerConsultation(nearbyBooth);
   const boothLabel = nearbyBooth?.openLabel ?? (nearbyBooth?.standing ? '체험 열기' : '부스 보기');
   if (boothButton.textContent !== boothLabel) boothButton.textContent = boothLabel;
   const controls = '바닥 클릭 이동 · 드래그 회전 · 휠 확대/축소';
   const message = travelError || liftError || current.room.statusMessage?.() || (!admitted ? '매표소로 이동하는 중…' :
     nearbyTravel ? `E · ${nearbyTravel.name} 포털 이용 | ${controls}` :
     !liftPrompt.hidden ? `E · 엘리베이터 탑승 | ${controls}` :
-    !adoptionButton.hidden ? `E · 동행 로봇 분양 | ${controls}` : nearbyBooth ? `E · ${nearbyBooth.name} 보기 | ${controls}` : controls);
+    !adoptionButton.hidden ? `E · 동행 로봇 분양 | ${controls}` : nearbyBooth ? `E · ${nearbyBooth.name} ${hasSeatPrompt ? '착석' : '보기'} | ${controls}` : controls);
   if (hint.textContent !== message) hint.textContent = message;
+  liftStatus.hidden = !liftError;
+  if (liftStatus.textContent !== liftError) liftStatus.textContent = liftError;
+  const feedback = travelError || (liftPrompt.hidden ? liftError : '') || current.room.statusMessage?.() || '';
+  nearbyStatus.hidden = !feedback;
+  if (nearbyStatus.textContent !== feedback) nearbyStatus.textContent = feedback;
 }
 
 function openPanel(title, presentation = false, boothInfo = false) {
@@ -681,7 +724,7 @@ addEventListener('keydown', event => {
   if (!liftPrompt.hidden) {
     event.preventDefault();
     void boardElevator();
-  } else if (nearbyTravel) void useTravelPortal();
+  } else if (!travelButton.hidden) void useTravelPortal();
   else if (!adoptionButton.hidden) openAdoption();
   else enterNearbyBooth();
 });

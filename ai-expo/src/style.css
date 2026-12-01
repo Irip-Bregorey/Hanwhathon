@@ -119,3 +119,28 @@ main:has(#avatar-profile[open]) .booth-welcome { visibility:hidden; }
 #panel.interview-dialog { padding: 0; width: min(92vw, 64rem); overflow: hidden; }
 .interview-dialog .panel-top { display: none; }
 .interview-dialog iframe { display: block; width: 100%; height: 84dvh; border: 0; background: var(--paper); }
+main .lift-confirmation, main .roof-launch-prompt, main #nearby-actions {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: 1rem 1.25rem;
+  border: 1px solid #ffffff55;
+  border-radius: .85rem;
+  background: #16253bd9;
+  color: #fff8ee;
+  text-align: center;
+}
+.lift-confirmation kbd { padding: .12em .4em; border: 1px solid currentColor; border-radius: .25em; }
+.roof-launch-prompt [role="status"]:not(:empty) { font-size: 1.8rem; font-weight: 800; }
+
+main #nearby-actions:not(:has(> :not([hidden]))),
+main:has(.lift-confirmation:not([hidden]), .roof-launch-prompt, dialog[open]) #nearby-actions {
+  display: none;
+}
+main:has(.booth-welcome:not([hidden])) #nearby-actions > #booth { display: none; }
+main:has(.booth-welcome:not([hidden])) #nearby-actions:not(:has(> :not([hidden], #booth))) { display: none; }
+#nearby-actions > [role="status"] { flex-basis: 100%; margin: 0; }
+main .booth-welcome { background: #16253bd9; }

@@ -50,7 +50,7 @@ export function decorateRobotAdoption(group, block) {
   });
 
   return {
-    ...adoptionPoint,
+    ...adoptionPoint, mapWidth: 4.35, mapDepth: 5.9,
     npc: { interaction: { meshes, setHovered() {} } },
     sync(adoptedId) {
       prompt.visible = !adoptedId;
