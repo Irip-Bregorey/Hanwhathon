@@ -657,10 +657,10 @@ function installGuideChat() {
 
 async function start() {
   try {
-    const floor = await loadFloor('1f');
     world = createWorld(canvas, box, updatePosition, booth => {
       if (dismissedBooth === booth) dismissedBooth = null;
     }, openAdoptionHelp, booth => openBooth(booth, canvas));
+    const [floor] = await Promise.all([loadFloor('1f'), world.avatarReady]);
     installFloor(floor, false);
     installAvatarProfile($('#hud'), world.setAvatarAppearance);
     world.setActive(true);

@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { box, sign } from '../room.js';
 import { createDefenseWall } from './wall.js';
+import { showBoothExterior } from '../booth-exterior.js';
+import { aerospaceExteriors } from './exteriors.js';
 
 const colors = { ink: '#242735', ivory: '#FFF9F4', metal: '#E8CEAC', blue: '#4C94F2', orange: '#FF6A13' };
 
@@ -173,5 +175,6 @@ export function decorateAerospaceHall({ group, booths, block, kioskSize }) {
       setNearby(value) { nearby = value; paint(); },
       update() {}, // Static light column: required shared interaction hook.
     };
+    showBoothExterior(group, booth, aerospaceExteriors[booth.id]);
   }
 }
