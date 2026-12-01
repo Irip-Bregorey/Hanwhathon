@@ -3,7 +3,7 @@ import { build } from 'vite';
 
 const { output } = await build({
   configFile: false,
-  build: { write: false, rollupOptions: { output: { inlineDynamicImports: true } } },
+  build: { write: false, assetsInlineLimit: path => path.endsWith('.glb') || undefined, rollupOptions: { output: { inlineDynamicImports: true } } },
 });
 const html = output.find((file) => file.fileName === 'index.html')?.source;
 const script = output.find((file) => file.type === 'chunk' && file.isEntry);

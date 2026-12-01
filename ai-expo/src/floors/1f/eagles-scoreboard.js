@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { box, sign } from '../room.js';
+import { createAvatar } from '../../world.js';
 
 const orange = '#ff6a13';
 const ink = '#20272f';
@@ -102,33 +103,24 @@ export function addEaglesScoreboard(group) {
   };
 }
 
-function cheerleader(group, x, hair, skin) {
-  const dancer = new THREE.Group();
+function cheerleader(group, x, preset) {
+  const { avatar: dancer, limbs } = createAvatar(box, orange, preset);
   dancer.name = 'eagles-cheerleader';
   dancer.position.set(x, .92, -12.8);
+  dancer.rotation.y = Math.PI;
   group.add(dancer);
-  const white = '#fff2e2';
-  box(0, 1.04, 0, .49, .50, .30, white, dancer);
-  box(0, 1.04, .161, .36, .093, .022, orange, dancer).rotation.z = -.22;
-  box(0, 1.45, .013, .32, .33, .30, skin, dancer);
-  box(0, 1.62, -.02, .39, .15, .35, hair, dancer);
-  box(0, 1.42, -.166, .40, .35, .09, hair, dancer);
-  box(.21, 1.36, -.12, .13, .31, .16, hair, dancer);
-  box(-.12, 1.66, .11, .19, .075, .08, orange, dancer);
-  box(0, .71, 0, .60, .26, .38, orange, dancer);
-  box(0, .595, 0, .62, .055, .40, white, dancer);
-  const arms = [-1, 1].map(side => {
-    box(side * .14, .32, 0, .13, .49, .22, skin, dancer);
-    box(side * .14, .14, 0, .15, .21, .23, white, dancer);
-    box(side * .14, .045, .048, .19, .09, .30, ink, dancer);
-    const arm = new THREE.Group();
-    arm.position.set(side * .30, 1.22, 0);
-    dancer.add(arm);
-    box(0, -.19, 0, .13, .38, .16, skin, arm);
-    const pom = new THREE.Mesh(new THREE.IcosahedronGeometry(.19, 1),
+  const arms = limbs.map(({ sign: side, arm }) => {
+    const pom = new THREE.Mesh(new THREE.IcosahedronGeometry(.15, 1),
       new THREE.MeshStandardMaterial({ color: side > 0 ? '#ff863b' : '#fff0d7', roughness: .48 }));
-    pom.position.y = -.43;
+    pom.position.y = -.46;
     arm.add(pom);
+    dancer.addEventListener('appearancechange', () => {
+      const joint = dancer.getObjectByName(side > 0 ? 'Arm_L' : 'Arm_R');
+      if (!joint) return;
+      const accessory = pom.clone();
+      accessory.position.set(-side * .052, -.405, .017);
+      joint.add(accessory);
+    });
     return { side, arm };
   });
   return { dancer, arms };
@@ -139,9 +131,9 @@ export function addEaglesCheerleaders(group, colliders) {
   colliders.push(new THREE.Box3().setFromObject(stage));
   box(0, .88, -12.8, 8.13, .10, 2.3, orange, group);
   const performers = [
-    cheerleader(group, -2.55, '#2e241f', '#bd805d'),
-    cheerleader(group, 0, '#462c25', '#e6ab82'),
-    cheerleader(group, 2.55, '#241e1c', '#9f634a'),
+    cheerleader(group, -2.55, 'bun'),
+    cheerleader(group, 0, 'wavy'),
+    cheerleader(group, 2.55, 'cap'),
   ];
   return (now, result, reducedMotion) => {
     performers.forEach(({ dancer, arms }, index) => {

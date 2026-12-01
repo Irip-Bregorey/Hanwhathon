@@ -1,3 +1,4 @@
+import { installAvatarProfile } from './avatar-profile.js';
 import { button, createChat, createDeck, element } from './exhibit.js';
 import { floorLabel, floors, npcName, pamphlet } from './content/lobby.js';
 import { defaultLevels, levels, purposes } from './content/templates.js';
@@ -105,6 +106,7 @@ function prepareLobby() {
     .then(([engine, fixtures, lobby]) => {
       world = engine.createWorld(canvas, fixtures.box, updatePosition);
       installFloor(lobby, false);
+      installAvatarProfile($('#hud'), world.setAvatarAppearance);
       performance.measure('expo:lobby-ready', { start, end: performance.now() });
       entryStatus.textContent = '';
       return true;

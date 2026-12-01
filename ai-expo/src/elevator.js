@@ -45,14 +45,10 @@ export function createElevator(group, colliders, label, { anchor, doorWidth, doo
   group.add(glow);
 
   const attendants = [-1, 1].map(side => {
-    const { avatar, limbs } = createAvatar(box, '#172439');
+    const { avatar, limbs } = createAvatar(box, '#172439', 'cap');
     avatar.name = '엘리베이터 도어맨';
     avatar.position.set(x + side * (doorWidth / 2 + .55), 0, z + .73);
     avatar.rotation.y = Math.PI - side * .13;
-    // The front of the shared avatar faces local -Z.
-    box(0, 1.105, -.196, .21, .28, .018, '#fff6e8', avatar);
-    box(0, 1.092, -.21, .065, .21, .025, '#e58c47', avatar);
-    box(.17, 1.15, -.203, .095, .045, .022, '#e8c782', avatar);
     const usherArm = limbs.find(limb => limb.sign === side).arm;
     group.add(avatar);
     return { avatar, usherArm, side };

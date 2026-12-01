@@ -24,12 +24,9 @@ export function addInterviewNpcs(group) {
     const action = sign(signs, `▶ ${topic}`, 0, 1.83, 0, 2.8, .28, color);
     const url = `https://www.youtube.com/watch?v=${video}`;
     for (const plate of [label, action]) targets.set(plate, url);
-    avatar.traverse(object => {
-      if (object.isMesh) targets.set(object, url);
-    });
+    targets.set(avatar, url);
     return { interview, npc, avatar, limbs, signs, angle: index * 1.9, stride: index };
   });
-  const targetMeshes = [...targets.keys()];
   let lastFrame;
 
   function update(now) {
@@ -70,14 +67,15 @@ export function addInterviewNpcs(group) {
     pointer.set(2 * (event.clientX - rect.left) / rect.width - 1,
       1 - 2 * (event.clientY - rect.top) / rect.height);
     raycaster.setFromCamera(pointer, camera);
-    if (!raycaster.intersectObjects(targetMeshes, false).length) return;
     const hit = raycaster.intersectObject(group, true).find(({ object }) => {
       for (let parent = object; parent; parent = parent.parent) {
         if (!parent.visible) return false;
       }
       return true;
     });
-    return targets.get(hit?.object);
+    for (let object = hit?.object; object; object = object.parent) {
+      if (targets.has(object)) return targets.get(object);
+    }
   }
 
   function leave() {

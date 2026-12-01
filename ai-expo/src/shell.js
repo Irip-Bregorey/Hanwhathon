@@ -1,3 +1,4 @@
+import { installAvatarProfile } from './avatar-profile.js';
 import { button, element } from './exhibit.js';
 import { box } from './floors/room.js';
 import { contract } from './layout.js';
@@ -656,6 +657,7 @@ async function start() {
       if (dismissedBooth === booth) dismissedBooth = null;
     }, openAdoptionHelp, booth => openBooth(booth, canvas));
     installFloor(floor, false);
+    installAvatarProfile($('#hud'), world.setAvatarAppearance);
     world.setActive(true);
     installGuideChat();
     const reception = floor.room.booths.find(booth => booth.id === 'reception');
