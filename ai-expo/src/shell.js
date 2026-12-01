@@ -33,7 +33,6 @@ const panel = $('#panel');
 const closeButton = $('#close');
 const body = $('#panel-body');
 const hint = $('#hint');
-const lift = $('#lift');
 const liftPrompt = $('#lift-confirmation');
 const liftStatus = element('p', '', { hidden: true });
 liftStatus.setAttribute('role', 'status');
@@ -712,7 +711,6 @@ function enterNearbyBooth() {
   else if (portalBooth === nearbyBooth) sitAtBooth(nearbyBooth);
 }
 
-lift.addEventListener('click', () => void boardElevator());
 $('#lift-decline').addEventListener('click', () => {
   liftDeclined = true;
   liftPrompt.hidden = true;
