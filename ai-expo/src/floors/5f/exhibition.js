@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { showBoothExterior } from '../booth-exterior.js';
+import { techExteriors } from './exteriors.js';
 import { box, sign } from '../room.js';
 
 const navy = '#17324a';
@@ -178,5 +180,6 @@ export function decorateTechHall({ group, booths, block, kioskSize, addKioskInte
     box(x, .11, z, kioskSize.width, .11, kioskSize.depth, accent, group);
     model(group, booth);
     addKioskInteraction(group, booth, kioskSize, accent, firstMesh, navy);
+    showBoothExterior(group, booth, techExteriors[booth.id]);
   }
 }

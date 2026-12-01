@@ -28,8 +28,8 @@ export function createAvatar(box, coat = '#ff6a13', preset = 'classic', appearan
   }
 
   const avatar = new AvatarVisual(fallback, limbs);
-  void avatar.setAppearance(appearance);
-  return { avatar, limbs };
+  const appearanceReady = avatar.setAppearance(appearance);
+  return { avatar, limbs, appearanceReady };
 }
 
 // Direct-open exhibits keep the player's position; regular booths retain approach movement.
@@ -52,7 +52,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach, onAdoption
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   const camera = new THREE.PerspectiveCamera(58, 1, 0.08, 70);
-  const { avatar, limbs } = createAvatar(box, undefined, undefined, readAppearance());
+  const { avatar, limbs, appearanceReady: avatarReady } = createAvatar(box, undefined, undefined, readAppearance());
   scene.add(avatar);
   let room;
   let companion;
@@ -438,6 +438,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach, onAdoption
   });
 
   return {
+    avatarReady,
     setAvatarAppearance: config => avatar.setAppearance(config),
     approachExhibit(booth) {
       leaveAudienceSeat();

@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { box, sign } from '../room.js';
 import { addKioskInteraction } from '../../kiosk-interaction.js';
+import { showBoothExterior } from '../booth-exterior.js';
+import { financeExteriors } from './exteriors.js';
 
 const navy = '#172a43';
 const ivory = '#f3e8d8';
@@ -127,5 +129,6 @@ export function decorateFinanceHall({ group, booths, block, kioskSize }) {
     box(x, 1.26, z, 2.65, .17, .98, navy, group);
     addExhibit(group, booth, exhibit);
     addKioskInteraction(group, booth, kioskSize, exhibit.color, firstMesh);
+    showBoothExterior(group, booth, financeExteriors[booth.id]);
   }
 }
