@@ -8,11 +8,10 @@ import { addHistoryWall } from './history-wall.js';
 import { addInterviewNpcs } from './interview-npcs.js';
 import { addReceptionEntry, lobbyEdge } from './reception-entry.js';
 import { addTravelPortal, ballparkPortal, playgroundPortal } from '../../travel-portal.js';
-import { lobbyBounds } from '../../layout.js';
+import { lobbyBounds, playgroundZones } from '../../layout.js';
 import { addFloorMapStand } from './map-booth.js';
 
 const receptionPosition = { x: .85, z: 8.3 };
-const photoPosition = { x: 24, z: 6 };
 
 const ivory = '#fff3e6';
 const navy = '#172a43';
@@ -27,7 +26,7 @@ function lobby(group, block) {
   const width = right - left;
   const centre = (left + right) / 2;
   box(centre, -.105, floorCenter, width, .21, floorDepth, '#eee4d8', group);
-  for (const x of [-14, -8, -2, 4, 10, 16]) {
+  for (const x of [-26, -20, -14, -8, -2, 4, 10, 16]) {
     box(x, .002, floorCenter, .022, .004, floorDepth, '#dbcebd', group);
   }
   for (const z of [-12, -6, 0, 6]) {
@@ -36,8 +35,11 @@ function lobby(group, block) {
   const backWallZ = -13.7;
   const backWallDepth = .35;
   const wallFaceZ = backWallZ + backWallDepth / 2;
-  block(-2.875, 2.8, backWallZ, 26.75, 5.6, backWallDepth, '#d6c7ba');
-  box(-2.875, 4.85, wallFaceZ + .06, 25.75, .045, .12, gold, group);
+  const wallLeft = left + 2.75;
+  const wallRight = 10.5;
+  const wallCenter = (wallLeft + wallRight) / 2;
+  block(wallCenter, 2.8, backWallZ, wallRight - wallLeft, 5.6, backWallDepth, '#d6c7ba');
+  box(wallCenter, 4.85, wallFaceZ + .06, wallRight - wallLeft - 1, .045, .12, gold, group);
   sign(group, 'HANWHA UNIVERSE', .9, 3.45, wallFaceZ + .025, 12, 1.3, ivory, navy, ivory);
   sign(group, '1F 웰컴 로비', .9, 2.1, wallFaceZ + .045, 5, .67, ivory, navy, ivory);
   for (const x of [-15.65, -9.15, 7.5, 10]) {
@@ -48,11 +50,13 @@ function lobby(group, block) {
 }
 
 function playground(group, block) {
-  box(29, -.017, 0, 19.8, .03, 21.8, '#e5e9eb', group);
+  for (const { bounds: [left, right, back, front], color } of playgroundZones) {
+    box((left + right) / 2, -.022, (back + front) / 2,
+      right - left - .08, .044, front - back - .08, color, group);
+  }
   for (const z of [.65, 3.35]) box(23, .004, z, 8.8, .012, .045, '#77a6d2', group);
   for (const z of [-.05, 4.05]) block(19, 1.6, z, .2, 3.2, .2, gold);
   box(19, 3.18, 2, .22, .16, 4.2, ivory, group);
-  box(29.5, .007, 6, 15.2, .015, 4.7, '#cddfeb', group);
   block(30, 2, -10.7, 17, 4, .22, '#cfdae3');
   sign(group, 'Hanwha Playground', 30, 2.55, -10.55, 12, 1, '#d7eafe', navy, ivory);
 }
@@ -94,12 +98,11 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
   const hdna = booths.find(booth => booth.id === 'h-dna');
   if (hdna) Object.assign(hdna, { x: (-15.5 + receptionPosition.x) / 2, z: (6.8 + receptionPosition.z) / 2 });
   const interview = booths.find(booth => booth.id === 'interview-booth');
-  // Keep the newer interview kiosk in the rear row of the restored wide lobby.
-  if (interview) Object.assign(interview, { x: -6.7, z: -10.5 });
   Object.assign(reception, receptionPosition);
-  Object.assign(photo, photoPosition);
-  Object.assign(fourCut, { x: 31, z: 6 });
-  Object.assign(cafe, { x: 32, z: .7 });
+  for (const { id, bounds: [left, right, back, front], offsetZ = 0 } of playgroundZones) {
+    const booth = booths.find(item => item.id === id);
+    if (booth) Object.assign(booth, { x: (left + right) / 2, z: (back + front) / 2 + offsetZ });
+  }
 
   for (const booth of booths) {
     if (booth.id === 'floor-map-guide') {

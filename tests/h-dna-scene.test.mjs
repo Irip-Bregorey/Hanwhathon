@@ -4,6 +4,7 @@ import * as THREE from '../ai-expo/node_modules/three/build/three.module.js';
 import floor from '../ai-expo/src/floors/1f/index.js';
 import { createSharedRoom } from '../ai-expo/src/shared-room.js';
 import { findWalkRoute } from '../ai-expo/src/navigation.js';
+import { playgroundZones } from '../ai-expo/src/layout.js';
 
 test('H-DNA is left of reception, reachable from all four sides, and clear of interview routes', t => {
   const original = globalThis.document; t.after(() => { globalThis.document = original; });
@@ -17,13 +18,20 @@ test('H-DNA is left of reception, reachable from all four sides, and clear of in
   const lobbyApproach = { x: reception.x, z: 6.4 };
   assert.ok(canMove(lobbyApproach.x, lobbyApproach.z), 'lobby approach is clear');
   const interview = room.booths.find(b => b.id === 'interview-booth');
-  assert.ok(interview.interaction.bounds.min.x > -9.525 && interview.x < .9, 'between the restored history display and welcome sign');
-  assert.ok(interview.z < -9);
+  for (const { id, bounds: [left, right, back, front] } of playgroundZones) {
+    const activity = room.booths.find(item => item.id === id);
+    const { min, max } = activity.interaction.bounds;
+    assert.ok(min.x > left && max.x < right && min.z > back && max.z < front, id);
+    const approaches = [
+      { x: min.x - .65, z: activity.z }, { x: max.x + .65, z: activity.z },
+      { x: activity.x, z: min.z - .65 }, { x: activity.x, z: max.z + .65 },
+    ];
+    assert.ok(approaches.some(point => canMove(point.x, point.z) &&
+      findWalkRoute(lobbyApproach, point, canMove).length), `${id} is reachable from reception`);
+  }
   assert.equal(reception.x, .85);
   assert.equal(booth.x, (-15.5 + reception.x) / 2);
   assert.equal(booth.z, (6.8 + reception.z) / 2);
-  const interviewApproach = { x: interview.interaction.bounds.min.x - .65, z: interview.z };
-  assert.ok(findWalkRoute(lobbyApproach, interviewApproach, canMove).length, 'interview entrance is reachable');
   assert.ok(interview.interaction.meshes.length);
   const { min, max } = booth.interaction.bounds;
   for (const [x, z] of [[min.x - .65, booth.z], [max.x + .65, booth.z], [booth.x, min.z - .65], [booth.x, max.z + .65]]) {

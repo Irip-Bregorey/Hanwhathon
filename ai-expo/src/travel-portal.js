@@ -2,7 +2,7 @@
 import { sign } from './floors/room.js';
 import { addLightColumn } from './light-column.js';
 
-export const playgroundPortal = Object.freeze({ x: 22.5, z: -5.3 });
+export const playgroundPortal = Object.freeze({ x: 22.5, z: -2.8 });
 export const ballparkPortal = Object.freeze({ x: 0, z: 24 });
 
 export function addTravelPortal(group, { x, z, name, destination, arrival }) {

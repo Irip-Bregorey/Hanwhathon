@@ -1,5 +1,5 @@
 import { button, element } from './exhibit.js';
-import { contract, walkAreas } from './layout.js';
+import { contract, playgroundZones, walkAreas } from './layout.js';
 if (import.meta.env) void import('./floor-map.css');
 
 const mapFloors = [...contract.floors].reverse().concat({ id: 'eagles-park', label: '야외' });
@@ -20,11 +20,19 @@ function drawMap(floor, position) {
   const board = element('div', '', { className: 'floor-map-board' });
   board.style.aspectRatio = `${width} / ${depth}`;
   board.setAttribute('aria-hidden', 'true');
-  for (const [x, endX, z, endZ] of areas) {
+  const drawArea = ([x, endX, z, endZ], color) => {
     const area = element('div', '', { className: 'floor-map-area' });
+    if (color) area.style.background = color;
     Object.assign(area.style, { left: xAt(x), top: zAt(z),
       width: `${100 * (endX - x) / width}%`, height: `${100 * (endZ - z) / depth}%` });
     board.append(area);
+  };
+  if (id === '1f') {
+    drawArea(areas[0]);
+    for (const { bounds, color } of playgroundZones) drawArea(bounds, color);
+    drawArea(areas[1], '#ffe6cf');
+  } else {
+    for (const area of areas) drawArea(area);
   }
   const legend = element('ol', '', { className: 'floor-map-key' });
   const landmarks = [

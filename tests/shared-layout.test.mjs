@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { canWalk, contract, kioskSize, placeBooths, walkAreas } from '../ai-expo/src/layout.js';
+import { canWalk, contract, kioskSize, placeBooths, playgroundZones, walkAreas } from '../ai-expo/src/layout.js';
 
 const radius = .32;
 const floorIds = contract.floors.map(({ id }) => id);
@@ -20,8 +20,14 @@ test('all six floors reserve a walkable arrival and elevator approach', async ()
 test('1F has a continuous pedestrian gate and rejects shortcuts and the outer edge', () => {
   const areas = walkAreas('1f');
   const area = ([left, right, front, back]) => (right - left) * (back - front);
-  assert.deepEqual(areas[0], [-19, 19, -16, 16], 'PR29 lobby footprint');
-  assert.equal(area(areas[0]), 1216);
+  assert.deepEqual(areas[0], [-30.4, 19, -16, 16]);
+  assert.equal(area(areas[0]), 1216 * 1.3);
+  assert.equal(canWalk(areas, -29, 2, radius), true);
+  assert.equal(canWalk(areas, -31, 2, radius), false);
+  assert.deepEqual(playgroundZones.map(zone => zone.bounds), [
+    [19, 29, -11, 0], [29, 39, -11, 0], [19, 29, 0, 11], [29, 39, 0, 11],
+  ]);
+  assert.deepEqual(playgroundZones.map(zone => area(zone.bounds)), [110, 110, 110, 110]);
   assert.equal(canWalk(areas, -10, 2, radius), true);
   for (let x = 18; x <= 20; x += .05) assert.ok(canWalk(areas, x, 2, radius));
   assert.equal(canWalk(areas, 19, 8, radius), false);

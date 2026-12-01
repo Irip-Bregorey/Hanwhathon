@@ -16,8 +16,10 @@ function cylinder(group, x, y, z, radius, height, material) {
 export function addBensonCafe(group, block, booth) {
   const firstMesh = group.children.length;
   const { x, z } = booth;
-  box(x, .012, -4.4, 12.8, .015, 10.1, '#e9cfaa', group);
-  for (const offset of [-6.3, 6.3]) box(x + offset, .026, -4.4, .05, .01, 10.1, blue, group);
+  const counterZ = z - 3.2;
+  const logoZ = z - 5.03;
+  box(x, .012, z, 8.6, .015, 9.6, '#e9cfaa', group);
+  for (const offset of [-4.25, 4.25]) box(x + offset, .026, z, .05, .01, 9.6, blue, group);
 
   const banner = sign(group, booth.name, x, 2.83, z, 4.15, .65, cream, ink, cream);
   const rear = banner.clone();
@@ -26,33 +28,35 @@ export function addBensonCafe(group, block, booth) {
   group.add(rear);
   box(x, 3.22, z, 4.45, .10, .18, wood, group);
 
-  block(x, .48, -8.7, 5.6, .96, .85, blue);
-  box(x, 1, -8.7, 5.8, .11, 1.05, wood, group);
-  const display = box(x, 1.36, -8.7, 4.56, .61, .81, '#c3e0fb', group);
+  block(x, .48, counterZ, 5.6, .96, .85, blue);
+  box(x, 1, counterZ, 5.8, .11, 1.05, wood, group);
+  const display = box(x, 1.36, counterZ, 4.56, .61, .81, '#c3e0fb', group);
   display.material = new THREE.MeshPhysicalMaterial({ color: '#b6d8f2', transparent: true, opacity: .31, depthWrite: false });
   for (const [index, flavor] of bensonFlavors.entries()) {
     const scoopX = x + (index - 2.5) * .69;
-    box(scoopX, 1.13, -8.7, .57, .14, .64, ink, group);
+    box(scoopX, 1.13, counterZ, .57, .14, .64, ink, group);
     const scoop = new THREE.Mesh(new THREE.SphereGeometry(.24, 18, 12), new THREE.MeshStandardMaterial({ color: flavor.color }));
-    scoop.position.set(scoopX, 1.26, -8.7);
+    scoop.position.set(scoopX, 1.26, counterZ);
     group.add(scoop);
   }
   for (let stripe = 0; stripe < 10; stripe++) {
-    box(x + (stripe - 4.5) * .59, 2.52, -8.7, .59, .12, 1.45, stripe % 2 ? cream : blue, group);
+    box(x + (stripe - 4.5) * .59, 2.52, counterZ, .59, .12, 1.45, stripe % 2 ? cream : blue, group);
   }
-  box(x, 1.9, -10.53, 3.7, .85, .07, blue, group);
+  box(x, 1.9, logoZ, 3.7, .85, .07, blue, group);
   if (import.meta.env) {
     const map = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}floors/1f/benson-logo.png`);
     map.colorSpace = THREE.SRGBColorSpace;
     const logo = new THREE.Mesh(new THREE.PlaneGeometry(2.98, .755),
       new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
-    logo.position.set(x, 1.9, -10.488);
+    logo.position.set(x, 1.9, logoZ + .042);
     group.add(logo);
   }
 
   const tabletop = new THREE.MeshStandardMaterial({ color: '#c0885c' });
-  const cups = ['#fff2d7', '#e49a91', '#a0bca7', '#edbe77'].map(color => new THREE.MeshStandardMaterial({ color }));
-  for (const [index, [tableX, tableZ]] of [[28.5, -2.2], [35.5, -2.2], [28.5, -6.1], [35.5, -6.1]].entries()) {
+  const cups = ['#fff2d7', '#e49a91'].map(color => new THREE.MeshStandardMaterial({ color }));
+  for (const [index, offset] of [-2.35, 2.35].entries()) {
+    const tableX = x + offset;
+    const tableZ = z + 2.65;
     block(tableX, .45, tableZ, 1.4, .90, 1.4, ink);
     group.children.at(-1).visible = false;
     box(tableX, .41, tableZ, .25, .82, .25, ink, group);
