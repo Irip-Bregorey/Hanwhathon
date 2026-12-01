@@ -15,6 +15,8 @@ import { addDidoChapel } from './dido-chapel.js';
 const receptionPosition = { x: .85, z: 8.3 };
 const interviewPosition = { x: 2.55, z: -9.05 };
 const playgroundRearWallZ = -10.7;
+const photoBackdropZ = 10.7;
+const photoBackdropDepth = .22;
 
 const ivory = '#fff3e6';
 const navy = '#172a43';
@@ -64,10 +66,11 @@ function playground(group, block) {
   sign(group, 'Hanwha Playground', 30, 2.55, -10.55, 12, 1, '#d7eafe', navy, ivory);
 }
 
-function describeExhibit(group, booth, name, accent) {
+function describeExhibit(group, booth, name, accent, facing = 1) {
   const { x, z } = booth;
-  box(x, 2.7, z - .57, 3.3, .44, .21, navy, group);
-  sign(group, name, x, 2.7, z - .453, 3.1, .37, accent, navy, ivory);
+  box(x, 2.7, z - facing * .57, 3.3, .44, .21, navy, group);
+  sign(group, name, x, 2.7, z - facing * .453, 3.1, .37, accent, navy, ivory)
+    .rotation.y = facing < 0 ? Math.PI : 0;
 }
 
 function addTicketOffice(group, block, { x, z }, { width, depth }) {
@@ -90,16 +93,16 @@ function addTicketOffice(group, block, { x, z }, { width, depth }) {
 
 function cameraDisplay(group, { x, z }) {
   box(x, 1.56, z, 1.08, .53, .54, navy, group);
-  box(x + .32, 1.89, z, .25, .16, .3, '#8fb9e4', group);
+  box(x - .32, 1.89, z, .25, .16, .3, '#8fb9e4', group);
   for (const [radius, color, front] of [[.29, '#343f57', .33], [.215, blue, .41], [.145, '#193a59', .48]]) {
     const lens = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, .15, 36),
       new THREE.MeshStandardMaterial({ color, metalness: .25, roughness: .3 }));
     lens.rotation.x = Math.PI / 2;
-    lens.position.set(x - .06, 1.58, z + front);
+    lens.position.set(x + .06, 1.58, z - front);
     group.add(lens);
   }
-  for (const side of [-1, 1]) box(x + side * 1.25, 1.92, z - .63, .18, 1.54, .12, blue, group);
-  box(x, 2.51, z - .63, 2.66, .1, .14, blue, group);
+  for (const side of [-1, 1]) box(x + side * 1.25, 1.92, z + .63, .18, 1.54, .12, blue, group);
+  box(x, 2.51, z + .63, 2.66, .1, .14, blue, group);
 }
 
 export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKioskInteraction }) {
@@ -119,7 +122,8 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
     const booth = booths.find(item => item.id === id);
     if (booth) Object.assign(booth, { x: (left + right) / 2, z: (back + front) / 2 });
   }
-  photo.z = playgroundRearWallZ + .11 + kioskSize.depth / 2 + .02;
+  photo.z = photoBackdropZ - photoBackdropDepth / 2 - kioskSize.depth / 2 - .02;
+  block(photo.x, 1.6, photoBackdropZ, 4.7, 3.2, photoBackdropDepth, '#cfdae3');
 
   for (const booth of booths) {
     if (booth.id === 'floor-map-guide') {
@@ -151,7 +155,7 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
     box(x, 1.08, z, size.width, .13, size.depth, ivory, group);
     box(x, .14, z, size.width + .06, .085, size.depth + .06, accent, group);
     const description = isInterview ? booth.name : isHdna ? 'FIND YOUR H-DNA' : '아바타 · 기념 사원증';
-    describeExhibit(group, booth, description, accent);
+    describeExhibit(group, booth, description, accent, booth === photo ? -1 : 1);
     if (isHdna) {
       for (let i = 0; i < 12; i++) {
         const height = 1.4 + i * .11;
@@ -168,7 +172,9 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
       addKioskInteraction(group, booth, size, accent, firstMesh);
     } else {
       // Keep the common slide deck discoverable on main while the integration PR is reviewed.
-      sign(group, booth === photo ? '한화인 사원증 포토부스' : booth.name, x, 3.65, z + .5, 3.8, .65, accent, navy, ivory);
+      const facing = booth === photo ? -1 : 1;
+      sign(group, booth === photo ? '한화인 사원증 포토부스' : booth.name, x, 3.65, z + facing * .5, 3.8, .65, accent, navy, ivory)
+        .rotation.y = facing < 0 ? Math.PI : 0;
     }
     if (scale !== 1) {
       const origin = new THREE.Vector3(x, 0, z);

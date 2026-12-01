@@ -36,7 +36,7 @@ export function sectorState(profile, sector) {
 }
 export function hasVisitorSelections(value) {
   const profile = normalizeProfile(value);
-  return profile.majors.length > 0 || profile.roles.length > 0 || profile.companies.length > 0;
+  return profile.majors.length > 0 && profile.roles.length > 0 && profile.companies.length > 0;
 }
 export function selectSector(profile, sector, checked) {
   const current = normalizeProfile(profile);

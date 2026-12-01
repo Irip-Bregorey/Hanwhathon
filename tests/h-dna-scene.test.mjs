@@ -38,8 +38,14 @@ test('H-DNA is left of reception, reachable from all four sides, and clear of in
   assert.ok(findWalkRoute(interviewFront, room.adoption, canMove).length);
   assert.ok(findWalkRoute(interviewFront, room.arrival, canMove).length);
   const photo = room.booths.find(item => item.id === 'employee-badge-photo');
-  assert.ok(photo.interaction.bounds.min.z < -10.5);
-  assert.ok(!canMove(photo.x, photo.z - 1.4), 'photo booth backs onto the rear wall');
+  assert.ok(photo.interaction.bounds.max.z > 10.5);
+  assert.ok(room.colliders.some(collider => collider.containsPoint(new THREE.Vector3(photo.x, .55, 10.7))),
+    'the booth has a backdrop on the opposite edge');
+  const photoApproach = { x: photo.x, z: photo.interaction.bounds.min.z - .65 };
+  assert.ok(findWalkRoute(lobbyApproach, photoApproach, canMove).length);
+  const photoRay = new THREE.Raycaster(new THREE.Vector3(photoApproach.x, 1.58, photoApproach.z), new THREE.Vector3(0, 0, 1));
+  assert.ok(photoRay.intersectObjects(photo.interaction.meshes, false).some(({ object }) =>
+    object.geometry.type === 'CylinderGeometry' && object.position.z < photo.z), 'camera faces the aisle');
   const chapel = room.landmarks.find(item => item.name === '성 디도 채플');
   const chapelDoor = { x: chapel.x, z: chapel.z + 6.2 };
   assert.ok(chapel.x > 39 && findWalkRoute(lobbyApproach, chapelDoor, canMove).length);

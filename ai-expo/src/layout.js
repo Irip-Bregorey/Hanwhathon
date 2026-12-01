@@ -9,9 +9,9 @@ const previousEast = 39;
 const middleX = (west + previousEast) / 2;
 const middleZ = (north + south) / 2;
 export const playgroundZones = [
-  { id: 'employee-badge-photo', bounds: [west, middleX, north, middleZ], color: '#cfdfec' },
+  { bounds: [west, middleX, north, middleZ], color: '#ecd6c9' },
   { id: 'benson-career-cafe', bounds: [middleX, previousEast, north, middleZ], color: '#e8d9b9' },
-  { bounds: [west, middleX, middleZ, south], color: '#ecd6c9' },
+  { id: 'employee-badge-photo', bounds: [west, middleX, middleZ, south], color: '#cfdfec' },
   { id: 'hanwha-four-cut', bounds: [middleX, previousEast, middleZ, south], color: '#e8d5df' },
   { bounds: [previousEast, east, north, south], color: '#cbd7cb' },
 ];

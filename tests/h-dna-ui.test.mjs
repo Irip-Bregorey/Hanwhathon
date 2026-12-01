@@ -83,7 +83,7 @@ test('ticket form saves multiple selections, supports profile-only changes and i
     click(root, '컴퓨터·데이터'); click(root, '+');
     all(root).filter(n => n.name === 'profile-major-search')[1].listeners.click();
     click(root, '전기·전자');
-    for (const [name, value] of [['profile-roles', 'research']]) {
+    for (const [name, value] of [['profile-roles', 'research'], ['profile-companies', 'hanwha-systems']]) {
       const input = all(root).find(n => n.name === name && n.value === value); input.checked = true; input.listeners.change();
     }
     form.listeners.submit({ preventDefault() {} });
@@ -92,7 +92,10 @@ test('ticket form saves multiple selections, supports profile-only changes and i
     click(root, '관심 선택 초기화'); assert.equal(all(root).find(n => n.type === 'submit').disabled, true);
     form.listeners.submit({ preventDefault() {} }); assert.equal(issued, 1);
     const interest = all(root).find(n => n.name === 'profile-roles' && n.value === 'quality'); interest.checked = true; interest.listeners.change();
-    form.listeners.submit({ preventDefault() {} }); assert.equal(issued, 2); assert.deepEqual(profile, normalizeProfile({ roles: ['quality'], readingLevel: 'career' }));
+    assert.equal(all(root).find(n => n.type === 'submit').disabled, true);
+    all(root).find(n => n.name === 'profile-major-search').listeners.click(); click(root, '컴퓨터·데이터');
+    const company = all(root).find(n => n.name === 'profile-companies' && n.value === 'hanwha-systems'); company.checked = true; company.listeners.change();
+    form.listeners.submit({ preventDefault() {} }); assert.equal(issued, 2); assert.deepEqual(profile, normalizeProfile({ majors: ['software'], roles: ['quality'], companies: ['hanwha-systems'], readingLevel: 'career' }));
     for (const level of ['intro', 'detail', 'career']) {
       root = render(); form = all(root).find(n => n.tagName === 'form');
       const selector = all(root).find(n => n.name === 'profile-reading-level');

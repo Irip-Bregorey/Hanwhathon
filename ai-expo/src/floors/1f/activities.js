@@ -25,7 +25,7 @@ export const ticketActivity = {
     const submit = element('button', admission ? '입장권 발급 후 입장' : current ? '입장권 변경' : '입장권 발급', {
       type: 'submit', className: 'primary ticket-issue', disabled: true,
     });
-    const requirement = element('p', '전공·관심 직무·관심 계열사 중 하나 이상을 선택해 주세요.', { className: 'ticket-requirement', tabIndex: -1 });
+    const requirement = element('p', '전공·관심 직무·관심 계열사를 각각 하나 이상 선택해 주세요.', { className: 'ticket-requirement', tabIndex: -1 });
     requirement.setAttribute('role', 'status');
     const issueArea = element('div', '', { className: 'ticket-issue-area' }); issueArea.append(requirement, submit);
     function updateEligibility() {
