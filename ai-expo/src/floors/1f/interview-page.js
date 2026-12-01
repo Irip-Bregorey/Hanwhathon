@@ -47,10 +47,32 @@ function action(label, operation, primary = false) {
   }, { className: primary ? 'primary' : '' });
 }
 
-async function startInterview() {
+async function startInterview(restartId) {
   const role = getVisitorProfile().roles.map(id => profileOptions.roles[id]).join(' · ');
   report('첫 질문을 준비 중입니다.');
-  return post('', { role });
+  return post('', { role, restartId });
+}
+
+function restartButton(session) {
+  return action('면접 새로 시작', async () => {
+    if (!session.result && !window.confirm('진행 중인 면접의 답변과 진행 상태를 초기화하고 새 면접을 시작할까요?')) return;
+    const at = screen;
+    releaseDevices();
+    stage.inert = true;
+    try {
+      const started = await startInterview(session.id);
+      if (at === screen) renderSession(started);
+    } finally {
+      stage.inert = false;
+      if (at === screen) stage.querySelector('.interview-footer button:last-child')?.focus();
+    }
+  });
+}
+
+function interviewFooter(...buttons) {
+  const footer = element('footer', '', { className: 'actions interview-footer' });
+  footer.append(...buttons);
+  return footer;
 }
 
 function historyPage(data) {
@@ -58,9 +80,9 @@ function historyPage(data) {
   history.append(element('h2', '저장된 결과'));
   if (!data.history.length) history.append(element('p', '완료된 면접이 없습니다.'));
   for (const item of data.history) history.append(action(date(item.created) + ' · ' + (item.role || '직무 미지정'), async () => {
-    renderSession(await api('/' + item.id));
+    resultPage(await api('/' + item.id), !data.active && item.id === data.latest?.id);
   }));
-  show(history, action(data.active ? '진행 중인 면접으로 돌아가기' : '새 면접 시작', () => load('start'), true));
+  show(history, interviewFooter(action('면접으로 돌아가기', () => load(), true)));
 }
 
 function renderSession(session, previousCamera) {
@@ -112,6 +134,7 @@ function renderSession(session, previousCamera) {
     finish.disabled = !recorder || audioPending;
     submit.disabled = submitting || audioPending || Boolean(recorder);
     field.readOnly = submitting;
+    restart.disabled = submitting;
   }
 
   async function startRecording() {
@@ -236,9 +259,10 @@ function renderSession(session, previousCamera) {
   const answers = element('div', '', { className: 'answers' });
   answers.append(element('p', '녹음은 한국어 텍스트 변환을 위해 OpenAI로 전송되며 앱에 저장되지 않습니다. 제출한 답변은 면접 기록에 저장되고 AI 피드백에 사용됩니다.', { className: 'privacy-note' }), controls, label, submit);
   preview.append(element('small', '카메라는 내 화면에만 표시됩니다.'));
+  const restart = restartButton(session);
   refreshControls();
   show(...(lastFeedback ? [element('p', '직전 답변 피드백 · ' + lastFeedback)] : []),
-    question, answers, preview, action('저장된 결과', () => load('history')));
+    question, answers, preview, interviewFooter(action('저장된 결과', () => load('history')), restart));
   releaseDevices = () => { releaseCamera(); releaseAudio(); };
   if (previousCamera) {
     camera = previousCamera;
@@ -249,7 +273,7 @@ function renderSession(session, previousCamera) {
   question.querySelector('h2').focus();
 }
 
-function resultPage(session) {
+function resultPage(session, isCurrent = true) {
   const { result } = session;
   const children = [element('h2', '면접 완료 · 5 / 5', { tabIndex: -1 }),
     element('p', date(session.created) + ' · ' + (session.profile.role || '직무 미지정')),
@@ -282,7 +306,8 @@ function resultPage(session) {
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     report('PDF 다운로드를 시작했습니다.');
-  }, true), action('새 면접 시작', () => load('start')), action('저장된 결과', () => load('history')));
+  }, true), interviewFooter(action('저장된 결과', () => load('history')),
+    isCurrent ? restartButton(session) : action('현재 면접으로 돌아가기', () => load())));
   show(...children);
   stage.querySelector('h2').focus();
 }
@@ -295,7 +320,7 @@ async function load(destination = 'start') {
     const data = await api();
     if (screen !== at) return;
     if (destination === 'history') return historyPage(data);
-    const session = data.active ?? await startInterview();
+    const session = data.active ?? (data.latest ? await api('/' + data.latest.id) : await startInterview());
     if (screen === at) renderSession(session);
   } catch (error) {
     if (screen !== at) return;

@@ -54,7 +54,8 @@ export function createInterviewHandler({ database, key, model, sttModel, fetchAI
   const active = db.prepare('SELECT * FROM interview_sessions WHERE owner = ? AND progress < 5');
   const find = db.prepare('SELECT * FROM interview_sessions WHERE owner = ? AND id = ?');
   const list = db.prepare('SELECT id, created, state FROM interview_sessions WHERE owner = ? AND progress = 5 ORDER BY created DESC');
-  const last = db.prepare('SELECT state FROM interview_sessions WHERE owner = ? ORDER BY created DESC LIMIT 1');
+  const last = db.prepare('SELECT * FROM interview_sessions WHERE owner = ? ORDER BY created DESC, rowid DESC LIMIT 1');
+  const discard = db.prepare('DELETE FROM interview_sessions WHERE owner = ? AND id = ? AND progress < 5');
   const insert = db.prepare('INSERT OR IGNORE INTO interview_sessions (id, owner, created, state) VALUES (?, ?, ?, ?)');
   const update = db.prepare('UPDATE interview_sessions SET progress = ?, state = ? WHERE owner = ? AND id = ? AND progress = ?');
   const running = new Map();
@@ -92,21 +93,41 @@ export function createInterviewHandler({ database, key, model, sttModel, fetchAI
         const history = list.all(owner).map(row => ({ id: row.id, created: row.created, role: JSON.parse(row.state).profile.role }));
         const previous = last.get(owner);
         const profile = previous ? JSON.parse(previous.state).profile : null;
-        return reply({ active: unpack(active.get(owner)), history, profile, mode: ai.mode });
+        return reply({ active: unpack(active.get(owner)), latest: history[0] ?? null, history, profile, mode: ai.mode });
       }
       if (!token) throw new RequestError(401, '면접부스를 새로 열어 주세요.');
       const owner = hash(token);
       if (req.method === 'POST' && req.headers['x-expo-interview'] !== '1') throw new RequestError(403, '면접부스에서 다시 시도해 주세요.');
       if (!path && req.method === 'POST') {
         const input = await readJson(req);
+        const restartId = input?.restartId;
+        if (restartId !== undefined && (typeof restartId !== 'string' || !sessionId.test(restartId))) {
+          throw new RequestError(400, '초기화할 면접을 확인해 주세요.');
+        }
         const profile = Object.fromEntries(Object.entries({ role: 100, level: 100, experience: 1200, competency: 160 })
           .map(([field, max]) => [field, typeof input?.[field] === 'string' ? input[field].trim().slice(0, max) : '']));
         return reply(await once(owner + ':start', async () => {
           const existing = active.get(owner);
-          if (existing) return unpack(existing);
+          if (!restartId && existing) return unpack(existing);
+          const checkCurrent = () => {
+            if (restartId && (active.get(owner) ?? last.get(owner))?.id !== restartId) {
+              throw new RequestError(409, '다른 화면에서 면접이 변경되었습니다. 새로고침해 현재 면접을 확인해 주세요.');
+            }
+          };
+          checkCurrent();
           const reference = await readFile(referencePath, 'utf8');
           const { question, topics } = await ai.first(profile, reference);
-          insert.run(randomUUID(), owner, new Date().toISOString(), JSON.stringify({ profile, topics, mode: ai.mode, turns: [{ question }] }));
+          const state = JSON.stringify({ profile, topics, mode: ai.mode, turns: [{ question }] });
+          db.exec('BEGIN IMMEDIATE');
+          try {
+            checkCurrent();
+            if (restartId) discard.run(owner, restartId);
+            insert.run(randomUUID(), owner, new Date().toISOString(), state);
+            db.exec('COMMIT');
+          } catch (error) {
+            db.exec('ROLLBACK');
+            throw error;
+          }
           return unpack(active.get(owner));
         }));
       }
@@ -132,6 +153,7 @@ export function createInterviewHandler({ database, key, model, sttModel, fetchAI
         if (!answer || answer.length > 4000) throw new RequestError(400, '답변을 1~4000자로 입력해 주세요.');
         await once(id + ':' + number, async () => {
           const latest = find.get(owner, id);
+          if (!latest) throw new RequestError(409, '이 면접은 초기화되었습니다. 새로고침해 현재 면접을 확인해 주세요.');
           if (latest.progress >= number) return;
           if (latest.progress + 1 !== number) throw new RequestError(409, '현재 문항부터 답변해 주세요.');
           const current = unpack(latest);
@@ -148,6 +170,7 @@ export function createInterviewHandler({ database, key, model, sttModel, fetchAI
           update.run(number, JSON.stringify(stored), owner, id, number - 1);
         });
         const saved = unpack(find.get(owner, id));
+        if (!saved) throw new RequestError(409, '이 면접은 초기화되었습니다. 새로고침해 현재 면접을 확인해 주세요.');
         if (saved.turns[number - 1]?.answer !== answer) {
           return reply({ ...saved, notice: '이 문항은 먼저 제출된 답변으로 저장되어 있습니다.' });
         }

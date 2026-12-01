@@ -16,6 +16,7 @@ button.primary { color: #fff; background: #172a43; }
 button:disabled { opacity: .55; cursor: default; }
 :focus-visible { outline: 3px solid #be4a03; outline-offset: 2px; }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.interview-footer { justify-content: flex-end; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #e8cbb2; }
 .question { text-align: center; margin: 1rem 0; padding: 1.3rem; border: 1px solid #e8cbb2; border-radius: .8rem; background: #fff1e4; }
 .preview { display: grid; justify-items: end; gap: .5rem; margin-top: .75rem; }
 .preview video { display: block; width: min(175px, 52vw); aspect-ratio: 4 / 3; object-fit: cover; border-radius: .65rem; background: #172a43; transform: scaleX(-1); }

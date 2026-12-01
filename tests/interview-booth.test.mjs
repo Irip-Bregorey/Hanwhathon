@@ -31,6 +31,7 @@ test('interview stores exactly five confirmed answers across retries and isolate
     const turns = input.turns;
     let output;
     if (!turns) {
+      if (input.profile.role === '실패 테스트') return new Response(null, { status: 502 });
       output = { question: input.profile.role + ' 직무에서 중요한 판단을 소개해 주세요.', topics: ['판단'] };
     } else {
       if (failAnswer) { failAnswer = false; return new Response(null, { status: 502 }); }
@@ -97,7 +98,28 @@ test('interview stores exactly five confirmed answers across retries and isolate
   assert.equal(calls.filter(call => call.turns?.length === 5).length, 1);
   const history = await (await request(owner)).json();
   assert.equal(history.active, null);
+  assert.equal(history.latest.id, first.id);
   assert.equal(history.profile.role, 'SW·데이터');
   assert.deepEqual(history.history.map(item => item.id), [first.id]);
   assert.deepEqual((await (await request(other)).json()).history, []);
+
+  const previous = await (await request(other, '/' + alternative.id + '/answer', {
+    number: 1, answer: '품질 검사 기준을 검토했습니다.',
+  })).json();
+  const oldId = alternative.id;
+  assert.equal(previous.turns.length, 2);
+  assert.equal((await request(owner, '', { restartId: oldId })).status, 409);
+  assert.equal((await request(other, '', { restartId: oldId, role: '실패 테스트' })).status, 502);
+  assert.deepEqual((await (await request(other)).json()).active, previous);
+  const restarted = await (await request(other, '', { restartId: oldId, role: '연구·설계' })).json();
+  assert.notEqual(restarted.id, oldId);
+  assert.equal(restarted.turns.length, 1);
+  assert.match(restarted.turns[0].question, /연구·설계/);
+  assert.equal((await request(other, '/' + oldId)).status, 404);
+  assert.equal((await request(other, '', { restartId: oldId })).status, 409);
+  assert.deepEqual((await (await request(other)).json()).active, restarted);
+
+  const afterCompletion = await (await request(owner, '', { restartId: first.id, role: '금융·투자' })).json();
+  assert.equal(afterCompletion.turns.length, 1);
+  assert.deepEqual((await (await request(owner, path)).json()), completed);
 });
