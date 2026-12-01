@@ -182,7 +182,7 @@ export function createBoothSpecialist({ floorId, booth, type, history, opener, o
         throw Error('Booth specialist unavailable');
       }
       if (typeof result.answer !== 'string' || !result.answer.trim()) throw Error('Empty answer');
-      const turn = { question, mode, answer: result.answer,
+      const turn = { question, mode, answer: result.answer, source: result.source,
         citations: result.citations ?? [], followups: result.followups ?? [] };
       state.turns.push(turn);
       log.append(element('p', question, { className: 'specialist-question' }));
@@ -224,7 +224,7 @@ export function createBoothSpecialist({ floorId, booth, type, history, opener, o
   showIntroduction();
   for (const turn of state.turns) {
     log.append(element('p', turn.question, { className: 'specialist-question' }));
-    addReply(turn.answer, turn.citations);
+    addReply(turn.source === 'local' ? '기본 부스 안내 · ' + turn.answer : turn.answer, turn.citations);
   }
   refreshChips();
   setControls();

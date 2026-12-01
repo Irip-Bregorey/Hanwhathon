@@ -29,7 +29,7 @@ export function createRobotGuideHandler({ enabled, key, model = 'gpt-4.1-mini', 
         if (size <= 16384) chunks.push(chunk);
       }
       if (size > 16384) return respond(413, {});
-      ({ question, mode, previousQuestion, type } = JSON.parse(Buffer.concat(chunks).toString('utf8')));
+      ({ question, mode, previousQuestion, previousAnswer, type } = JSON.parse(Buffer.concat(chunks).toString('utf8')));
     } catch {
       return respond(400, {});
     }
