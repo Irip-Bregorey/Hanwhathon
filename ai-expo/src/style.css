@@ -95,3 +95,23 @@ dialog::backdrop { background:#211d19a6 }
 .png-deck { display:grid; place-items:center; padding:0; border-left:0; min-height:5.5rem }
 .png-deck img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:contain; background:#292927 }
 .png-deck p { margin:0; padding:1rem; text-align:center }
+#hud .avatar-profile-button { pointer-events:auto; min-height:44px; background:var(--paper); color:#292927; }
+.avatar-profile-controls { position:relative; }
+#hud:has(#avatar-profile[open]) { z-index:4; }
+main:has(#avatar-profile[open]) .booth-welcome { visibility:hidden; }
+#avatar-profile { position:absolute; inset:calc(100% + .45rem) auto auto 0; pointer-events:auto; margin:0; width:min(19rem, calc(100vw - 2rem)); max-height:calc(100dvh - 14rem); padding:1rem; overflow:auto; z-index:4; }
+#avatar-profile[open] { display:grid; gap:.65rem; }
+#avatar-profile header { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+#avatar-profile h2, #avatar-profile p { margin:0; }
+#avatar-profile label { display:grid; grid-template-columns:7rem minmax(0, 1fr); align-items:center; gap:.5rem; }
+#avatar-profile .avatar-accessories { display:flex; gap:1rem; }
+#avatar-profile .avatar-accessories label { grid-template-columns:auto auto; min-height:44px; }
+#avatar-profile input[type="checkbox"] { width:1.15rem; height:1.15rem; accent-color:var(--orange); }
+#avatar-profile select, #avatar-profile button { min-height:44px; }
+#avatar-profile [role="status"]:empty { display:none; }
+@media(max-width:620px) and (min-height:451px) {
+  #avatar-profile { position:fixed; inset:auto auto max(.5rem, env(safe-area-inset-bottom)) .5rem; }
+}
+@media(max-height:450px) {
+  #avatar-profile { position:fixed; inset:1rem auto auto 1rem; max-height:calc(100dvh - 2rem); }
+}

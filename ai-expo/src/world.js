@@ -1,31 +1,34 @@
 import * as THREE from 'three';
 import { createGuideRobot } from './guide-robot.js';
 import { clearWalkPath, findWalkRoute } from './navigation.js';
-export function createAvatar(box, coat = '#397bc5') {
-  const avatar = new THREE.Group();
+import { AvatarVisual, presetAppearance } from './avatar.js';
+import { readAppearance } from './avatar-profile.js';
 
-
-  box(0, 0.96, 0, 0.56, 0.63, 0.38, coat, avatar);
-  box(0, 0.76, 0, 0.57, 0.085, 0.39, '#dceeff', avatar);
-  box(0, 1.42, -0.018, 0.35, 0.38, 0.32, '#e6b28a', avatar);
-  box(0, 1.61, -0.015, 0.39, 0.16, 0.36, '#33382e', avatar);
-  box(0, 1.48, 0.144, 0.37, 0.22, 0.08, '#33382e', avatar);
-  box(0, 1.02, 0.215, 0.3, 0.38, 0.12, '#243859', avatar);
+export function createAvatar(box, coat = '#ff6a13', preset = 'classic', appearance = presetAppearance(preset, coat)) {
+  const fallback = new THREE.Group();
+  box(0, 0.96, 0, 0.56, 0.63, 0.38, coat, fallback);
+  box(0, 0.76, 0, 0.57, 0.085, 0.39, '#dceeff', fallback);
+  box(0, 1.42, -0.018, 0.35, 0.38, 0.32, '#e6b28a', fallback);
+  box(0, 1.61, -0.015, 0.39, 0.16, 0.36, '#33382e', fallback);
+  box(0, 1.48, 0.144, 0.37, 0.22, 0.08, '#33382e', fallback);
+  box(0, 1.02, 0.215, 0.3, 0.38, 0.12, '#243859', fallback);
   const limbs = [];
   for (const sign of [-1, 1]) {
     const arm = new THREE.Group();
     arm.position.set(sign * 0.34, 1.22, 0);
-    avatar.add(arm);
+    fallback.add(arm);
     box(0, -0.22, 0, 0.17, 0.47, 0.23, coat, arm);
     box(0, -0.46, 0, 0.15, 0.13, 0.19, '#e6b28a', arm);
     const leg = new THREE.Group();
     leg.position.set(sign * 0.15, 0.69, 0);
-    avatar.add(leg);
+    fallback.add(leg);
     box(0, -0.29, 0, 0.21, 0.53, 0.26, '#555b51', leg);
     box(0, -0.61, -0.047, 0.23, 0.16, 0.35, '#353931', leg);
     limbs.push({ sign, arm, leg });
   }
 
+  const avatar = new AvatarVisual(fallback, limbs);
+  void avatar.setAppearance(appearance);
   return { avatar, limbs };
 }
 
@@ -49,7 +52,7 @@ export function createWorld(canvas, box, onPosition, onBoothApproach, onAdoption
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   const camera = new THREE.PerspectiveCamera(58, 1, 0.08, 70);
-  const { avatar, limbs } = createAvatar(box);
+  const { avatar, limbs } = createAvatar(box, undefined, undefined, readAppearance());
   scene.add(avatar);
   let room;
   let companion;
@@ -429,11 +432,13 @@ export function createWorld(canvas, box, onPosition, onBoothApproach, onAdoption
       reducedMotion: Boolean(motionPreference?.matches) });
     updateCamera();
     room.view?.(camera, avatar.position, active && (room.admission?.allowsInteraction(room.elevator) ?? true));
+    avatar.idle(now, !route.length && stride < .01 && !motionPreference?.matches);
     renderer.render(scene, camera);
     if (active) onPosition(avatar.position, route.length > 0);
   });
 
   return {
+    setAvatarAppearance: config => avatar.setAppearance(config),
     approachExhibit(booth) {
       leaveAudienceSeat();
       approachBooth(booth);

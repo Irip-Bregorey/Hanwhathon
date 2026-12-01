@@ -1,14 +1,15 @@
 import * as THREE from 'three';
 import { createAvatar } from './world.js';
+import { avatarPresets } from './avatar.js';
 import { box } from './floors/room.js';
 import { findWalkRoute } from './navigation.js';
 
 const outfits = [
-  { kind: 'suit', coat: '#263b56', trousers: '#263344', skin: '#dba47c', hair: '#292621' },
-  { kind: 'casual', coat: '#c67c51', trousers: '#365476', skin: '#edc5a5', hair: '#563c2b' },
-  { kind: 'casual', coat: '#6d9385', trousers: '#454b58', skin: '#a46c49', hair: '#272323' },
-  { kind: 'suit', coat: '#56505c', trousers: '#45404a', skin: '#f0c9a9', hair: '#332d2c' },
-  { kind: 'casual', coat: '#d9bd83', trousers: '#3c5976', skin: '#c68a66', hair: '#45312a' },
+  { kind: 'suit', coat: '#263b56' },
+  { kind: 'casual', coat: '#c67c51' },
+  { kind: 'casual', coat: '#6d9385' },
+  { kind: 'suit', coat: '#56505c' },
+  { kind: 'casual', coat: '#d9bd83' },
 ];
 export const visitorCount = 12;
 export const lobbyVisitorCount = 30;
@@ -25,31 +26,8 @@ export function npcCanMove(room, x, z, radius = .3) {
 }
 
 function character(style, index) {
-  const { avatar, limbs } = createAvatar(box, style.coat);
-  // Replace only this visitor's materials. The shared primitive material cache
-  // also belongs to the player, staff and exhibits and must not be recolored.
-  const recolor = (mesh, color) => { mesh.material = mesh.material.clone(); mesh.material.color.set(color); };
-  for (const mesh of avatar.children.filter(child => child.isMesh)) {
-    if (mesh.position.y > 1.53 || mesh.position.z > .1 && mesh.position.y > 1.35) recolor(mesh, style.hair);
-    else if (mesh.position.y > 1.3) recolor(mesh, style.skin);
-    if (mesh.position.z > .2) mesh.visible = style.kind === 'casual';
-  }
-  for (const { leg, arm } of limbs) {
-    recolor(leg.children[0], style.trousers);
-    recolor(arm.children[1], style.skin);
-  }
-  if (style.kind === 'suit') {
-    box(0, 1.09, -.199, .2, .31, .025, '#f7f2eb', avatar);
-    box(0, 1.06, -.216, .055, .23, .015, index === 0 ? '#bd7351' : '#587e9b', avatar);
-    for (const side of [-1, 1]) {
-      const lapel = box(side * .125, 1.13, -.217, .07, .27, .018, style.coat, avatar);
-      lapel.rotation.z = side * .28;
-    }
-  } else {
-    box(0, 1.16, -.2, .22, .035, .018, '#f3e9da', avatar);
-  }
-  avatar.scale.setScalar([.98, .94, 1.03, .96, 1][index % 5]);
-  return { avatar, limbs };
+  const presets = Object.keys(avatarPresets);
+  return createAvatar(box, style.coat, presets[index % presets.length]);
 }
 
 function visitorChair() {

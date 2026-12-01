@@ -31,7 +31,12 @@ export function decorateRobotAdoption(group, block) {
   const prompt = sign(group, '동행 로봇을 만나 보시겠어요?', 10.65, 2.11, -6.48, 2.55, .48,
     '#ff6a13', '#fff3e6', '#172a43');
   const meshes = [prompt];
-  avatar.traverse(object => { if (object.isMesh) meshes.push(object); });
+  function updateAvatarTargets() {
+    meshes.length = 1;
+    avatar.traverseVisible(object => { if (object.isMesh) meshes.push(object); });
+  }
+  updateAvatarTargets();
+  avatar.addEventListener('appearancechange', updateAvatarTargets);
 
   Object.values(robotCharacters).forEach((character, index) => {
     const model = createRobotModel(character);
