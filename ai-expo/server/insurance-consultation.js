@@ -107,7 +107,7 @@ export function createInsuranceConsultationHandler({ key, model, allowSample = f
       const response = await fetchAI(responsesEndpoint(), {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(25000)]),
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(55000)]),
         body: JSON.stringify({
           model, store: false, max_output_tokens: 3600, text: { format: outputFormat(evidence) },
           instructions: consultationInstructions,
@@ -127,7 +127,8 @@ export function createInsuranceConsultationHandler({ key, model, allowSample = f
         .filter(part => part.type === 'output_text').map(part => part.text).join('');
       const decks = validateDecks(JSON.parse(output || ''), evidence, company);
       if (!controller.signal.aborted) sendJson(res, 200, { decks });
-    } catch {
+    } catch (error) {
+      console.error('Consultation generation failed', error.name);
       if (!controller.signal.aborted) sendJson(res, 502, { code: 'generation-failed' });
     } finally {
       res.off('close', abort);
