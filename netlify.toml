@@ -1,7 +1,12 @@
 [build]
   base = "ai-expo"
-  command = "npm run build"
+  command = "npm run build && node scripts/build-netlify-catalog.mjs"
   publish = "dist"
 
 [build.environment]
   NODE_VERSION = "24"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  included_files = ["content/**"]
