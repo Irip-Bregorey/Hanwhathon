@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 1,
+  "revision": "2026-12-01.1",
+  "booth": {
+    "floorId": "5f",
+    "boothId": "hanwha-vision",
+    "company": "한화비전"
+  },
+  "topics": {
+    "company": "회사 소개",
+    "business": "사업 분야",
+    "roles": "직무와 실제 업무",
+    "employee_voice": "현업의 목소리",
+    "skills": "업무 역량",
+    "trends": "직무 관련 트렌드"
+  },
+  "roles": {
+    "embedded": {
+      "label": "카메라 임베디드·영상 개발",
+      "aliases": [
+        "펌웨어",
+        "BSP",
+        "AF",
+        "영상 처리"
+      ]
+    },
+    "analytics": {
+      "label": "영상 AI 개발",
+      "aliases": [
+        "컴퓨터 비전",
+        "엣지 AI",
+        "객체 탐지"
+      ]
+    },
+    "solutions": {
+      "label": "영상솔루션 설계·기술지원",
+      "aliases": [
+        "VMS",
+        "기술지원",
+        "솔루션 엔지니어"
+      ]
+    }
+  },
+  "businesses": {
+    "camera": "네트워크 카메라",
+    "vms": "영상관리 시스템",
+    "edge": "엣지 AI·영상 분석"
+  },
+  "sources": [
+    {
+      "id": "group",
+      "publisher": "한화그룹",
+      "title": "한화비전 소개",
+      "url": "https://www.hanwha.com/companies/hanwha-vision.do",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "cameras",
+      "publisher": "한화비전",
+      "title": "네트워크 카메라 목록",
+      "url": "https://www.hanwhavision.com/ko/products/network-camera",
+      "type": "product",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "retail",
+      "publisher": "한화비전",
+      "title": "AI 기반 스마트솔루션",
+      "url": "https://www.hanwhavision.com/ko/company/about-us/vision-intelligence/ai-based-smart-solution",
+      "type": "product",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "service",
+      "publisher": "한화비전",
+      "title": "보증 및 수리",
+      "url": "https://www.hanwhavision.com/ko/support/warranty-repair",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "learning",
+      "publisher": "한화비전",
+      "title": "Learning Center 교육과정표",
+      "url": "https://upload.hanwhavision.com/hanwha-global/wp-content/uploads/2025/11/Learning-center-course-map-Document-asset-1.pdf",
+      "type": "catalog",
+      "published": "2025-11",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "report",
+      "publisher": "한화비전",
+      "title": "2025 지속가능경영보고서",
+      "url": "https://www.hanwha.co.kr/assets/data/philosophy/2025-Hanwha-Vision-Sustainability_Report-KOREAN.pdf#page=43",
+      "type": "company_report",
+      "published": "2025",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "interview",
+      "publisher": "한화비전",
+      "title": "영상보안 혁신을 꿈꾸는 차세대 설계자들",
+      "url": "https://www.hanwhavision.com/ko/news-events/article/1607633",
+      "type": "company_interview",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "edge",
+      "publisher": "한화비전",
+      "title": "Edge AI 카메라 백서",
+      "url": "https://upload.hanwhavision.com/hanwha-global/wp-content/uploads/2025/11/White-Paper_%ED%95%9C%ED%99%94%EB%B9%84%EC%A0%84-Edge-AI-%EC%B9%B4%EB%A9%94%EB%9D%BC.pdf#page=6",
+      "type": "company_report",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "music",
+      "publisher": "한화비전",
+      "title": "2026 케이스 스터디 영문 요약집",
+      "url": "https://upload.hanwhavision.com/hanwha-global/wp-content/uploads/2026/01/Hanwha-Vision-Case-Study-Summary-Book-20260107.pdf#page=63",
+      "type": "case_study",
+      "published": "2026",
+      "checkedOn": "2026-12-01"
+    }
+  ],
+  "cards": [
+    {
+      "id": "portfolio",
+      "topics": [
+        "company",
+        "business"
+      ],
+      "roleIds": [
+        "solutions"
+      ],
+      "businessIds": [
+        "camera",
+        "vms"
+      ],
+      "scope": "company_fact",
+      "sourceId": "group",
+      "locator": "Our expertise / Video surveillance",
+      "question": "한화비전의 영상보안 제품군에는 무엇이 있나요?",
+      "fact": "한화그룹은 한화비전의 영상보안 제품으로 카메라, 저장 장치와 영상관리 소프트웨어를 소개한다."
+    },
+    {
+      "id": "camera-form",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "solutions"
+      ],
+      "businessIds": [
+        "camera"
+      ],
+      "scope": "company_fact",
+      "sourceId": "cameras",
+      "locator": "네트워크 카메라 / Camera Type",
+      "question": "카메라를 어떤 형태별로 비교할 수 있나요?",
+      "fact": "공식 카탈로그에는 돔형, 어안형, PTZ 등 카메라 유형 필터가 있다."
+    },
+    {
+      "id": "retail-queue",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "analytics"
+      ],
+      "businessIds": [
+        "edge"
+      ],
+      "scope": "company_fact",
+      "sourceId": "retail",
+      "locator": "스마트솔루션 활용안 / 리테일 / 인사이트",
+      "question": "매장에서 카메라 분석으로 어떤 운영 문제를 살펴볼 수 있나요?",
+      "fact": "한화비전은 리테일 영상 분석의 활용안으로 계산대 대기열 관리를 제시한다."
+    },
+    {
+      "id": "repair-hand-off",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "solutions"
+      ],
+      "businessIds": [
+        "camera"
+      ],
+      "scope": "company_fact",
+      "sourceId": "service",
+      "locator": "필수 안내 사항",
+      "question": "영상보안 장비 기술 상담 전에 무엇을 준비하나요?",
+      "fact": "한화비전 고객지원 안내는 기술 상담 시 제품명을 미리 알려 달라고 권장한다."
+    },
+    {
+      "id": "network-learning",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "solutions"
+      ],
+      "businessIds": [
+        "camera",
+        "vms"
+      ],
+      "scope": "company_fact",
+      "sourceId": "learning",
+      "locator": "2쪽 / 한국어 교육과정 안내",
+      "question": "영상보안 기술을 공부할 때 어떤 네트워크 교육이 있나요?",
+      "fact": "한화비전 러닝센터 과정표에는 네트워크 기본과정이 있다."
+    },
+    {
+      "id": "development-screen",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "embedded",
+        "analytics"
+      ],
+      "businessIds": [
+        "camera",
+        "edge"
+      ],
+      "scope": "historical_recruitment",
+      "sourceId": "report",
+      "locator": "p.42 / 인재 채용 주요 활동 / 직무 역량 중심의 인재 채용",
+      "question": "2025년 보고서에서 SW 개발 역량은 어떤 방식으로 평가했나요?",
+      "fact": "2025년 지속가능경영보고서에는 소프트웨어 분야 기본 개발 역량을 확인하는 코딩테스트가 기록돼 있다."
+    },
+    {
+      "id": "autofocus-tuning",
+      "topics": [
+        "employee_voice",
+        "roles"
+      ],
+      "roleIds": [
+        "embedded"
+      ],
+      "businessIds": [
+        "camera"
+      ],
+      "scope": "company_fact",
+      "sourceId": "interview",
+      "locator": "본문 / AF(Auto Focus) 기능 담당자의 야간 튜닝 발언",
+      "question": "공개 인터뷰의 자동초점 담당자는 현장 데이터를 어떻게 쓰나요?",
+      "fact": "자동초점 기능 담당자는 야간 튜닝 시 현장 테스트 카메라 영상에서 데이터를 얻어 설정값을 조정한다고 설명했다."
+    },
+    {
+      "id": "edge-training",
+      "topics": [
+        "trends",
+        "skills"
+      ],
+      "roleIds": [
+        "analytics"
+      ],
+      "businessIds": [
+        "edge"
+      ],
+      "scope": "company_fact",
+      "sourceId": "edge",
+      "locator": "PDF 6쪽 / 1단계 CCTV 특화 데이터베이스 구축",
+      "question": "엣지 AI 카메라는 실사용 조건을 학습 데이터에 어떻게 반영하나요?",
+      "fact": "한화비전 백서는 실사용 조건에 가까운 학습 데이터를 선별할 때 고객 의견을 분석한다고 설명한다."
+    },
+    {
+      "id": "music-center",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "solutions"
+      ],
+      "businessIds": [
+        "camera",
+        "edge"
+      ],
+      "scope": "company_fact",
+      "sourceId": "music",
+      "locator": "p.63 / Music City Center / Solution",
+      "question": "미국 뮤직 시티 센터는 어떤 영상보안 시스템을 도입했나요?",
+      "fact": "뮤직 시티 센터는 한화비전 및 Convergint Technologies와 여러 카메라 모델과 AI 분석을 결합한 영상보안 시스템을 구축했다."
+    }
+  ],
+  "exercises": [
+    {
+      "roleId": "solutions",
+      "businessId": "camera",
+      "level": "beginner",
+      "brief": "가상 전시장의 입구·복도·넓은 홀에 필요한 시야를 그림으로 표시하고 공개 카탈로그에서 고른 카메라 유형과 선택 이유를 한 장에 작성한다."
+    },
+    {
+      "roleId": "analytics",
+      "businessId": "edge",
+      "level": "experienced",
+      "brief": "가상의 역광·저조도 데이터를 어떻게 나눌지 정하고 케이스별 누락 탐지와 오탐을 기록할 평가표를 만든다."
+    },
+    {
+      "roleId": "embedded",
+      "businessId": "camera",
+      "level": "experienced",
+      "brief": "가상 실내·야간 자동초점 시험에서 촬영 거리와 조명을 바꾼 뒤 초점 확인 절차와 기대 결과를 테스트 명세로 정리한다."
+    }
+  ]
+}

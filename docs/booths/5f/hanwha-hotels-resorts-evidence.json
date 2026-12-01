@@ -1,0 +1,350 @@
+{
+  "schemaVersion": 1,
+  "revision": "2026-12-01.1",
+  "booth": {
+    "floorId": "5f",
+    "boothId": "hanwha-hotels-resorts",
+    "company": "한화호텔&리조트"
+  },
+  "topics": {
+    "company": "회사 소개",
+    "business": "사업 분야",
+    "roles": "직무와 실제 업무",
+    "employee_voice": "현업의 목소리",
+    "skills": "업무 역량",
+    "trends": "직무 관련 트렌드"
+  },
+  "roles": {
+    "front": {
+      "label": "프런트·객실 운영",
+      "aliases": [
+        "프론트",
+        "체크인",
+        "호텔 객실",
+        "고객 응대"
+      ]
+    },
+    "facility": {
+      "label": "시설·코스 운영",
+      "aliases": [
+        "설비관리",
+        "골프 코스",
+        "스프링클러",
+        "시설관리"
+      ]
+    },
+    "planning": {
+      "label": "고객경험·서비스 기획",
+      "aliases": [
+        "CX",
+        "리조트 운영",
+        "디지털 서비스"
+      ]
+    }
+  },
+  "businesses": {
+    "resort": "리조트·레저",
+    "hotel": "호텔 운영",
+    "estate": "에스테이트·시설관리"
+  },
+  "sources": [
+    {
+      "id": "group",
+      "publisher": "한화그룹",
+      "title": "한화호텔앤드리조트 소개",
+      "url": "https://www.hanwha.com/companies/hanwha-hotels-resorts.do",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "history",
+      "publisher": "한화호텔앤드리조트",
+      "title": "회사 연혁",
+      "url": "https://www.hwrc.co.kr/hwrc/about/history.do",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "resorts",
+      "publisher": "한화호텔앤드리조트",
+      "title": "리조트 사업 소개",
+      "url": "https://www.hwrc.co.kr/hwrc/business/resort.do",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "estate",
+      "publisher": "한화호텔앤드리조트",
+      "title": "부동산/건축·에너지 사업 소개",
+      "url": "https://www.hwrc.co.kr/hwrc/business/estate.do",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "leports",
+      "publisher": "한화리조트",
+      "title": "레포츠 혜택 안내",
+      "url": "https://www.hanwharesort.co.kr/irsweb/resort3/service/leports.do",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "jeju",
+      "publisher": "한화호텔앤드리조트",
+      "title": "제주 프런트·코스관리 모집 공고",
+      "url": "https://www.hwrc.co.kr/hwrc/recruit/recruit_view.do?empy_seq=3555&pg=6",
+      "type": "recruitment",
+      "published": "2025-02-14",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "profile",
+      "publisher": "한화그룹",
+      "title": "한화 프로파일 / Business Highlights",
+      "url": "https://www.hanwha.com/upload/newsroom/media-library/contents/20260112/1768196841721.pdf#page=30",
+      "type": "company_report",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "hotels",
+      "publisher": "한화호텔앤드리조트",
+      "title": "호텔 사업 소개",
+      "url": "https://www.hwrc.co.kr/hwrc/business/hotel.do",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "interview",
+      "publisher": "잡코리아",
+      "title": "한화호텔앤드리조트 직무인터뷰 / 매일이 새로운 호텔의 세계",
+      "url": "https://www.jobkorea.co.kr/Company/1395862/Interview/View?ItvNo=20187",
+      "type": "public_interview",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "kto",
+      "publisher": "한국관광공사",
+      "title": "KTO 포커스 6호 트래블테크",
+      "url": "https://datalab.visitkorea.or.kr/site/portal/ex/bbs/View.do?bcIdx=14574&cbIdx=1129",
+      "type": "public_institution",
+      "published": "2020-04-08",
+      "checkedOn": "2026-12-01"
+    }
+  ],
+  "cards": [
+    {
+      "id": "business-pillars",
+      "topics": [
+        "company",
+        "business"
+      ],
+      "roleIds": [
+        "planning"
+      ],
+      "businessIds": [
+        "resort",
+        "hotel",
+        "estate"
+      ],
+      "scope": "company_fact",
+      "sourceId": "group",
+      "locator": "Our expertise",
+      "question": "회사의 사업 부문은 어떻게 나뉘나요?",
+      "fact": "한화그룹은 회사의 사업 축을 리조트·호텔·레저와 종합 부동산 서비스로 소개한다."
+    },
+    {
+      "id": "yangyang-opening",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "planning"
+      ],
+      "businessIds": [
+        "hotel"
+      ],
+      "scope": "company_fact",
+      "sourceId": "history",
+      "locator": "연혁 / 2021년 7월",
+      "question": "양양의 라이프스타일 숙박 사례는 언제 문을 열었나요?",
+      "fact": "회사 연혁에 따르면 브리드호텔 양양은 2021년 7월에 개장했다."
+    },
+    {
+      "id": "geoje-facilities",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "planning"
+      ],
+      "businessIds": [
+        "resort"
+      ],
+      "scope": "company_fact",
+      "sourceId": "resorts",
+      "locator": "리조트 소개 / 거제 / 주요시설",
+      "question": "거제 리조트의 공개 시설에는 어떤 가족 체험 공간이 있나요?",
+      "fact": "회사 리조트 안내는 거제 사업장의 주요 시설로 뽀로로 키즈카페를 소개한다."
+    },
+    {
+      "id": "patrol-platform",
+      "topics": [
+        "business",
+        "skills"
+      ],
+      "roleIds": [
+        "facility"
+      ],
+      "businessIds": [
+        "estate"
+      ],
+      "scope": "company_fact",
+      "sourceId": "estate",
+      "locator": "자산/시설 관리 사업",
+      "question": "시설관리에 어떤 디지털 서비스가 쓰이나요?",
+      "fact": "회사 에스테이트 부문은 자체 개발한 스마트 시설관리 플랫폼을 통해 순찰 서비스를 제안한다."
+    },
+    {
+      "id": "waterpark",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "planning"
+      ],
+      "businessIds": [
+        "resort"
+      ],
+      "scope": "company_fact",
+      "sourceId": "leports",
+      "locator": "리조트&테마파크 / 테마파크",
+      "question": "숙박 이외에 리조트가 안내하는 테마파크 사례가 있나요?",
+      "fact": "한화리조트 공식 안내의 테마파크 메뉴에는 설악 워터피아가 있다."
+    },
+    {
+      "id": "front-duty",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "front"
+      ],
+      "businessIds": [
+        "resort"
+      ],
+      "scope": "historical_recruitment",
+      "sourceId": "jeju",
+      "locator": "직무 / 담당 업무 / 콘도프런트",
+      "question": "제주 리조트의 과거 공고에는 어떤 프런트 업무가 나왔나요?",
+      "fact": "2025년 2월 제주사업본부 공고는 콘도 프런트 업무에 체크인과 체크아웃을 명시했다."
+    },
+    {
+      "id": "course-maintenance",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "facility"
+      ],
+      "businessIds": [
+        "resort"
+      ],
+      "scope": "historical_recruitment",
+      "sourceId": "jeju",
+      "locator": "직무 / 담당 업무 / 코스관리 장비·정비",
+      "question": "골프장 코스관리의 장비 정비 업무 사례는 무엇인가요?",
+      "fact": "2025년 2월 제주사업본부 공고는 코스관리 장비 담당의 업무에 스프링클러 수리를 포함했다."
+    },
+    {
+      "id": "autograph",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "planning"
+      ],
+      "businessIds": [
+        "hotel"
+      ],
+      "scope": "company_fact",
+      "sourceId": "profile",
+      "locator": "p.30 / Business Highlights / Retail & Services",
+      "question": "더 플라자가 참여하는 호텔 브랜드 컬렉션은 무엇인가요?",
+      "fact": "한화그룹 프로파일은 더 플라자가 메리어트의 오토그래프 컬렉션에 합류했다고 소개한다."
+    },
+    {
+      "id": "plaza-hotel",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "front"
+      ],
+      "businessIds": [
+        "hotel"
+      ],
+      "scope": "company_fact",
+      "sourceId": "hotels",
+      "locator": "호텔 사업 / 더 플라자",
+      "question": "회사의 도심 호텔 사례에는 무엇이 있나요?",
+      "fact": "한화호텔앤드리조트 공식 호텔 사업 안내는 서울의 더 플라자를 소개한다."
+    },
+    {
+      "id": "handover",
+      "topics": [
+        "employee_voice",
+        "roles"
+      ],
+      "roleIds": [
+        "front"
+      ],
+      "businessIds": [
+        "hotel"
+      ],
+      "scope": "company_fact",
+      "sourceId": "interview",
+      "locator": "하루 일과는 어떻게 진행되나요? / 야간 업무",
+      "question": "더 플라자 프런트 인터뷰에 나온 업무 결과물은 무엇인가요?",
+      "fact": "공개 인터뷰의 더 플라자 프런트 담당자는 야간 근무 때 다음 근무자에게 전달할 특이사항 보고서를 작성한다고 설명했다."
+    },
+    {
+      "id": "smart-tourism",
+      "topics": [
+        "trends"
+      ],
+      "roleIds": [
+        "planning"
+      ],
+      "businessIds": [
+        "resort",
+        "hotel"
+      ],
+      "scope": "industry_update",
+      "sourceId": "kto",
+      "locator": "스마트관광 5대 요소 / 스마트 편의",
+      "question": "관광 서비스 디지털화에서 스마트 편의는 무엇을 지원하나요?",
+      "fact": "한국관광공사의 2020년 시범사업 자료는 스마트 편의 사례로 관광객의 체험 정보 조회와 예약·결제 지원을 제시했다."
+    }
+  ],
+  "exercises": [
+    {
+      "roleId": "front",
+      "businessId": "hotel",
+      "level": "beginner",
+      "brief": "가상의 객실 준비 지연 사례를 읽고 고객 안내문과 다음 교대조가 확인할 인수인계 메모를 작성한다."
+    },
+    {
+      "roleId": "facility",
+      "businessId": "estate",
+      "level": "experienced",
+      "brief": "가상 복합시설의 세 구역을 정하고 점검 항목, 이상 기록, 후속 조치 담당을 담은 순찰 체크리스트를 작성한다."
+    },
+    {
+      "roleId": "planning",
+      "businessId": "resort",
+      "level": "experienced",
+      "brief": "공개된 리조트 시설 안내 하나를 골라 예약 전, 도착, 시설 이용 단계의 고객 질문을 정리하고 안내 화면 개선안 한 장을 만든다."
+    }
+  ]
+}
