@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 1,
+  "revision": "2026-12-01.1",
+  "booth": {
+    "floorId": "5f",
+    "boothId": "hanwha-robotics",
+    "company": "한화로보틱스"
+  },
+  "topics": {
+    "company": "회사 소개",
+    "business": "사업 분야",
+    "roles": "직무와 실제 업무",
+    "employee_voice": "현업의 목소리",
+    "skills": "업무 역량",
+    "trends": "직무 관련 트렌드"
+  },
+  "roles": {
+    "mechanical": {
+      "label": "로봇 기구 개발",
+      "aliases": [
+        "기계설계",
+        "로봇개발"
+      ]
+    },
+    "software": {
+      "label": "로봇 SW·품질",
+      "aliases": [
+        "SQA",
+        "소프트웨어 검증",
+        "이동로봇 SW"
+      ]
+    },
+    "integration": {
+      "label": "자동화 시스템 통합",
+      "aliases": [
+        "SI",
+        "공정 설계",
+        "머신텐딩"
+      ]
+    }
+  },
+  "businesses": {
+    "cobot": "협동로봇 HCR",
+    "mobile": "이동식 협동로봇",
+    "automation": "공정 자동화 솔루션"
+  },
+  "sources": [
+    {
+      "id": "group",
+      "publisher": "한화그룹",
+      "title": "한화로보틱스 소개",
+      "url": "https://www.hanwha.com/companies/hanwha-robotics.do",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "hcr",
+      "publisher": "한화로보틱스",
+      "title": "협동로봇 제품군",
+      "url": "https://hanwharobotics.com/kr/product/cobot?menuSeq=2",
+      "type": "product",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "hcr5",
+      "publisher": "한화로보틱스",
+      "title": "HCR-5A 제품 사양",
+      "url": "https://www.hanwharobotics.com/kr/product/view?menuSeq=2&prdtSeq=76",
+      "type": "product",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "mobile",
+      "publisher": "한화로보틱스",
+      "title": "이동식 협동로봇 제품 소개",
+      "url": "https://hanwharobotics.com/kr/product/view?menuSeq=3&prdtSeq=91",
+      "type": "product",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "mafe",
+      "publisher": "한화로보틱스",
+      "title": "EXPO MAFE 전시 보도자료",
+      "url": "https://hanwharobotics.com/kr/newsroom/board_view?bbsSeq=73&bbsTypeSeq=4&menuSeq=27",
+      "type": "company_news",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "tools",
+      "publisher": "한화로보틱스",
+      "title": "H 파트너스 도구 목록",
+      "url": "https://hanwharobotics.com/kr/partners/effector?menuSeq=8",
+      "type": "product",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "training",
+      "publisher": "한화로보틱스",
+      "title": "로봇 제품 및 교육 안내",
+      "url": "https://hanwharobotics.com/kr/index",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "wia",
+      "publisher": "한화로보틱스",
+      "title": "위아공작기계 협동로봇 자동화 MOU",
+      "url": "https://hanwharobotics.com/kr/newsroom/board_view?bbsSeq=90&bbsTypeSeq=4&menuSeq=27",
+      "type": "company_news",
+      "published": "2025-09",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "sejong",
+      "publisher": "세종대학교",
+      "title": "한화로보틱스 추천채용 안내",
+      "url": "https://www.sejong.ac.kr/kor/intro/notice6.do?articleNo=809921&mode=view",
+      "type": "public_institution",
+      "published": "2024",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "ifr",
+      "publisher": "국제로봇연맹",
+      "title": "President’s Report 3/2026",
+      "url": "https://ifr.org/news/presidents-report-by-jane-heffner-3-2026/1st",
+      "type": "industry_report",
+      "published": "2026",
+      "checkedOn": "2026-12-01"
+    }
+  ],
+  "cards": [
+    {
+      "id": "hcr-line",
+      "topics": [
+        "company",
+        "business"
+      ],
+      "roleIds": [
+        "mechanical"
+      ],
+      "businessIds": [
+        "cobot"
+      ],
+      "scope": "company_fact",
+      "sourceId": "group",
+      "locator": "Our expertise / Collaborative robots",
+      "question": "대표 로봇 제품군은 무엇인가요?",
+      "fact": "한화로보틱스는 HCR 협동로봇 제품군을 공급한다."
+    },
+    {
+      "id": "vision-correction",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "integration"
+      ],
+      "businessIds": [
+        "cobot"
+      ],
+      "scope": "company_fact",
+      "sourceId": "hcr",
+      "locator": "3D 비전 / 위치 보정",
+      "question": "협동로봇의 위치를 어떻게 보정하나요?",
+      "fact": "협동로봇 제품군 안내는 3D 비전을 이용한 위치 보정을 소개한다."
+    },
+    {
+      "id": "payload",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "mechanical"
+      ],
+      "businessIds": [
+        "cobot"
+      ],
+      "scope": "company_fact",
+      "sourceId": "hcr5",
+      "locator": "HCR-5A / 제품 사양 / 가반하중",
+      "question": "HCR-5A의 가반하중은 얼마인가요?",
+      "fact": "HCR-5A의 공개 사양상 가반하중은 5kg이다."
+    },
+    {
+      "id": "mobile-platform",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "mechanical",
+        "software"
+      ],
+      "businessIds": [
+        "mobile"
+      ],
+      "scope": "company_fact",
+      "sourceId": "mobile",
+      "locator": "제품 소개 / 이동식 협동로봇",
+      "question": "이동식 협동로봇은 무엇을 결합하나요?",
+      "fact": "이동식 협동로봇 제품은 이동 플랫폼과 협동로봇 팔을 결합한다."
+    },
+    {
+      "id": "mafe-demo",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "integration"
+      ],
+      "businessIds": [
+        "automation"
+      ],
+      "scope": "company_fact",
+      "sourceId": "mafe",
+      "locator": "EXPO MAFE 현장 / 머신텐딩 시연",
+      "question": "머신텐딩의 공개 시연 사례가 있나요?",
+      "fact": "한화로보틱스는 EXPO MAFE에서 기계에 작업물을 넣고 빼는 머신텐딩을 선보였다."
+    },
+    {
+      "id": "partner-tools",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "integration"
+      ],
+      "businessIds": [
+        "cobot"
+      ],
+      "scope": "company_fact",
+      "sourceId": "tools",
+      "locator": "H 파트너스 / End Effector 제품 분류",
+      "question": "로봇이 물체를 집는 도구는 어디서 비교하나요?",
+      "fact": "한화로보틱스 H 파트너스 카탈로그에는 물체를 집는 그리퍼 제품이 있다."
+    },
+    {
+      "id": "robot-training",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "integration"
+      ],
+      "businessIds": [
+        "cobot"
+      ],
+      "scope": "company_fact",
+      "sourceId": "training",
+      "locator": "파트너 및 교육 / 로봇 교육",
+      "question": "로봇 운용을 어디서 배울 수 있나요?",
+      "fact": "한화로보틱스는 수준별 로봇 교육을 안내한다."
+    },
+    {
+      "id": "wia-mou",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "integration"
+      ],
+      "businessIds": [
+        "automation"
+      ],
+      "scope": "company_fact",
+      "sourceId": "wia",
+      "locator": "본문 / 전략적 협력 양해각서",
+      "question": "공작기계와 협동로봇을 결합한 협력 사례가 있나요?",
+      "fact": "한화로보틱스와 위아공작기계는 협동로봇 자동화 솔루션 개발을 위한 양해각서를 체결했다."
+    },
+    {
+      "id": "wia-voice",
+      "topics": [
+        "employee_voice"
+      ],
+      "roleIds": [
+        "integration"
+      ],
+      "businessIds": [
+        "automation"
+      ],
+      "scope": "company_fact",
+      "sourceId": "wia",
+      "locator": "본문 마지막 / 한화로보틱스 관계자 발언",
+      "question": "공작기계 협업에 대해 회사 관계자는 무엇을 기대했나요?",
+      "fact": "보도자료의 한화로보틱스 관계자는 협동로봇과 공작기계의 결합이 제조 자동화를 앞당길 것으로 기대한다고 밝혔다."
+    },
+    {
+      "id": "recruit-sqa",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "software"
+      ],
+      "businessIds": [
+        "cobot"
+      ],
+      "scope": "historical_recruitment",
+      "sourceId": "sejong",
+      "locator": "◆ 세종대 추천채용 직무 / SW개발팀",
+      "question": "과거 SW 직무 채용에서는 어떤 분야를 모집했나요?",
+      "fact": "2024년 세종대 추천채용 안내에 한화로보틱스 SW개발팀 SQA 파트가 포함됐다."
+    },
+    {
+      "id": "cobot-share",
+      "topics": [
+        "trends"
+      ],
+      "roleIds": [
+        "integration"
+      ],
+      "businessIds": [
+        "cobot"
+      ],
+      "scope": "industry_update",
+      "sourceId": "ifr",
+      "locator": "본문 / New collaborative robot installations",
+      "question": "세계 산업용 로봇 신규 설치에서 협동로봇 비중은 얼마였나요?",
+      "fact": "국제로봇연맹은 2025년 세계 산업용 로봇 신규 설치 중 협동로봇 비중을 11%로 집계했다."
+    }
+  ],
+  "exercises": [
+    {
+      "roleId": "mechanical",
+      "businessId": "cobot",
+      "level": "beginner",
+      "brief": "가상 이송 공정의 물체와 그리퍼 무게를 합산해 HCR-5A 공개 사양과 대조하고, 가반하중과 설치 공간의 추가 확인 항목을 비교표로 만든다."
+    },
+    {
+      "roleId": "software",
+      "businessId": "mobile",
+      "level": "experienced",
+      "brief": "가상 이동로봇의 정차 오차와 상자 집기 실패 상황을 입력값, 예상 동작, 재현 단계로 구분한 QA 테스트 표를 만든다."
+    },
+    {
+      "roleId": "integration",
+      "businessId": "automation",
+      "level": "experienced",
+      "brief": "가상 CNC 머신텐딩 공정의 투입·가공·회수 상태를 정의하고 작업 흐름도와 인수 검증 항목을 작성한다."
+    }
+  ]
+}

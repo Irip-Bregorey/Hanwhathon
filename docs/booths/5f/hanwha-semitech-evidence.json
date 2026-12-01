@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 1,
+  "revision": "2026-12-01.1",
+  "booth": {
+    "floorId": "5f",
+    "boothId": "hanwha-semitech",
+    "company": "한화세미텍"
+  },
+  "topics": {
+    "company": "회사 소개",
+    "business": "사업 분야",
+    "roles": "직무와 실제 업무",
+    "employee_voice": "현업의 목소리",
+    "skills": "업무 역량",
+    "trends": "직무 관련 트렌드"
+  },
+  "roles": {
+    "mechanical": {
+      "label": "장비 기구·시스템 개발",
+      "aliases": [
+        "기구설계",
+        "메커니즘",
+        "기계 설계"
+      ]
+    },
+    "control": {
+      "label": "장비 제어·SW 개발",
+      "aliases": [
+        "모션 제어",
+        "장비 시퀀스",
+        "PLC",
+        "제어 알고리즘"
+      ]
+    },
+    "process": {
+      "label": "공정·품질 엔지니어링",
+      "aliases": [
+        "품질 검증",
+        "공정관리",
+        "생산기술"
+      ]
+    }
+  },
+  "businesses": {
+    "packaging": "반도체 후공정 장비",
+    "frontend": "반도체 전공정 장비",
+    "smt": "SMT 및 라인 솔루션",
+    "machine": "공작기계"
+  },
+  "sources": [
+    {
+      "id": "group",
+      "publisher": "한화그룹",
+      "title": "한화세미텍 소개",
+      "url": "https://www.hanwha.com/companies/hanwha-semitech.do",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "profile",
+      "publisher": "한화그룹",
+      "title": "2024 한화 프로파일 / 항공우주·메카트로닉스",
+      "url": "https://www.hanwha.com/profile/hanwha_businesses/aerospace-mechatronics.html",
+      "type": "company_report",
+      "published": "2024",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "quarter",
+      "publisher": "㈜한화",
+      "title": "2026년 1분기 분기보고서",
+      "url": "https://m.hanwhacorp.co.kr/upload/hanwha/IRData/regular/20260514/ccc275a2-2b63-4cfb-82a7-5172c76fb327.pdf#page=67",
+      "type": "company_report",
+      "published": "2026-05-14",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "duties",
+      "publisher": "한화세미텍",
+      "title": "직무소개",
+      "url": "https://www.hanwhasemitech.com/ko/careers/duty.asp",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "recruit",
+      "publisher": "한화세미텍",
+      "title": "채용안내",
+      "url": "https://www.hanwhasemitech.com/ko/careers/recruit.asp",
+      "type": "company",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "sk",
+      "publisher": "한화세미텍",
+      "title": "SK하이닉스 구매 계약 보도자료",
+      "url": "https://www.hanwhasemitech.com/ko/media/news/detail.asp?board_id=3418",
+      "type": "company_news",
+      "published": "2025-03",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "orders",
+      "publisher": "한화세미텍",
+      "title": "TC 본더 수주 및 연구개발 보도자료",
+      "url": "https://www.hanwhasemitech.com/ko/media/news/detail.asp?board_id=3471",
+      "type": "company_news",
+      "published": "2026",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "feature",
+      "publisher": "한화그룹",
+      "title": "Powering AI with semiconductor manufacturing solutions",
+      "url": "https://www.hanwha.com/newsroom/news/feature-stories/powering-ai-semiconductor-manufacturing-solutions.do",
+      "type": "company_news",
+      "checkedOn": "2026-12-01"
+    }
+  ],
+  "cards": [
+    {
+      "id": "portfolio",
+      "topics": [
+        "company",
+        "business"
+      ],
+      "roleIds": [
+        "mechanical"
+      ],
+      "businessIds": [
+        "packaging",
+        "frontend",
+        "smt",
+        "machine"
+      ],
+      "scope": "company_fact",
+      "sourceId": "group",
+      "locator": "Our expertise",
+      "question": "한화세미텍은 어떤 제조 장비를 다루나요?",
+      "fact": "한화세미텍의 주요 장비 사업은 반도체 장비, SMT, 공작기계다."
+    },
+    {
+      "id": "smt-software",
+      "topics": [
+        "business",
+        "skills"
+      ],
+      "roleIds": [
+        "control"
+      ],
+      "businessIds": [
+        "smt"
+      ],
+      "scope": "company_fact",
+      "sourceId": "profile",
+      "locator": "한화정밀기계 / SMT 사업",
+      "question": "SMT 라인 소프트웨어는 어떤 운영 업무를 돕나요?",
+      "fact": "한화그룹 프로파일은 당시 한화정밀기계의 SMT 라인 소프트웨어 기능으로 생산 라인 모니터링을 소개한다."
+    },
+    {
+      "id": "auto-lathe",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "mechanical"
+      ],
+      "businessIds": [
+        "machine"
+      ],
+      "scope": "company_fact",
+      "sourceId": "quarter",
+      "locator": "PDF 67쪽 / Ⅱ. 사업의 내용 / 한화세미텍 / 공작기계",
+      "question": "자동선반은 어떤 부품 제조에 쓰이나요?",
+      "fact": "㈜한화 공시는 한화세미텍의 자동선반이 전자 부품 등 중소형 부품의 가공에 쓰인다고 설명한다."
+    },
+    {
+      "id": "motion-control",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "control"
+      ],
+      "businessIds": [
+        "packaging",
+        "smt"
+      ],
+      "scope": "company_fact",
+      "sourceId": "duties",
+      "locator": "연구개발 / 제어기술 / 다축 모션 제어",
+      "question": "장비 제어 개발은 어떤 결과물을 만드나요?",
+      "fact": "한화세미텍의 직무소개에 따르면 장비 제어 업무는 다축 모션 제어에 쓰이는 제어 알고리즘을 개발한다."
+    },
+    {
+      "id": "sequence",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "control"
+      ],
+      "businessIds": [
+        "packaging",
+        "smt"
+      ],
+      "scope": "company_fact",
+      "sourceId": "duties",
+      "locator": "연구개발 / 소프트웨어 / 장비 시퀀스",
+      "question": "장비 SW 개발 업무의 결과물에는 무엇이 있나요?",
+      "fact": "한화세미텍 직무소개는 장비의 동작 순서를 구현하는 시퀀스 개발을 소개한다."
+    },
+    {
+      "id": "recruit-channel",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "mechanical",
+        "control",
+        "process"
+      ],
+      "businessIds": [
+        "packaging",
+        "frontend",
+        "smt",
+        "machine"
+      ],
+      "scope": "source_pointer",
+      "sourceId": "recruit",
+      "locator": "채용안내 / 지원 경로",
+      "question": "공식 채용 공고는 어디에서 확인하나요?",
+      "fact": "한화세미텍의 채용안내는 입사 지원 경로로 한화인을 연결한다."
+    },
+    {
+      "id": "customer-validation",
+      "topics": [
+        "business",
+        "skills"
+      ],
+      "roleIds": [
+        "process"
+      ],
+      "businessIds": [
+        "packaging"
+      ],
+      "scope": "company_fact",
+      "sourceId": "sk",
+      "locator": "본문 / 고객사 퀄테스트 및 구매 계약",
+      "question": "고객사 품질 검증을 거친 본더 공개 사례가 있나요?",
+      "fact": "한화세미텍은 SK하이닉스의 최종 품질 검증을 통과한 뒤 HBM용 TC 본더 구매 계약을 체결했다고 발표했다."
+    },
+    {
+      "id": "development-voice",
+      "topics": [
+        "employee_voice"
+      ],
+      "roleIds": [
+        "process",
+        "mechanical"
+      ],
+      "businessIds": [
+        "packaging"
+      ],
+      "scope": "company_fact",
+      "sourceId": "sk",
+      "locator": "본문 / 한화세미텍 관계자 발언",
+      "question": "한화세미텍 관계자는 TC 본더 개발의 기반으로 무엇을 들었나요?",
+      "fact": "보도자료에서 한화세미텍 관계자는 기존 플립칩 본더의 기술과 노하우를 HBM용 TC 본더 연구개발에 활용했다고 밝혔다."
+    },
+    {
+      "id": "first-delivery",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "process"
+      ],
+      "businessIds": [
+        "packaging"
+      ],
+      "scope": "company_fact",
+      "sourceId": "orders",
+      "locator": "본문 / 최초 고객사 공식 납품 시점",
+      "question": "공개 보도자료에 TC 본더의 첫 공식 납품 시점이 나오나요?",
+      "fact": "2026년 회사 보도자료는 TC 본더를 고객사에 처음 공식 납품한 시점을 2025년 3월로 기록했다."
+    },
+    {
+      "id": "hybrid-bonding",
+      "topics": [
+        "trends"
+      ],
+      "roleIds": [
+        "mechanical",
+        "process"
+      ],
+      "businessIds": [
+        "packaging"
+      ],
+      "scope": "company_fact",
+      "sourceId": "feature",
+      "locator": "본문 / Hybrid bonding / advanced 3D chips",
+      "question": "고집적 3D 칩 제조에서 어떤 접합 기술이 주목받나요?",
+      "fact": "한화그룹의 기술 소개는 적층 구조를 사용하는 첨단 3D 칩 제조에서 하이브리드 본딩을 주목할 접합 기술로 소개한다."
+    }
+  ],
+  "exercises": [
+    {
+      "roleId": "control",
+      "businessId": "smt",
+      "level": "beginner",
+      "brief": "가상의 칩 장착 장비에 대해 부품 확인, 이동, 장착, 오류 정지 순서를 정리하고 상태 전이표를 만든다."
+    },
+    {
+      "roleId": "process",
+      "businessId": "packaging",
+      "level": "experienced",
+      "brief": "가상 본딩 장비 인수 시험에서 위치 정밀도와 반복 재현성을 어떻게 비교할지 정하고 기록 칸을 갖춘 시험 계획서 한 장을 작성한다."
+    },
+    {
+      "roleId": "mechanical",
+      "businessId": "packaging",
+      "level": "experienced",
+      "brief": "가상 칩 정렬 모듈의 이송부와 고정부를 나눠 간단한 구조도와 간섭 확인 목록을 작성한다."
+    }
+  ]
+}
