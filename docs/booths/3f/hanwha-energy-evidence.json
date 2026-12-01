@@ -1,0 +1,235 @@
+{
+  "schemaVersion": 1,
+  "revision": "2026-12-01.1",
+  "booth": {
+    "floorId": "3f",
+    "boothId": "hanwha-energy",
+    "company": "한화에너지"
+  },
+  "topics": {
+    "company": "회사 개요",
+    "business": "사업과 공개 사례",
+    "roles": "채용과 직무",
+    "employee_voice": "현업의 공개 발언",
+    "skills": "역량과 결과물",
+    "trends": "산업과 기술 동향"
+  },
+  "roles": {
+    "operations": {
+      "label": "설비 운영",
+      "aliases": [
+        "공정 운영"
+      ]
+    },
+    "project": {
+      "label": "사업개발",
+      "aliases": [
+        "프로젝트 개발"
+      ]
+    }
+  },
+  "businesses": {
+    "cogeneration": "열병합 발전",
+    "renewables": "재생에너지",
+    "storage": "에너지저장",
+    "lng": "LNG",
+    "automation": "공장 자동화"
+  },
+  "sources": [
+    {
+      "id": "source-1",
+      "publisher": "한화그룹",
+      "title": "한화그룹 회사 소개",
+      "url": "https://www.hanwha.com/companies/hanwha-energy.do",
+      "type": "company_profile",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-2",
+      "publisher": "한화그룹",
+      "title": "한화그룹 사업 프로필 · Clean Energy & Ocean Solutions",
+      "url": "https://www.hanwha.com/profile/hanwha_businesses/clean-energy-ocean-solutions.html",
+      "type": "company_profile",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-3",
+      "publisher": "한화그룹",
+      "title": "LNG 가치사슬 협력 보도자료",
+      "url": "https://www.hanwha.com/newsroom/news/press-releases/preview/hanwha-aerospace-and-hanwha-energy-partner-with-korea-southern-power-to-develop-global-lng-value-chain.do",
+      "type": "press_release",
+      "checkedOn": "2026-12-01",
+      "published": "2025-08-14"
+    }
+  ],
+  "cards": [
+    {
+      "id": "fact-01",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "cogeneration"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "사업 소개 첫 문단",
+      "question": "어떤 사업에서 출발했나요?",
+      "fact": "2007년 열병합 발전 사업을 시작했습니다."
+    },
+    {
+      "id": "fact-02",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "storage"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "사업 소개 첫 문단",
+      "question": "저장 사업은 어떤 형태인가요?",
+      "fact": "사업 포트폴리오에 에너지저장장치(ESS)가 포함됩니다."
+    },
+    {
+      "id": "fact-03",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "cogeneration"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "열병합 발전 문단",
+      "question": "열병합 설비는 무엇을 공급하나요?",
+      "fact": "국내 산업단지의 입주 기업에 전기와 증기를 공급합니다."
+    },
+    {
+      "id": "fact-04",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "project"
+      ],
+      "businessIds": [
+        "renewables"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "재생에너지 솔루션 문단",
+      "question": "재생에너지 솔루션에 어떤 일이 있나요?",
+      "fact": "재생에너지 사업으로 설계·조달·시공(EPC), 운영·유지보수(O&M), 전력거래를 소개합니다."
+    },
+    {
+      "id": "fact-05",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "automation"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-2",
+      "locator": "한화에너지 절, 컨버전스 사업부",
+      "question": "컨버전스 사업부는 어떻게 생겼나요?",
+      "fact": "2024년 10월 한화컨버전스를 합병해 컨버전스 사업부를 운영하기 시작했습니다."
+    },
+    {
+      "id": "fact-06",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "operations"
+      ],
+      "businessIds": [
+        "cogeneration"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-2",
+      "locator": "한화에너지 절, 집단에너지",
+      "question": "잉여 전력은 어떻게 처리하나요?",
+      "fact": "열병합발전소의 잉여 전력을 한국전력거래소를 통해 판매합니다."
+    },
+    {
+      "id": "fact-07",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "automation"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-2",
+      "locator": "한화에너지 절, 주요 사업",
+      "question": "공장 고객에게 어떤 서비스를 제공하나요?",
+      "fact": "공장 자동화와 스마트팩토리 구축 솔루션을 소개합니다."
+    },
+    {
+      "id": "fact-08",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "project"
+      ],
+      "businessIds": [
+        "lng"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-3",
+      "locator": "협약 체결 본문 첫 문단",
+      "question": "LNG 협력의 공개 단계는 무엇인가요?",
+      "fact": "한화에너지와 한화에어로스페이스, 한국남부발전은 글로벌 LNG 가치사슬 협력 업무협약을 맺었습니다."
+    },
+    {
+      "id": "fact-09",
+      "topics": [
+        "trends"
+      ],
+      "roleIds": [
+        "project"
+      ],
+      "businessIds": [
+        "lng"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-3",
+      "locator": "협약 목적 문단",
+      "question": "협약이 다루는 조달 과제는 무엇인가요?",
+      "fact": "공급원 다변화가 협약의 목표에 포함됩니다."
+    },
+    {
+      "id": "fact-10",
+      "topics": [
+        "employee_voice"
+      ],
+      "roleIds": [
+        "project"
+      ],
+      "businessIds": [
+        "lng"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-3",
+      "locator": "한화에너지 대표 발언 문단",
+      "question": "대표는 LNG 협력에서 무엇을 기대했나요?",
+      "fact": "협약 발표 당시 한화에너지 대표는 LNG 수입과 스왑을 통해 협력의 안정성과 유연성이 높아질 것으로 기대한다고 밝혔습니다."
+    }
+  ],
+  "exercises": [
+    {
+      "roleId": "operations",
+      "businessId": "cogeneration",
+      "level": "beginner",
+      "brief": "가상 산업단지의 시간대별 전기·증기 수요와 발전량을 비교해 수요 대응표와 확인 질문 두 개를 만듭니다."
+    }
+  ]
+}

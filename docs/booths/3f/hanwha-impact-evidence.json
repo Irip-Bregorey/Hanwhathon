@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "revision": "2026-12-01.1",
+  "booth": {
+    "floorId": "3f",
+    "boothId": "hanwha-impact",
+    "company": "한화임팩트"
+  },
+  "topics": {
+    "company": "회사 개요",
+    "business": "사업과 공개 사례",
+    "roles": "채용과 직무",
+    "employee_voice": "현업의 공개 발언",
+    "skills": "역량과 결과물",
+    "trends": "산업과 기술 동향"
+  },
+  "roles": {
+    "development": {
+      "label": "사업개발",
+      "aliases": [
+        "투자 검토"
+      ]
+    },
+    "review": {
+      "label": "기술 검토",
+      "aliases": [
+        "실증 평가"
+      ]
+    }
+  },
+  "businesses": {
+    "transition": "에너지 전환 투자",
+    "pta": "PTA 제조"
+  },
+  "sources": [
+    {
+      "id": "source-1",
+      "publisher": "한화그룹",
+      "title": "한화그룹 해외 회사 소개",
+      "url": "https://www.hanwha.com/companies/hanwha-impact.do",
+      "type": "company_profile",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-2",
+      "publisher": "한화그룹",
+      "title": "대산 80MW급 가스터빈 수소 혼소 실증 발표",
+      "url": "https://org-www.hanwha.com/newsroom/news/press-releases/hanwha-becomes-worlds-first-to-successfully-demonstrate-a-59-5-hydrogen-co-firing-rate-in-80-megawatt-class-gas-turbines.do",
+      "type": "press_release",
+      "checkedOn": "2026-12-01",
+      "published": "2023-06-29"
+    },
+    {
+      "id": "source-3",
+      "publisher": "한화그룹",
+      "title": "한화파워시스템·PSM의 Hanwha Power 브랜드 통합 발표",
+      "url": "https://www.hanwha.com/newsroom/news/press-releases/hanwha-power-systems-and-psm-unite-as-hanwha-power-a-global-compressor-and-gas-turbine-business.do",
+      "type": "press_release",
+      "checkedOn": "2026-12-01",
+      "published": "2026-03-25"
+    }
+  ],
+  "cards": [
+    {
+      "id": "fact-01",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "transition"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "Hanwha Impact 소개",
+      "question": "회사의 사업 성격은 무엇인가요?",
+      "fact": "한화그룹 소개는 한화임팩트를 에너지 전환 등에 투자하는 기업으로 설명합니다."
+    },
+    {
+      "id": "fact-02",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "pta"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "주요 사업 목록",
+      "question": "어떤 화학 소재를 만드나요?",
+      "fact": "고순도 테레프탈산(PTA)을 제조합니다."
+    },
+    {
+      "id": "fact-03",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "development"
+      ],
+      "businessIds": [
+        "transition"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "M&A 및 전략 투자 문단",
+      "question": "새 기술을 확보하는 방식은 무엇인가요?",
+      "fact": "인수합병과 전략적 투자를 기술 확보 수단으로 소개합니다."
+    },
+    {
+      "id": "fact-04",
+      "topics": [
+        "trends"
+      ],
+      "roleIds": [
+        "review"
+      ],
+      "businessIds": [
+        "transition"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "수소 투자 문단",
+      "question": "에너지 전환 투자에서 어떤 연료를 살펴보나요?",
+      "fact": "수소를 중심으로 한 에너지 전환 투자를 소개합니다."
+    },
+    {
+      "id": "fact-05",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "review"
+      ],
+      "businessIds": [
+        "transition"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "2021년 혼소 기술 문단",
+      "question": "공식 소개에 나온 혼소 기술 사례가 있나요?",
+      "fact": "2021년 수소 혼소 발전 기술의 국산화를 발표했다고 소개합니다."
+    },
+    {
+      "id": "fact-06",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "review"
+      ],
+      "businessIds": [
+        "transition"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-2",
+      "locator": "대산 실증 행사와 시험 결과 문단",
+      "question": "대산 실증의 결과는 무엇이었나요?",
+      "fact": "한화그룹은 2023년 한화임팩트 대산 사업장에서 공개한 80MW급 설비 실증에서 수소 혼소율 59.5%를 달성했다고 발표했습니다."
+    },
+    {
+      "id": "fact-07",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "review"
+      ],
+      "businessIds": [
+        "transition"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-2",
+      "locator": "한국서부발전 공동 실증 결과 문단",
+      "question": "실증에서 어떤 환경 지표를 확인했나요?",
+      "fact": "실증 발표는 기존 LNG 발전 대비 이산화탄소 배출 측정 결과를 비교합니다."
+    },
+    {
+      "id": "fact-08",
+      "topics": [
+        "employee_voice"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "transition"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-2",
+      "locator": "실증 행사 한화임팩트 대표 발언 문단",
+      "question": "당시 한화임팩트 대표는 혼소를 어떻게 설명했나요?",
+      "fact": "당시 대표는 수소 혼소 발전을 무탄소 발전에 이르는 중간 단계로 설명했습니다."
+    },
+    {
+      "id": "fact-09",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "transition"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-3",
+      "locator": "브랜드 통합 보도자료 첫 문단",
+      "question": "한화임팩트와 한화파워 브랜드의 관계는 무엇인가요?",
+      "fact": "2026년 발표는 한화임팩트의 자회사 한화파워시스템과 PSM이 한화파워라는 브랜드 통합 계획을 발표했다고 설명합니다."
+    },
+    {
+      "id": "fact-10",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "pta"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "PTA 용도 문단",
+      "question": "PTA는 어떤 제품의 기초 소재인가요?",
+      "fact": "PTA는 폴리에스터의 기초 소재로 쓰입니다."
+    }
+  ],
+  "exercises": [
+    {
+      "roleId": "review",
+      "businessId": "transition",
+      "level": "beginner",
+      "brief": "2023년 공개 실증 발표에서 목표, 측정 결과와 확인할 가정을 나눠 한 장짜리 실증 검토표를 만듭니다."
+    }
+  ]
+}

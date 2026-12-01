@@ -1,0 +1,271 @@
+{
+  "schemaVersion": 1,
+  "revision": "2026-12-01.1",
+  "booth": {
+    "floorId": "3f",
+    "boothId": "hanwha-ocean",
+    "company": "한화오션"
+  },
+  "topics": {
+    "company": "회사 개요",
+    "business": "사업과 공개 사례",
+    "roles": "채용과 직무",
+    "employee_voice": "현업의 공개 발언",
+    "skills": "역량과 결과물",
+    "trends": "산업과 기술 동향"
+  },
+  "roles": {
+    "design": {
+      "label": "선박 설계",
+      "aliases": [
+        "조선 설계"
+      ]
+    },
+    "production": {
+      "label": "생산관리",
+      "aliases": [
+        "조선 생산"
+      ]
+    }
+  },
+  "businesses": {
+    "merchant": "상선",
+    "offshore": "해양 설비",
+    "lng": "LNG 운반선"
+  },
+  "sources": [
+    {
+      "id": "source-1",
+      "publisher": "한화오션",
+      "title": "회사 개요",
+      "url": "https://www.hanwhaocean.com/whoweare/au",
+      "type": "company_profile",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-2",
+      "publisher": "한화오션",
+      "title": "해외지사",
+      "url": "https://www.hanwhaocean.com/whoweare/gn/ob",
+      "type": "company_profile",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-3",
+      "publisher": "한화오션",
+      "title": "채용/직무 정보",
+      "url": "https://www.hanwhaocean.com/careers/jp",
+      "type": "careers",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-4",
+      "publisher": "한화그룹",
+      "title": "LNG 운반선 공동 건조 발표",
+      "url": "https://www.hanwha.com/newsroom/news/press-releases/hanwha-shipping-orders-lng-carrier-from-hanwha-philly-shipyard.do",
+      "type": "press_release",
+      "checkedOn": "2026-12-01",
+      "published": "2025-07-23"
+    },
+    {
+      "id": "source-5",
+      "publisher": "한화오션",
+      "title": "한화오션 상선 사업",
+      "url": "https://www.hanwhaocean.com/whatwedo/cv/",
+      "type": "business",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-6",
+      "publisher": "한화오션",
+      "title": "한화오션 ESG · 인권경영",
+      "url": "https://esg.hanwhaocean.com/sr/hrm/hr/",
+      "type": "esg",
+      "checkedOn": "2026-12-01"
+    }
+  ],
+  "cards": [
+    {
+      "id": "fact-01",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "merchant"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "기업안내, 창립일",
+      "question": "한화오션은 언제 창립했나요?",
+      "fact": "공식 기업안내에 창립일이 1973년 10월 11일로 나옵니다."
+    },
+    {
+      "id": "fact-02",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "offshore"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "기업안내, 주요 생산품",
+      "question": "해양 사업에서 어떤 설비를 다루나요?",
+      "fact": "해양 시추설비에 드릴십과 리그가 포함됩니다."
+    },
+    {
+      "id": "fact-03",
+      "topics": [
+        "trends"
+      ],
+      "roleIds": [
+        "production"
+      ],
+      "businessIds": [
+        "merchant"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "기업안내 본문, 스마트 야드",
+      "question": "조선소 작업 방식에서 어떤 변화를 추진하나요?",
+      "fact": "회사는 자동화 기반 스마트 야드를 작업 안전과 효율을 높이는 방향으로 소개합니다."
+    },
+    {
+      "id": "fact-04",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "merchant"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-2",
+      "locator": "해외지사 안내 첫 문단",
+      "question": "해외 거점은 어떤 역할을 하나요?",
+      "fact": "해외 지사는 해운회사와 중개인을 대상으로 영업합니다."
+    },
+    {
+      "id": "fact-05",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "merchant"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-3",
+      "locator": "채용안내, 지원하기",
+      "question": "한화오션의 공고는 어디에서 확인하나요?",
+      "fact": "공식 채용 안내에서 별도의 지원 사이트로 연결됩니다."
+    },
+    {
+      "id": "fact-06",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "lng"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-4",
+      "locator": "공동 건조 계약 구조 문단",
+      "question": "미국 LNG 운반선 프로젝트에서 누구와 협력하나요?",
+      "fact": "공식 발표는 한화 필리조선소가 주계약을 맡는 한화오션과의 공동 건조 구조를 설명합니다."
+    },
+    {
+      "id": "fact-07",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "lng"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-5",
+      "locator": "상선 건조실적 하이라이트",
+      "question": "LNG선 인도 이력 중 공개된 이정표는 무엇인가요?",
+      "fact": "한화오션은 2025년 200번째 LNG 운반선을 인도했다고 공개했습니다."
+    },
+    {
+      "id": "fact-08",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "merchant"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-5",
+      "locator": "상선 건조실적 하이라이트, 2020",
+      "question": "공개된 대형 컨테이너선 사례가 있나요?",
+      "fact": "상선 실적에 2020년 2만4,000TEU급 알헤시라스호 명명 사례를 제시합니다."
+    },
+    {
+      "id": "fact-09",
+      "topics": [
+        "business",
+        "trends"
+      ],
+      "roleIds": [
+        "design"
+      ],
+      "businessIds": [
+        "lng"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-5",
+      "locator": "상선 건조실적 하이라이트, 2018",
+      "question": "LNG선의 화물 증발에 대응한 사례가 있나요?",
+      "fact": "2018년 완전재액화시스템을 적용한 LNG 운반선 건조를 실적으로 공개합니다."
+    },
+    {
+      "id": "fact-10",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "production"
+      ],
+      "businessIds": [
+        "merchant"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-6",
+      "locator": "인권경영, 외국인 근로자 관련 교육 문단",
+      "question": "현장 인력 적응을 위해 어떤 교육을 제공하나요?",
+      "fact": "한화오션은 외국인 근로자 지원에 관한 설명에서 직무교육과 현지어 법정안전교육을 소개합니다."
+    },
+    {
+      "id": "fact-11",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "design"
+      ],
+      "businessIds": [
+        "lng"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-5",
+      "locator": "상선 건조실적 하이라이트, 2017",
+      "question": "극저온 화물을 위한 어떤 소재 적용 연구가 공개됐나요?",
+      "fact": "한화오션은 2017년 극저온형 고망간강 LNG 저장탱크 개발을 실적으로 공개합니다."
+    }
+  ],
+  "exercises": [
+    {
+      "roleId": "design",
+      "businessId": "merchant",
+      "level": "beginner",
+      "brief": "가상의 상선 화물 구획을 간단히 그려 배치 선택 두 가지와 생산팀에 인계할 항목을 한 장에 기록합니다."
+    }
+  ]
+}

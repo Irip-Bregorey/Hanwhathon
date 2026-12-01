@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 1,
+  "revision": "2026-12-01.1",
+  "booth": {
+    "floorId": "3f",
+    "boothId": "hanwha-power",
+    "company": "한화파워"
+  },
+  "topics": {
+    "company": "회사 개요",
+    "business": "사업과 공개 사례",
+    "roles": "채용과 직무",
+    "employee_voice": "현업의 공개 발언",
+    "skills": "역량과 결과물",
+    "trends": "산업과 기술 동향"
+  },
+  "roles": {
+    "design": {
+      "label": "기계 설계",
+      "aliases": [
+        "제품 설계"
+      ]
+    },
+    "service": {
+      "label": "정비·서비스",
+      "aliases": [
+        "서비스 엔지니어"
+      ]
+    }
+  },
+  "businesses": {
+    "compressors": "산업용 압축기",
+    "turbines": "가스터빈",
+    "marine": "해양 장비"
+  },
+  "sources": [
+    {
+      "id": "source-1",
+      "publisher": "한화그룹",
+      "title": "한화그룹 회사 소개",
+      "url": "https://www.hanwha.com/companies/hanwha-power.do",
+      "type": "company_profile",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-2",
+      "publisher": "한화그룹",
+      "title": "한화파워시스템·PSM의 Hanwha Power 브랜드 통합 발표",
+      "url": "https://www.hanwha.com/newsroom/news/press-releases/hanwha-power-systems-and-psm-unite-as-hanwha-power-a-global-compressor-and-gas-turbine-business.do",
+      "type": "press_release",
+      "checkedOn": "2026-12-01",
+      "published": "2026-03-25"
+    }
+  ],
+  "cards": [
+    {
+      "id": "fact-01",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "compressors"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "회사 연혁 문단",
+      "question": "한화임팩트는 언제 회사를 인수했나요?",
+      "fact": "그룹 소개에 따르면 한화임팩트가 2022년 회사를 인수했습니다."
+    },
+    {
+      "id": "fact-02",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "turbines"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "주요 사업 목록",
+      "question": "압축기 외 어떤 발전 설비를 다루나요?",
+      "fact": "한화파워의 주요 사업에는 가스터빈이 포함됩니다."
+    },
+    {
+      "id": "fact-03",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "compressors"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "압축기 사업 문단",
+      "question": "제조 현장에는 어떤 압축기를 공급하나요?",
+      "fact": "여러 제조 공정에 사용하는 산업용 공기 압축기를 공급합니다."
+    },
+    {
+      "id": "fact-04",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "compressors"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "압축기 사업 문단",
+      "question": "발전소용 제품은 무엇인가요?",
+      "fact": "발전소용 연료가스 압축기를 공급합니다."
+    },
+    {
+      "id": "fact-05",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "marine"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "압축기 사업 문단",
+      "question": "LNG 설비용 제품은 무엇인가요?",
+      "fact": "LNG 운반선·터미널·플랜트용 증발가스 압축기와 팽창기를 제품군으로 소개합니다."
+    },
+    {
+      "id": "fact-06",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "marine"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "해양 적용 계약 문단",
+      "question": "해양 증기 회수에 관한 공개 사례가 있나요?",
+      "fact": "해양 증기 회수 장치용 터보 압축기 공급 계약을 수주했다고 공개했습니다."
+    },
+    {
+      "id": "fact-07",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "marine"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "해양 적용 계약 문단",
+      "question": "부유식 LNG 저장·재기화 설비에 적용된 사례가 있나요?",
+      "fact": "부유식 저장·재기화 설비용 압축기 공급 계약을 공개했습니다."
+    },
+    {
+      "id": "fact-08",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "design"
+      ],
+      "businessIds": [
+        "compressors"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "압축기 사업 문단",
+      "question": "압축기 개발에 어떤 역량을 사용하나요?",
+      "fact": "압축기 개발에 자체 설계·제조·시험 역량을 활용한다고 설명합니다."
+    },
+    {
+      "id": "fact-09",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "service"
+      ],
+      "businessIds": [
+        "turbines"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "주요 사업 목록, 애프터마켓",
+      "question": "장비 판매 이후에는 어떤 영역을 다루나요?",
+      "fact": "애프터마켓을 주요 사업 목록에 포함합니다."
+    },
+    {
+      "id": "fact-10",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "turbines"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-2",
+      "locator": "브랜드 통합 보도자료 첫 문단",
+      "question": "한화파워라는 이름은 어떤 발표에서 나왔나요?",
+      "fact": "2026년 한화파워시스템과 PSM이 한화파워로 브랜드를 통합한다고 발표했습니다."
+    },
+    {
+      "id": "fact-11",
+      "topics": [
+        "trends"
+      ],
+      "roleIds": [
+        "service"
+      ],
+      "businessIds": [
+        "turbines"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-2",
+      "locator": "통합 사업 범위 문단",
+      "question": "통합 발표는 발전소의 어느 범위를 다루나요?",
+      "fact": "통합 발표는 주요 장비와 보조 시스템, 관련 서비스까지 다루는 사업 방향을 제시합니다."
+    }
+  ],
+  "exercises": [
+    {
+      "roleId": "service",
+      "businessId": "turbines",
+      "level": "beginner",
+      "brief": "가상 발전 설비의 정비 전후 기록을 비교해 이상 항목과 후속 확인 항목을 담은 점검표를 만듭니다."
+    }
+  ]
+}

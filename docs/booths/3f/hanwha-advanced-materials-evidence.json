@@ -1,0 +1,294 @@
+{
+  "schemaVersion": 1,
+  "revision": "2026-12-01.1",
+  "booth": {
+    "floorId": "3f",
+    "boothId": "hanwha-advanced-materials",
+    "company": "한화첨단소재"
+  },
+  "topics": {
+    "company": "회사 개요",
+    "business": "사업과 공개 사례",
+    "roles": "채용과 직무",
+    "employee_voice": "현업의 공개 발언",
+    "skills": "역량과 결과물",
+    "trends": "산업과 기술 동향"
+  },
+  "roles": {
+    "research": {
+      "label": "소재 연구개발",
+      "aliases": [
+        "소재 R&D"
+      ]
+    },
+    "quality": {
+      "label": "품질",
+      "aliases": [
+        "소재 시험"
+      ]
+    }
+  },
+  "businesses": {
+    "lightweight": "자동차 경량 복합소재",
+    "solar": "태양광 소재"
+  },
+  "sources": [
+    {
+      "id": "source-1",
+      "publisher": "한화그룹",
+      "title": "한화그룹 국내 회사 소개",
+      "url": "https://www.hanwha.co.kr/business/energy/hwam.do",
+      "type": "company_profile",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-2",
+      "publisher": "한화그룹",
+      "title": "한화그룹 해외 사업 상세",
+      "url": "https://www.hanwha.com/companies/hanwha-advanced-materials.do",
+      "type": "company_profile",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-3",
+      "publisher": "한화첨단소재",
+      "title": "SuperLite 제품",
+      "url": "https://www.hwam.co.kr/kr/products/automotive-materials/superlite-lwrt.do",
+      "type": "product",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-4",
+      "publisher": "한화첨단소재",
+      "title": "한화첨단소재 채용 절차",
+      "url": "https://hwam.co.kr/kr/careers/recruit-process.do",
+      "type": "careers",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "source-5",
+      "publisher": "한화그룹",
+      "title": "JEC World 2018 자동차 복합소재 전시",
+      "url": "https://www.hanwha.com/newsroom/news/feature-stories/hanwha-advanced-materials-composite-materials-for-more-than-just-the-hypercar.do",
+      "type": "feature",
+      "checkedOn": "2026-12-01",
+      "published": "2018-04-19"
+    }
+  ],
+  "cards": [
+    {
+      "id": "fact-01",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "lightweight"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-1",
+      "locator": "한화첨단소재 회사 소개",
+      "question": "생산과 연구개발을 어떻게 운영하나요?",
+      "fact": "국내외 생산·연구개발 네트워크를 운영합니다."
+    },
+    {
+      "id": "fact-02",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "lightweight"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-2",
+      "locator": "자동차 소재 사업 진출 문단",
+      "question": "자동차 소재 사업은 언제 시작했나요?",
+      "fact": "1986년 자동차 소재 사업에 진출했습니다."
+    },
+    {
+      "id": "fact-03",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "lightweight"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-2",
+      "locator": "차량 구조와 내장 소재 문단",
+      "question": "차량의 어떤 부분에 소재를 쓰나요?",
+      "fact": "차량 구조와 내장 부품용 소재를 개발합니다."
+    },
+    {
+      "id": "fact-04",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "lightweight"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-2",
+      "locator": "경량 복합소재 목록",
+      "question": "어떤 섬유 보강 소재를 다루나요?",
+      "fact": "제품군에 연속섬유 강화 열가소성 복합소재가 포함됩니다."
+    },
+    {
+      "id": "fact-05",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "lightweight"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-2",
+      "locator": "경량 복합소재 응용 문단",
+      "question": "전기차에도 복합소재를 적용하나요?",
+      "fact": "전기차용 경량 부품을 생산한다고 소개합니다."
+    },
+    {
+      "id": "fact-06",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "research"
+      ],
+      "businessIds": [
+        "lightweight"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-2",
+      "locator": "부품 설계부터 생산까지의 소개 문단",
+      "question": "복합소재 지원 범위는 어디까지인가요?",
+      "fact": "부품 설계부터 생산까지 지원하는 방식을 소개합니다."
+    },
+    {
+      "id": "fact-07",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "lightweight"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-3",
+      "locator": "SuperLite 제품 설명",
+      "question": "SuperLite는 어떤 형태의 소재인가요?",
+      "fact": "낮은 압력으로 열성형할 수 있는 시트형 복합소재입니다."
+    },
+    {
+      "id": "fact-08",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "lightweight"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-3",
+      "locator": "SuperLite 제품 설명, 적용 부위",
+      "question": "SuperLite의 차량 적용 사례는 무엇인가요?",
+      "fact": "SuperLite는 자동차의 언더바디에 적용됩니다."
+    },
+    {
+      "id": "fact-09",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "quality"
+      ],
+      "businessIds": [
+        "lightweight"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-3",
+      "locator": "SuperLite 제품 설명, 특징",
+      "question": "제품 설명에서 어떤 성능을 비교할 수 있나요?",
+      "fact": "제품 설명에 중량 대비 강도와 흡음 특성이 나옵니다."
+    },
+    {
+      "id": "fact-10",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "solar"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-2",
+      "locator": "태양광 소재 문단",
+      "question": "태양광 모듈용 소재에는 무엇이 있나요?",
+      "fact": "태양광 모듈용 EVA 시트와 백시트를 생산합니다."
+    },
+    {
+      "id": "fact-11",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "research"
+      ],
+      "businessIds": [
+        "lightweight"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-4",
+      "locator": "신입 채용 절차, 채용 분야",
+      "question": "공식 채용 절차에서 어떤 분야를 안내하나요?",
+      "fact": "회사 채용 절차는 연구개발·생산관리·경영지원을 채용 분야로 안내합니다."
+    },
+    {
+      "id": "fact-12",
+      "topics": [
+        "business",
+        "trends"
+      ],
+      "roleIds": [
+        "research"
+      ],
+      "businessIds": [
+        "lightweight"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-5",
+      "locator": "JEC World 2018 전시 사례",
+      "question": "자동차 구조에서 금속 사용을 줄이는 공개 사례가 있나요?",
+      "fact": "2018년 JEC World에서 철강 보강재를 사용하지 않은 SUV용 복합소재 시트 등받이 시제품을 선보였습니다."
+    },
+    {
+      "id": "fact-13",
+      "topics": [
+        "employee_voice"
+      ],
+      "roleIds": [
+        "research"
+      ],
+      "businessIds": [
+        "lightweight"
+      ],
+      "scope": "company_fact",
+      "sourceId": "source-5",
+      "locator": "JEC World 2018 책임연구원 설명",
+      "question": "시트 등받이 개발에서 연구원이 짚은 관행은 무엇인가요?",
+      "fact": "당시 책임연구원은 통상 자동차 시트에서 철강을 없애기보다 사용량을 줄이는 데 주력했다고 설명했습니다."
+    }
+  ],
+  "exercises": [
+    {
+      "roleId": "research",
+      "businessId": "lightweight",
+      "level": "beginner",
+      "brief": "공개 SuperLite 소개에서 적용 부위와 비교할 특성 두 가지를 골라, 가상 후보 소재와 함께 소재 선정표와 추가 시험 항목을 작성합니다."
+    }
+  ]
+}
