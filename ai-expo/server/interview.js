@@ -37,7 +37,7 @@ async function readJson(req) {
   catch { throw new RequestError(400, '입력 내용을 확인해 주세요.'); }
 }
 
-export function createInterviewHandler({ database, key, model, sttModel, fetchAI, logger }) {
+export function createInterviewHandler({ database, key, model, sttModel, fetchAI, logger, referenceFile = referencePath }) {
   if (database !== ':memory:') mkdirSync(dirname(database), { recursive: true });
   const db = new DatabaseSync(database);
   db.exec(`
@@ -134,7 +134,7 @@ export function createInterviewHandler({ database, key, model, sttModel, fetchAI
             }
           };
           checkCurrent();
-          const reference = await readFile(referencePath, 'utf8');
+          const reference = await readFile(referenceFile, 'utf8');
           const { question, topics } = await generate(['first_question'], () => ai.first(profile, reference));
           const state = JSON.stringify({ profile, topics, mode: ai.mode, ...(key ? {} : { practiceReason: 'missing_key' }), turns: [{ question }] });
           db.exec('BEGIN IMMEDIATE');
@@ -182,7 +182,7 @@ export function createInterviewHandler({ database, key, model, sttModel, fetchAI
             throw new RequestError(409, '마지막 답변을 먼저 제출해 주세요.');
           }
           if (current.mode === 'ai' && !key) throw new RequestError(503, 'AI 설정을 복구한 뒤 다시 생성해 주세요.');
-          const reference = await readFile(referencePath, 'utf8');
+          const reference = await readFile(referenceFile, 'utf8');
           const { feedback, result } = await generate(['feedback', 'report'], () => ai.next(current, reference));
           current.turns[4].feedback = feedback;
           current.turns[4].source = current.mode = ai.mode;
@@ -220,7 +220,7 @@ export function createInterviewHandler({ database, key, model, sttModel, fetchAI
           const current = unpack(latest);
           const turns = current.turns;
           turns.at(-1).answer = answer;
-          const reference = await readFile(referencePath, 'utf8');
+          const reference = await readFile(referenceFile, 'utf8');
           const stages = ['feedback', 'next_question'];
           if (current.mode === 'ai' && ai.mode === 'practice') {
             for (const stage of stages) record({ stage, outcome: 'skipped', reason: 'missing_key' });
