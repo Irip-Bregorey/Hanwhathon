@@ -1,0 +1,502 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "booth": {
+    "floorId": "2f",
+    "boothId": "systems-space",
+    "company": "한화시스템",
+    "divisions": [
+      {
+        "boothId": "systems-de",
+        "label": "DE 사업부",
+        "businessIds": [
+          "sensing"
+        ]
+      },
+      {
+        "boothId": "systems-space",
+        "label": "우주 사업부",
+        "businessIds": [
+          "satellite"
+        ]
+      },
+      {
+        "boothId": "systems-air",
+        "label": "항공 사업부",
+        "businessIds": [
+          "avionics"
+        ]
+      },
+      {
+        "boothId": "systems-naval",
+        "label": "해양 사업부",
+        "businessIds": [
+          "naval"
+        ]
+      },
+      {
+        "boothId": "systems-mro",
+        "label": "MRO 사업부",
+        "businessIds": [
+          "lifecycle-support"
+        ]
+      }
+    ]
+  },
+  "topics": {
+    "company": "회사 소개",
+    "business": "대표 사업과 적용 사례",
+    "roles": "채용과 직무",
+    "employee_voice": "현업의 공개 발언",
+    "skills": "필요 역량과 결과물",
+    "trends": "산업 동향"
+  },
+  "roles": {
+    "hardware": {
+      "label": "하드웨어·센서 연구개발",
+      "aliases": [
+        "HW",
+        "하드웨어",
+        "전자광학",
+        "센서"
+      ]
+    },
+    "software": {
+      "label": "소프트웨어 연구개발",
+      "aliases": [
+        "SW",
+        "개발",
+        "응용 소프트웨어",
+        "영상처리"
+      ]
+    },
+    "quality": {
+      "label": "품질·시험",
+      "aliases": [
+        "품질관리",
+        "품질보증",
+        "검증",
+        "시험관리"
+      ]
+    },
+    "support": {
+      "label": "통합체계지원",
+      "aliases": [
+        "IPS",
+        "MRO",
+        "운영 유지",
+        "수명주기"
+      ]
+    },
+    "ict-data": {
+      "label": "ICT 서비스·제조 데이터",
+      "aliases": [
+        "ICT",
+        "스마트팩토리",
+        "데이터 분석",
+        "AI"
+      ]
+    }
+  },
+  "businesses": {
+    "sensing": "감시·관측용 센서",
+    "satellite": "위성·지구 관측",
+    "avionics": "항공 전자·시현",
+    "naval": "해양 시스템",
+    "lifecycle-support": "통합체계지원·MRO",
+    "industrial-ict": "제조 ICT·스마트 팩토리"
+  },
+  "sources": [
+    {
+      "id": "company",
+      "publisher": "한화시스템",
+      "title": "기업정보 · 한화시스템",
+      "url": "https://www.hanwhasystems.com/kr/company/overview.do",
+      "type": "company_page",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "sensing",
+      "publisher": "한화시스템",
+      "title": "감시·정찰",
+      "url": "https://www.hanwhasystems.com/kr/business/defense/isr.do",
+      "type": "company_page",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "space",
+      "publisher": "한화시스템",
+      "title": "우주",
+      "url": "https://www.hanwhasystems.com/kr/business/defense/space/space_index.do",
+      "type": "company_page",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "avionics",
+      "publisher": "한화시스템",
+      "title": "항공",
+      "url": "https://www.hanwhasystems.com/kr/business/defense/space/avonics_index.do",
+      "type": "company_page",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "naval",
+      "publisher": "한화시스템",
+      "title": "해양시스템",
+      "url": "https://www.hanwhasystems.com/kr/business/defense/naval.do",
+      "type": "company_page",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "support",
+      "publisher": "한화시스템",
+      "title": "통합체계지원",
+      "url": "https://www.hanwhasystems.com/kr/business/defense/support.do",
+      "type": "company_page",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "sar-case",
+      "publisher": "한화시스템",
+      "title": "한화시스템, 소형 SAR 위성이 촬영한 영상 최초 공개",
+      "url": "https://www.hanwhasystems.com/kr/prcenter/newsView.do?bbidx=625",
+      "type": "company_release",
+      "checkedOn": "2026-12-01",
+      "published": "2024-04-18"
+    },
+    {
+      "id": "roles",
+      "publisher": "한화시스템",
+      "title": "직무소개",
+      "url": "https://www.hanwhasystems.com/kr/recruit/recruit4.do",
+      "type": "careers",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "hiring26",
+      "publisher": "한화시스템",
+      "title": "2026년 상반기 신입사원 정기채용 실시",
+      "url": "https://www.hanwhasystems.com/kr/prcenter/newsView.do?bbidx=762",
+      "type": "company_release",
+      "checkedOn": "2026-12-01",
+      "published": "2026-03-12"
+    },
+    {
+      "id": "factory",
+      "publisher": "한화시스템",
+      "title": "Intelligent Factory",
+      "url": "https://www.hanwhasystems.com/ict/kr/business/consulting/intelligent_factory.do",
+      "type": "company_case",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "esg25",
+      "publisher": "한화시스템",
+      "title": "한화시스템 지속가능경영보고서 2025",
+      "url": "https://www.hanwhasystems.com/upload/202605/2ac9576baf794c04b9e190741fc4f87d.pdf",
+      "type": "sustainability_report",
+      "checkedOn": "2026-12-01",
+      "published": "2025"
+    },
+    {
+      "id": "ict-interview",
+      "publisher": "한화시스템",
+      "title": "한 줄-log · Vision·LLM 전문가",
+      "url": "https://kr.linkedin.com/pulse/%ED%95%9C-%EC%A4%84-log-visionllm-%EC%A0%84%EB%AC%B8%EA%B0%80-hanwhasystems-uzj9c",
+      "type": "employee_interview",
+      "checkedOn": "2026-12-01",
+      "published": "2026-04-21"
+    },
+    {
+      "id": "newsletter18",
+      "publisher": "한화그룹",
+      "title": "Hanwha Newsletter · To the Sky and Beyond",
+      "url": "https://www.hanwha.com/content/dam/hanwha/news_and_media/newsletter/pdf/2018/11/newsletter-201811-en.pdf",
+      "type": "group_newsletter",
+      "checkedOn": "2026-12-01",
+      "published": "2018-11"
+    }
+  ],
+  "cards": [
+    {
+      "id": "company-business-areas",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "sensing",
+        "industrial-ict"
+      ],
+      "scope": "company_fact",
+      "sourceId": "company",
+      "locator": "기업 개요 · 방산·ICT 사업 소개",
+      "question": "한화시스템의 두 사업 축은 무엇인가요?",
+      "fact": "회사 소개는 방산과 ICT를 한화시스템의 사업 축으로 제시한다."
+    },
+    {
+      "id": "sensor-families",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "hardware"
+      ],
+      "businessIds": [
+        "sensing"
+      ],
+      "scope": "company_fact",
+      "sourceId": "sensing",
+      "locator": "감시·정찰 · 주요 사업 소개",
+      "question": "DE 부스의 센서 주제는 어떤 공개 사업과 연결되나요?",
+      "fact": "회사의 공개 감시·정찰 소개에는 레이다와 전자광학이 별도 장비 범주로 나온다."
+    },
+    {
+      "id": "satellite-payloads",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "hardware"
+      ],
+      "businessIds": [
+        "satellite"
+      ],
+      "scope": "company_fact",
+      "sourceId": "space",
+      "locator": "우주 · 탑재체 소개",
+      "question": "공개 우주 사업에서 어떤 관측 탑재체를 소개하나요?",
+      "fact": "한화시스템의 우주 사업 소개에는 전자광학과 SAR 위성 탑재체 공급이 기재돼 있다."
+    },
+    {
+      "id": "avionics-display",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "hardware",
+        "software"
+      ],
+      "businessIds": [
+        "avionics"
+      ],
+      "scope": "company_fact",
+      "sourceId": "avionics",
+      "locator": "항공 소개 · 임무장비 분류",
+      "question": "항공 전자 사업에 정보 표시 장비도 포함되나요?",
+      "fact": "회사의 항공 소개는 시현기를 항공기용 임무장비의 한 종류로 제시한다."
+    },
+    {
+      "id": "naval-monitoring",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "software"
+      ],
+      "businessIds": [
+        "naval"
+      ],
+      "scope": "company_fact",
+      "sourceId": "naval",
+      "locator": "해양시스템 · 함정 통합기관제어체계 소개",
+      "question": "해양 시스템에서 설비 모니터링을 다루는 사례가 있나요?",
+      "fact": "한화시스템의 해양 사업 소개는 함정 통합기관제어체계가 여러 기관 설비의 상태를 한곳에서 감시하는 기능을 제공한다고 설명한다."
+    },
+    {
+      "id": "lifecycle-coverage",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "support"
+      ],
+      "businessIds": [
+        "lifecycle-support"
+      ],
+      "scope": "company_fact",
+      "sourceId": "support",
+      "locator": "통합체계지원 · 총 수명주기 지원 문단",
+      "question": "통합체계지원은 언제부터 언제까지를 보나요?",
+      "fact": "회사는 통합체계지원을 개발, 양산, 운영유지, 폐기를 포함하는 수명주기 범위로 소개한다."
+    },
+    {
+      "id": "sar-test-images",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "software"
+      ],
+      "businessIds": [
+        "satellite"
+      ],
+      "scope": "company_fact",
+      "sourceId": "sar-case",
+      "locator": "2024년 4월 18일 본문과 관측 영상 캡션",
+      "question": "소형 SAR 위성으로 어떤 관측 결과를 공개했나요?",
+      "fact": "한화시스템은 2024년 4월 소형 SAR 위성 시험운용 중 촬영한 뉴욕과 두바이 영상을 공개했다."
+    },
+    {
+      "id": "software-reliability",
+      "topics": [
+        "roles",
+        "skills"
+      ],
+      "roleIds": [
+        "software"
+      ],
+      "businessIds": [],
+      "scope": "archived_role",
+      "sourceId": "roles",
+      "locator": "방산 부문 · 소프트웨어(SW)",
+      "question": "공개 SW 직무 설명에서 구현 이후에 하는 일은 무엇인가요?",
+      "fact": "공식 직무 소개는 소프트웨어 개발 업무에 개발품의 신뢰성 시험과 분석이 포함된다고 설명한다."
+    },
+    {
+      "id": "past-entry-hiring",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "software",
+        "ict-data"
+      ],
+      "businessIds": [
+        "industrial-ict"
+      ],
+      "scope": "historical_recruitment",
+      "sourceId": "hiring26",
+      "locator": "본문 · 모집 직군과 ICT 부문 모집 분야",
+      "question": "2026년 상반기 신입 채용에서 어떤 ICT 분야를 소개했나요?",
+      "fact": "당시 신입 채용 보도자료의 ICT 부문에는 IT 서비스·ERP 개발 및 운영 직무가 포함돼 있다."
+    },
+    {
+      "id": "factory-data-case",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "ict-data"
+      ],
+      "businessIds": [
+        "industrial-ict"
+      ],
+      "scope": "company_fact",
+      "sourceId": "factory",
+      "locator": "구축 사례 · 한화에어로스페이스 설비 데이터 수집 체계 구축",
+      "question": "제조 ICT의 적용 사례에서는 무엇을 연결했나요?",
+      "fact": "한화시스템은 제조 ICT 구축 사례로 한화에어로스페이스 설비 데이터 수집 체계를 소개한다."
+    },
+    {
+      "id": "quality-lifecycle",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "quality",
+        "support"
+      ],
+      "businessIds": [
+        "lifecycle-support"
+      ],
+      "scope": "company_fact",
+      "sourceId": "esg25",
+      "locator": "p. 27 · 제품 및 서비스 안전·품질 관리 · 방산 부문 거버넌스",
+      "question": "공개 보고서에서 품질보증 활동의 범위는 어디까지인가요?",
+      "fact": "2025년 지속가능경영보고서는 방산 품질보증 활동이 개발, 양산, 운영유지 단계에 걸친다고 설명한다."
+    },
+    {
+      "id": "ict-education",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "ict-data"
+      ],
+      "businessIds": [
+        "industrial-ict"
+      ],
+      "scope": "company_fact",
+      "sourceId": "esg25",
+      "locator": "p. 94 · 인재경영 활동 · 인공지능 역량 강화",
+      "question": "제조 ICT 관련 역량을 기르는 공개 사례가 있나요?",
+      "fact": "2025년 지속가능경영보고서에 따르면 한화시스템 ICT 부문은 2024년에 실습 기반 AI 교육을 도입했다."
+    },
+    {
+      "id": "ict-field-voice",
+      "topics": [
+        "employee_voice",
+        "trends"
+      ],
+      "roleIds": [
+        "ict-data"
+      ],
+      "businessIds": [
+        "industrial-ict"
+      ],
+      "scope": "company_fact",
+      "sourceId": "ict-interview",
+      "locator": "Q. 주요 고객군은 어떻게 되며, 최근 해당 분야의 주요 트렌드는 무엇인가요?",
+      "question": "ICT 실무자는 제조 현장의 AI 적용 흐름을 어떻게 설명하나요?",
+      "fact": "2026년 4월 회사가 공개한 인터뷰에서 ICT 실무자는 복잡한 조선 야드로 AI 적용 범위가 넓어지는 흐름을 설명했다."
+    },
+    {
+      "id": "avionics-research-voice",
+      "topics": [
+        "employee_voice"
+      ],
+      "roleIds": [
+        "hardware",
+        "quality"
+      ],
+      "businessIds": [
+        "satellite"
+      ],
+      "scope": "company_fact",
+      "sourceId": "newsletter18",
+      "locator": "To the Sky and Beyond · Soojae Lee 인터뷰 · What other space projects is Hanwha System currently engaged in?",
+      "question": "위성 장비 개발에서 당시 실무 책임자가 강조한 어려움은 무엇인가요?",
+      "fact": "2018년 한화그룹 뉴스레터의 공개 인터뷰에서 당시 레이다·항공전자 부문 책임자는 우주 장비 개발에서 허용되는 오차가 작다는 점을 강조했다."
+    }
+  ],
+  "exercises": [
+    {
+      "roleId": "software",
+      "businessId": "satellite",
+      "level": "intro",
+      "brief": "공개된 SAR 관측 영상의 캡션을 읽고 영상에서 보이는 정보, 회사가 명시한 사실, 추가로 확인할 내용을 각각 한 줄로 적은 관찰표를 만든다."
+    },
+    {
+      "roleId": "hardware",
+      "businessId": "sensing",
+      "level": "detail",
+      "brief": "가상의 전시용 실내 조도 관측 화면을 설계한다. 입력 데이터가 없는 경우와 조도가 낮은 경우를 구분하는 표시와 확인 질문을 작성한다."
+    },
+    {
+      "roleId": "software",
+      "businessId": "avionics",
+      "level": "career",
+      "brief": "가상의 공항 안내판에 표시할 제때 도착, 지연, 정보 없음의 상태를 정의한다. 화면 예시와 상태별 확인표를 결과물로 작성한다."
+    },
+    {
+      "roleId": "software",
+      "businessId": "naval",
+      "level": "career",
+      "brief": "가상의 수족관 설비 화면에서 수온계와 조명의 상태를 표시하는 와이어프레임을 그리고 정보가 늦게 들어올 때 어떤 문구를 보여줄지 적는다."
+    },
+    {
+      "roleId": "support",
+      "businessId": "lifecycle-support",
+      "level": "career",
+      "brief": "가상의 박물관 안내 기기 사례에서 발견, 확인, 조치, 재확인을 나눈 인계 기록표를 만든다. 실제 장비 정비 절차 대신 사람 간 공유가 필요한 항목을 기록한다."
+    },
+    {
+      "roleId": "ict-data",
+      "businessId": "industrial-ict",
+      "level": "career",
+      "brief": "가상의 전시 센서 CSV에서 시간·값·누락 표기를 정리하고, 기록 누락과 이상값이 화면에서 혼동되지 않도록 점검 규칙과 화면 예시를 작성한다."
+    }
+  ]
+}

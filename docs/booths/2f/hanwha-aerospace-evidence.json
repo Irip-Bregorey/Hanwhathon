@@ -1,0 +1,465 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "booth": {
+    "floorId": "2f",
+    "boothId": "aerospace-air-space",
+    "company": "한화에어로스페이스",
+    "divisions": [
+      {
+        "boothId": "aerospace-ls",
+        "label": "LS 사업부",
+        "businessIds": [
+          "land-systems"
+        ]
+      },
+      {
+        "boothId": "aerospace-pgm",
+        "label": "PGM 사업부",
+        "businessIds": [
+          "precision-products"
+        ]
+      },
+      {
+        "boothId": "aerospace-mro",
+        "label": "MRO 사업부",
+        "businessIds": [
+          "engine-mro"
+        ]
+      },
+      {
+        "boothId": "aerospace-air-space",
+        "label": "항공/우주 사업부",
+        "businessIds": [
+          "air-engines",
+          "space-launch"
+        ]
+      }
+    ]
+  },
+  "topics": {
+    "company": "회사 소개",
+    "business": "대표 사업과 적용 사례",
+    "roles": "채용과 직무",
+    "employee_voice": "현업의 공개 발언",
+    "skills": "필요 역량과 결과물",
+    "trends": "산업 동향"
+  },
+  "roles": {
+    "research-development": {
+      "label": "항공우주 연구개발",
+      "aliases": [
+        "항공엔진",
+        "기계설계",
+        "R&D",
+        "체계설계"
+      ]
+    },
+    "manufacturing": {
+      "label": "생산·제조",
+      "aliases": [
+        "생산기술",
+        "조립",
+        "제조"
+      ]
+    },
+    "quality": {
+      "label": "품질·검증",
+      "aliases": [
+        "품질관리",
+        "품질보증",
+        "시험평가"
+      ]
+    },
+    "maintenance": {
+      "label": "항공 정비·지원",
+      "aliases": [
+        "정비",
+        "MRO",
+        "운영지원"
+      ]
+    },
+    "integration": {
+      "label": "체계종합·사업관리",
+      "aliases": [
+        "체계종합",
+        "사업관리",
+        "프로젝트 관리"
+      ]
+    }
+  },
+  "businesses": {
+    "land-systems": "지상 시스템",
+    "precision-products": "정밀 제품군",
+    "engine-mro": "항공 가스터빈 조립·정비",
+    "air-engines": "항공엔진·모듈·부품",
+    "space-launch": "우주발사체"
+  },
+  "sources": [
+    {
+      "id": "about",
+      "publisher": "한화에어로스페이스",
+      "title": "기업 소개",
+      "url": "https://www.hanwhaaerospace.com/kor/whoweare/about.do",
+      "type": "company_page",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "air",
+      "publisher": "한화에어로스페이스",
+      "title": "Products & Services · AIR",
+      "url": "https://www.hanwhaaerospace.com/kor/whatwedo/product/air.do",
+      "type": "company_page",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "space",
+      "publisher": "한화에어로스페이스",
+      "title": "Products & Services · SPACE",
+      "url": "https://www.hanwhaaerospace.com/kor/whatwedo/product/space.do",
+      "type": "company_page",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "profile24",
+      "publisher": "한화그룹",
+      "title": "Hanwha Profile 2024 · Aerospace & Mechatronics",
+      "url": "https://www.hanwha.com/profile/en/hanwha_businesses/aerospace-mechatronics.html",
+      "type": "group_profile",
+      "checkedOn": "2026-12-01",
+      "published": "2024"
+    },
+    {
+      "id": "sites",
+      "publisher": "한화에어로스페이스",
+      "title": "사업장 소개 · 국내 사업장",
+      "url": "https://www.hanwhaaerospace.com/kor/whoweare/location/domestic.do",
+      "type": "company_page",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "careers",
+      "publisher": "한화에어로스페이스",
+      "title": "채용안내",
+      "url": "https://www.hanwhaaerospace.com/kor/careers/recruit.do",
+      "type": "careers",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "talent",
+      "publisher": "한화에어로스페이스",
+      "title": "인재상",
+      "url": "https://www.hanwhaaerospace.com/kor/careers/talent.do",
+      "type": "careers",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "esg25",
+      "publisher": "한화에어로스페이스",
+      "title": "한화에어로스페이스 지속가능경영보고서 2025",
+      "url": "https://www.hanwhaaerospace.com/assets/content/esg/sustainBusiness/download/kr/HanwhaAerospace_SustainabilityReport_2025.pdf",
+      "type": "sustainability_report",
+      "checkedOn": "2026-12-01",
+      "published": "2025"
+    },
+    {
+      "id": "ir-list",
+      "publisher": "한화에어로스페이스",
+      "title": "전자공고 · 사업보고서",
+      "url": "https://www.hanwhaaerospace.com/kor/ir/finance/business-report.do",
+      "type": "filing_index",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "engine-interview",
+      "publisher": "한화그룹",
+      "title": "The heart of a jet engine: Anil Prasad of Hanwha Aerospace USA shares his insight",
+      "url": "https://www.hanwha.com/careers/life-at-hanwha/the-heart-of-a-jet-engine-anil-prasad-of-hanwha-aerospace-usa-shares-his-insight.do",
+      "type": "employee_interview",
+      "checkedOn": "2026-12-01"
+    },
+    {
+      "id": "nuri-four",
+      "publisher": "한국항공우주연구원·우주항공청",
+      "title": "누리호 4차 발사 성공",
+      "url": "https://www.kari.re.kr/kor/article/ATCL87374b48c/18386",
+      "type": "agency_release",
+      "checkedOn": "2026-12-01",
+      "published": "2025-11-27"
+    },
+    {
+      "id": "reusable-review",
+      "publisher": "한국항공우주연구원·우주항공청",
+      "title": "차세대발사체, 재사용 설계 본격 돌입",
+      "url": "https://www.kari.re.kr/kor/article/ATCL87374b48c/18432",
+      "type": "agency_release",
+      "checkedOn": "2026-12-01",
+      "published": "2026-03-18"
+    }
+  ],
+  "cards": [
+    {
+      "id": "company-engine-scope",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "air-engines",
+        "engine-mro"
+      ],
+      "scope": "company_fact",
+      "sourceId": "about",
+      "locator": "사업 소개 · 항공엔진 문단",
+      "question": "회사는 항공엔진 분야에서 무엇을 하나요?",
+      "fact": "한화에어로스페이스는 항공기 엔진과 부품의 개발·생산·정비를 사업으로 소개한다."
+    },
+    {
+      "id": "air-product-categories",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "research-development"
+      ],
+      "businessIds": [
+        "air-engines"
+      ],
+      "scope": "company_fact",
+      "sourceId": "air",
+      "locator": "AIR 제품 분류 · 고정익, 회전익, 모듈 및 부품",
+      "question": "항공엔진 제품 페이지에는 어떤 분류가 있나요?",
+      "fact": "공개 AIR 메뉴는 고정익 항공기 엔진, 회전익 항공기 엔진, 항공 엔진 모듈·부품을 별도 항목으로 분류한다."
+    },
+    {
+      "id": "space-product-categories",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [],
+      "businessIds": [
+        "space-launch"
+      ],
+      "scope": "company_fact",
+      "sourceId": "space",
+      "locator": "SPACE 제품 분류",
+      "question": "공개 우주 사업 메뉴는 어떻게 나뉘나요?",
+      "fact": "공개 SPACE 메뉴에는 우주발사체와 위성서비스가 별도 항목으로 올라 있다."
+    },
+    {
+      "id": "land-portfolio",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "manufacturing"
+      ],
+      "businessIds": [
+        "land-systems"
+      ],
+      "scope": "company_fact",
+      "sourceId": "profile24",
+      "locator": "Hanwha Aerospace · Defense 사업 목록",
+      "question": "LS 전시와 연결되는 공식 사업 범위는 무엇인가요?",
+      "fact": "한화그룹의 2024년 프로필은 지상 차량을 방산 사업군에 포함한다."
+    },
+    {
+      "id": "precision-portfolio",
+      "topics": [
+        "business"
+      ],
+      "roleIds": [
+        "quality"
+      ],
+      "businessIds": [
+        "precision-products"
+      ],
+      "scope": "company_fact",
+      "sourceId": "profile24",
+      "locator": "Hanwha Aerospace · Defense 사업 목록의 precision guided munitions",
+      "question": "PGM 전시는 어떤 공개 사업 분류와 연결되나요?",
+      "fact": "한화그룹의 2024년 프로필은 정밀유도탄약 분야를 한화에어로스페이스의 방산 사업군으로 분류한다."
+    },
+    {
+      "id": "turbine-mro",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "maintenance"
+      ],
+      "businessIds": [
+        "engine-mro"
+      ],
+      "scope": "company_fact",
+      "sourceId": "esg25",
+      "locator": "p. 9 · Business Portfolio | Aerospace · 정비·조립 사업",
+      "question": "항공 MRO 사업에 어떤 활동이 포함되나요?",
+      "fact": "2025년 지속가능경영보고서는 항공엔진 사업에 가스터빈 정비·조립을 포함한다."
+    },
+    {
+      "id": "pangyo-research",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [
+        "research-development"
+      ],
+      "businessIds": [
+        "air-engines"
+      ],
+      "scope": "company_fact",
+      "sourceId": "sites",
+      "locator": "국내 사업장 · 판교 R&D 캠퍼스",
+      "question": "공개 사업장 소개에서 어디가 항공엔진 연구를 다루나요?",
+      "fact": "공식 사업장 소개는 판교 R&D 캠퍼스의 분야 중 하나로 항공엔진을 기재한다."
+    },
+    {
+      "id": "application-channel",
+      "topics": [
+        "roles"
+      ],
+      "roleIds": [],
+      "businessIds": [],
+      "scope": "source_pointer",
+      "sourceId": "careers",
+      "locator": "신입 채용프로세스 · 지원서 접수",
+      "question": "신입 채용공고와 지원서는 어디에서 보나요?",
+      "fact": "회사는 한화인 채용공고에서 온라인 지원서를 접수한다고 안내한다."
+    },
+    {
+      "id": "public-talent-profile",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [],
+      "businessIds": [],
+      "scope": "company_fact",
+      "sourceId": "talent",
+      "locator": "Great Challenger · 주인의식, 차별성, 변화 수용성",
+      "question": "회사에서 공개하는 인재상은 무엇인가요?",
+      "fact": "공개 인재상은 책임 있는 주인의식, 차별성, 변화 수용성을 제시한다."
+    },
+    {
+      "id": "quality-standards",
+      "topics": [
+        "skills"
+      ],
+      "roleIds": [
+        "quality",
+        "maintenance"
+      ],
+      "businessIds": [
+        "air-engines",
+        "engine-mro"
+      ],
+      "scope": "company_fact",
+      "sourceId": "esg25",
+      "locator": "p. 47 · 품질경영 활동 · 품질 인증",
+      "question": "항공 분야 품질을 살펴볼 공개 인증 사례는 무엇인가요?",
+      "fact": "2025년 지속가능경영보고서는 항공우주 품질경영 AS 9100과 항공정비 품질경영 AS 9110 인증을 사례로 제시한다."
+    },
+    {
+      "id": "annual-filing-index",
+      "topics": [
+        "company"
+      ],
+      "roleIds": [],
+      "businessIds": [],
+      "scope": "source_pointer",
+      "sourceId": "ir-list",
+      "locator": "전자공고 · 2025 사업보고서 행",
+      "question": "2025년 사업보고서는 어디에서 찾나요?",
+      "fact": "공식 전자공고는 2025년 사업보고서의 게시일을 2026년 3월 16일로 표시한다."
+    },
+    {
+      "id": "design-team-voice",
+      "topics": [
+        "employee_voice",
+        "skills"
+      ],
+      "roleIds": [
+        "research-development"
+      ],
+      "businessIds": [
+        "air-engines"
+      ],
+      "scope": "company_fact",
+      "sourceId": "engine-interview",
+      "locator": "Q. What steps are you taking now to see those plans through in the coming years?",
+      "question": "공개 인터뷰에서 항공엔진 설계팀의 역할을 어떻게 설명했나요?",
+      "fact": "한화에어로스페이스 USA의 Anil Prasad는 인터뷰 당시 기초설계부터 사용 단계까지 팬·압축기 설계를 담당할 다분야 팀을 구성 중이라고 설명했다."
+    },
+    {
+      "id": "nuri-four-role",
+      "topics": [
+        "business",
+        "roles"
+      ],
+      "roleIds": [
+        "manufacturing",
+        "integration"
+      ],
+      "businessIds": [
+        "space-launch"
+      ],
+      "scope": "company_fact",
+      "sourceId": "nuri-four",
+      "locator": "본문 · 체계종합기업 참여와 민관 협력 문단",
+      "question": "누리호 4차 발사에서 회사는 무엇을 맡았나요?",
+      "fact": "항우연과 우주항공청은 2025년 4차 발사에서 한화에어로스페이스가 발사체 제작·조립을 총괄했다고 발표했다."
+    },
+    {
+      "id": "reusable-launch-review",
+      "topics": [
+        "trends",
+        "roles"
+      ],
+      "roleIds": [
+        "research-development",
+        "integration"
+      ],
+      "businessIds": [
+        "space-launch"
+      ],
+      "scope": "industry_update",
+      "sourceId": "reusable-review",
+      "locator": "본문 · 후속 시스템설계검토회의(delta SDR) 개최 안내",
+      "question": "발사체 분야에서 재사용을 논의한 공개 사례는 무엇인가요?",
+      "fact": "우주항공청은 2026년 3월 한화에어로스페이스가 체계종합기업으로 참여하는 재사용 차세대발사체의 후속 시스템설계검토회의 개최를 발표했다."
+    }
+  ],
+  "exercises": [
+    {
+      "roleId": "integration",
+      "businessId": "space-launch",
+      "level": "intro",
+      "brief": "누리호 4차 발사 보도자료를 읽고 공공기관과 제작 참여 기업의 역할을 두 열로 나눈 한 장의 역할표를 작성한다. 원문에 명시된 역할과 확인이 필요한 내용을 구분한다."
+    },
+    {
+      "roleId": "maintenance",
+      "businessId": "engine-mro",
+      "level": "detail",
+      "brief": "공개 보고서의 조립·정비 항목을 읽고 가상의 전시용 공기순환 장치를 대상으로 상태, 확인이 필요한 항목, 기록 담당을 한 페이지에 정리한다."
+    },
+    {
+      "roleId": "quality",
+      "businessId": "precision-products",
+      "level": "career",
+      "brief": "가상의 학습 전시물에서 요구사항 세 개를 고르고 확인 방법, 결과, 미확인 항목을 담은 품질 확인표를 만든다."
+    },
+    {
+      "roleId": "manufacturing",
+      "businessId": "land-systems",
+      "level": "career",
+      "brief": "가상의 전시 카트 조립 사례에서 구성품 목록과 변경 기록을 한 장으로 만든다. 다음 담당자가 비교할 수 있도록 변경 전후와 확인 여부를 구분한다."
+    },
+    {
+      "roleId": "research-development",
+      "businessId": "air-engines",
+      "level": "career",
+      "brief": "공개 인터뷰를 읽고 가상의 전시용 팬의 사용 목적과 관찰 기준을 담은 1쪽 기획 메모를 작성한다. 실제 엔진 설계나 시험 기준 대신 관람자가 확인할 결과물을 제안한다."
+    }
+  ]
+}
