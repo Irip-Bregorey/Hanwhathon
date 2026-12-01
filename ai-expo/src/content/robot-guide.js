@@ -1,6 +1,6 @@
 import { receptionTicketTypes, visitorTypes } from '../visitor-ticket.js';
 
-export const ticketHelp = '접속하면 1F 리셉션으로 자동 이동해 관심 정보와 설명 깊이를 설정하고 입장권을 발급받을 수 있어요. 이후 리셉션의 입장권 발급 탭에서 설정을 변경할 수 있어요. 층별 안내도는 엘리베이터 옆 안내도 부스나 오른쪽 아래 지도 버튼에서 확인하세요.';
+export const ticketHelp = '접속하면 1F 매표소로 자동 이동해 디지털 입장권을 받습니다. 관심 정보와 설명 깊이는 입장권 화면에서 설정하거나 나중에 매표소에서 변경할 수 있어요. 층별 안내도는 엘리베이터 옆 안내도 부스나 오른쪽 아래 지도 버튼에서 확인하세요.';
 const elevatorHelp = '엘리베이터 문 바로 앞으로 가세요. 화면 가운데 ‘다른 층으로 이동하시겠습니까?’가 뜨면 ‘예’를 눌러 탑승하세요. 탑승을 마치면 이동할 층을 고를 수 있어요.';
 const boothHelp = '부스에 가까이 가서 멈추세요. 착석 안내가 뜨는 부스에서는 ‘착석하기’를 누르면 소개자료가 열려요. 착석 안내가 없는 부스는 가까이에서 ‘부스 보기’ 또는 E 키를 사용하세요.';
 
@@ -18,7 +18,7 @@ const topics = [
   { id: 'booth', answer: boothHelp + ' 앉은 직후에는 소개자료가 열릴 때까지 잠시 기다리세요.', sources: ['ai-expo/src/shell.js', 'ai-expo/src/world.js'] },
   { id: 'slides', answer: '소개자료의 목차에서 원하는 장을 누르세요. 아래 ‘이전’과 ‘다음’으로 한 장씩 이동하고, 화면에 표시된 공식 자료 링크에서 출처를 확인할 수 있어요.', sources: ['ai-expo/src/booth-presentation.js'] },
   { id: 'events', answer: '부스 목차의 ‘체험’ 또는 이벤트 장을 열고 화면의 목표와 버튼을 확인하세요. 2F와 3F는 체험 링크로 새 탭이 열려요. 5F 한화비전·한화로보틱스는 부스 안에서 진행하며 ‘다시 시작’과 ‘부스로 돌아가기’를 쓸 수 있어요. 4F 한화손해보험에는 시연용 럭키드로우가 있고, 옥상에는 불꽃놀이와 발사쇼 관람이 있어요.', sources: ['Events.md', 'docs/booths/2f/events.md', 'docs/booths/roof/launch.md', 'ai-expo/src/floors/5f/activities.js'] },
-  { id: 'group', answer: '한화그룹은 1952년에 출범했어요. 이 전시에서는 우주항공·방산, 에너지·해양·소재, 금융, 테크·라이프 분야를 살펴봐요. 1F 리셉션 소개자료에서 사업 분야를 확인할 수 있어요.', sources: ['README.md', 'docs/booths/1f/reception.md'], link: { label: '한화그룹 기업 소개', url: 'https://www.hanwha.co.kr/company/introduce.do' } },
+  { id: 'group', answer: '한화그룹은 1952년에 출범했어요. 이 전시에서는 우주항공·방산, 에너지·해양·소재, 금융, 테크·라이프 분야를 살펴봐요.', sources: ['README.md'], link: { label: '한화그룹 기업 소개', url: 'https://www.hanwha.co.kr/company/introduce.do' } },
 ];
 const topicPatterns = [
   ['ballpark', /야구장|이글스파크|이글스야구/],
@@ -49,7 +49,7 @@ export const aliases = {
   'hanwha-aerospace': ['한화에어로', '에어로스페이스'],
   'hanwha-systems': ['한화시스템', '한화시스탬'],
   qcells: ['큐셀', '큐셀즈', 'qcells', '한화솔루션'],
-  reception: ['안내데스크', '리셉션'],
+  reception: ['매표소', '안내데스크', '리셉션'],
 };
 const typePatterns = {
   customer: /고객/,
@@ -130,9 +130,9 @@ export function answerQuestion(question, { floors = [], type, previous, floorId 
   const related = found ? entries.filter(({ booth }) => (booth.companyId ?? booth.id) === (found.booth.companyId ?? found.booth.id)) : [];
   const requestedTypes = Object.keys(typePatterns).filter(id => typePatterns[id].test(q));
   const example = entries.find(({ booth }) => booth.id === 'hanwha-general-insurance' || booth.name === '한화손해보험');
-  const onTicket = ticket.test(q) || (/안내데스크|리셉션/.test(q) && /발급|티켓|유형/.test(q)) || (requestedTypes.length && /바꾸|변경|차이|유형|같은부스|맞아|뭐가달라/.test(q));
+  const onTicket = ticket.test(q) || (/매표소|안내데스크|리셉션/.test(q) && /발급|티켓|유형/.test(q)) || (requestedTypes.length && /바꾸|변경|차이|유형|같은부스|맞아|뭐가달라/.test(q));
   if (!onTicket && /층.*(?:직접접속|바로열|직접열)/.test(q)) {
-    return result('1F 리셉션에서 입장한 뒤 엘리베이터로 원하는 층을 골라 주세요. ' + ticketHelp);
+    return result('1F 매표소에서 입장한 뒤 엘리베이터로 원하는 층을 골라 주세요. ' + ticketHelp);
   }
   if (onTicket) {
     const current = type ? `현재 입장권은 ${visitorTypes[type]}이에요.` : '현재 입장권은 미발급이에요.';
@@ -140,7 +140,7 @@ export function answerQuestion(question, { floors = [], type, previous, floorId 
       return result('입장권은 전시 입장과 방문 유형별 부스 소개에 쓰여요. 유형별 자료가 있는 부스를 열면 현재 입장권에 맞는 내용이 자동으로 표시돼요. ' + current);
     }
     if (/없이|안고르|미선택|없으면|없어도/.test(q)) {
-      return result('전시를 둘러보려면 리셉션에서 입장권을 먼저 선택해 주세요. ' + ticketHelp);
+      return result('전시를 둘러보려면 매표소에서 입장권을 먼저 받아 주세요. ' + ticketHelp);
     }
     if (/어디|발급|뽑|받는|바꾸는법|변경방법|그대로|안바뀌|(?:바꾸|변경).*(?:어케|어떻게)/.test(q) && !/달라|차이|뭘볼|뭘봐/.test(q)) {
       return result(`${current} ${ticketHelp}` + (/그대로|안바뀌/.test(q) ? ' 자료를 닫고 다시 열어 보세요. 맞춤 자료가 등록된 부스에서만 첫 화면이 달라져요.' : ''));
@@ -152,7 +152,7 @@ export function answerQuestion(question, { floors = [], type, previous, floorId 
       const details = example && !wantsFit ? '\n\n4F 한화손해보험 예시\n' + selected.map(id => typeExample(example.booth, id)).join('\n\n') : '';
       const sameBooth = found && found !== example && !found.booth.slidesByVisitorType ? `${found.booth.name}에는 공통 소개가 표시돼요. ` : '';
       const change = /바꾸|변경/.test(q) ? ' 현재 행사에서는 기본 입장권을 발급해요.' : '';
-      const next = wantsFit ? ' 원하는 관점을 골라 1F 리셉션에서 발급받으세요.' : '';
+      const next = wantsFit ? ' 원하는 관점을 골라 1F 매표소에서 발급받으세요.' : '';
       return result(`${current} ${overview}${change}${next} ${sameBooth}${details}`.trim(), { sources: ['Contents.md', 'docs/booths/4f/hanwha-general-insurance.md'] });
     }
     return result(`${current} ${type ? '화면 상단에도 현재 유형이 표시돼요.' : ticketHelp}`);

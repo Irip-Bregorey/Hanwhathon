@@ -49,6 +49,6 @@ export function resolveVisitorSlides(booth, type) {
   const [first, ...rest] = common;
   return [{
     ...first,
-    note: '1F 리셉션 데스크에서 디지털 입장권을 발급받으면 관심 정보와 설명 깊이에 맞춘 안내를 볼 수 있습니다.',
+    note: '1F 매표소에서 디지털 입장권을 발급받으면 관심 정보와 설명 깊이에 맞춘 안내를 볼 수 있습니다.',
   }, ...rest];
 }

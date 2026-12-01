@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import * as THREE from '../ai-expo/node_modules/three/build/three.module.js';
 import floor from '../ai-expo/src/floors/1f/index.js';
 import { ticketActivity } from '../ai-expo/src/floors/1f/activities.js';
-import { presentationDeck } from '../ai-expo/src/booth-slide-data.js';
 import { createSharedRoom } from '../ai-expo/src/shared-room.js';
 import { findWalkRoute } from '../ai-expo/src/navigation.js';
 import { createFloorMap } from '../ai-expo/src/floor-map.js';
@@ -32,12 +31,14 @@ function setup(t) {
   globalThis.document = { hidden: false, querySelector: () => null, createElement(tag) { const node = new Element(tag); if (tag === 'canvas') node.getContext = () => draw; return node; } };
 }
 
-test('registered reception restores PR29 chapters, admission survey, later edits and live booth personalization', t => {
+test('ticket office opens the digital ticket, supports later edits and preserves booth personalization', t => {
   setup(t);
   const reception = floor.booths.find(b => b.id === 'reception');
   assert.equal(reception.activity, ticketActivity, 'the production floor must actually register the survey');
-  const chapters = presentationDeck(resolveVisitorSlides(reception, 'jobseeker'), { activity: reception.activity }).slides.map(s => s.chapter);
-  assert.deepEqual(chapters, ['맞춤 안내', '맞춤 FAQ', '리셉션 소개', '사업과 사례', '용어·FAQ', '입장권 발급']);
+  assert.equal(reception.name, '매표소');
+  assert.equal(reception.slides, undefined);
+  assert.equal(reception.slidesByVisitorType, undefined);
+  assert.equal(reception.activity.slide.title, '디지털 입장권 받기');
   assert.equal(reception.activity.slide.summary, '나만의 입장권을 발급받고 한화를 만나보세요.');
   const room = createSharedRoom('1f', floor);
   let closed = 0;

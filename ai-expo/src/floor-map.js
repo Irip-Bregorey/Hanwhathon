@@ -37,6 +37,7 @@ function drawMap(floor, position) {
   const legend = element('ol', '', { className: 'floor-map-key' });
   const landmarks = [
     ...room.booths,
+    ...(room.landmarks ?? []),
     ...(room.elevator ? [{ ...room.elevator, name: '엘리베이터' }] : []),
     ...(room.adoption ? [{ ...room.adoption, name: '동행 로봇 분양소' }] : []),
     ...(room.portals ?? []).map(portal => ({ ...portal, name: portal.name + ' 포털' })),

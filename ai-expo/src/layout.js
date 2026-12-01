@@ -3,15 +3,17 @@ import contract from '../../config/floor-contract.json' with { type: 'json' };
 export { contract };
 export const kioskSize = { width: 3.5, depth: 2 };
 export const lobbyBounds = [-21.4, 19, -16, 16];
-const playgroundBounds = [19, 39, -11, 11];
+const playgroundBounds = [19, 52, -11, 11];
 const [west, east, north, south] = playgroundBounds;
-const middleX = (west + east) / 2;
+const previousEast = 39;
+const middleX = (west + previousEast) / 2;
 const middleZ = (north + south) / 2;
 export const playgroundZones = [
-  { bounds: [west, middleX, north, middleZ], color: '#ecd6c9' },
-  { id: 'benson-career-cafe', bounds: [middleX, east, north, middleZ], color: '#e8d9b9' },
-  { id: 'employee-badge-photo', bounds: [west, middleX, middleZ, south], color: '#cfdfec' },
-  { id: 'hanwha-four-cut', bounds: [middleX, east, middleZ, south], color: '#e8d5df' },
+  { id: 'employee-badge-photo', bounds: [west, middleX, north, middleZ], color: '#cfdfec' },
+  { id: 'benson-career-cafe', bounds: [middleX, previousEast, north, middleZ], color: '#e8d9b9' },
+  { bounds: [west, middleX, middleZ, south], color: '#ecd6c9' },
+  { id: 'hanwha-four-cut', bounds: [middleX, previousEast, middleZ, south], color: '#e8d5df' },
+  { bounds: [previousEast, east, north, south], color: '#cbd7cb' },
 ];
 export const lobbyElevator = contract.elevator;
 

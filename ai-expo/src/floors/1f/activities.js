@@ -1,12 +1,8 @@
-import { button, element } from '../../exhibit.js';
+import { element } from '../../exhibit.js';
 import { createProfileForm } from '../../visitor-profile-form.js';
 import { getVisitorProfile, setVisitorProfile, profileSignature } from '../../visitor-profile.js';
 
 if (import.meta.env) void import('./activities.css');
-
-function returnButton(returnToSlides) {
-  return button('소개자료로 돌아가기', returnToSlides);
-}
 
 export const ticketActivity = {
   startLabel: '입장권 발급·관심 정보 변경',
@@ -16,10 +12,10 @@ export const ticketActivity = {
     summary: '나만의 입장권을 발급받고 한화를 만나보세요.',
     points: [],
   },
-  render({ visitorTicket, returnToSlides, closeBooth, admission = false }) {
+  render({ visitorTicket, closeBooth, admission = false }) {
     const area = element('section', '', { className: admission ? 'lobby-activity admission-ticket' : 'lobby-activity' });
     const form = element('form', '', { className: 'ticket-form' });
-    const status = element('output', '', { className: 'ticket-result' });
+    const status = element('output', '', { className: 'ticket-result', tabIndex: -1 });
     status.setAttribute('aria-live', 'polite');
     const current = visitorTicket.getType();
     const selected = 'jobseeker';
@@ -30,10 +26,8 @@ export const ticketActivity = {
       type: 'submit', className: 'primary', disabled: !admission && selected === current && profileSignature(draft) === savedSignature,
     });
 
-    const exit = button('리셉션으로 돌아가기', closeBooth);
     const actions = element('div', '', { className: 'lobby-actions' });
     actions.append(submit);
-    if (!admission) actions.append(returnButton(returnToSlides), exit);
     form.append(createProfileForm(draft, value => {
       draft = value;
       submit.disabled = !admission && selected === visitorTicket.getType() && profileSignature(draft) === savedSignature;
@@ -63,7 +57,7 @@ export const ticketActivity = {
       showTicket(selected, previous ? '입장권 변경 완료' : '입장권 발급 완료');
       submit.textContent = '입장권 변경';
       submit.disabled = true;
-      exit.focus();
+      status.focus();
     });
     return area;
   },
