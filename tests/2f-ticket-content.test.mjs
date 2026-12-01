@@ -43,6 +43,10 @@ test('first admission issues a jobseeker ticket without a type selector and keep
   assert.equal(admissions, 0);
   const interest = find(form, node => node.name === 'profile-roles' && node.value === 'research');
   interest.checked = true; interest.listeners.change();
+  assert.equal(find(form, node => node.type === 'submit').disabled, true);
+  find(form, node => node.name === 'profile-major-search').listeners.click();
+  find(form, node => node.tagName === 'button' && node.textContent === '컴퓨터·데이터').listeners.click();
+  const company = find(form, node => node.name === 'profile-companies' && node.value === 'hanwha-systems'); company.checked = true; company.listeners.change();
   assert.equal(find(form, node => node.type === 'submit').disabled, false);
   form.listeners.submit(event);
   assert.equal(type, 'jobseeker');
@@ -73,6 +77,9 @@ test('1F ticket issuance and changes drive all nine cached 2F booth decks and su
     const form = find(activity, node => node.tagName === 'form');
     const interest = find(form, node => node.name === 'profile-roles' && node.value === 'research');
     interest.checked = true; interest.listeners.change();
+    find(form, node => node.name === 'profile-major-search').listeners.click();
+    find(form, node => node.tagName === 'button' && node.textContent === '컴퓨터·데이터').listeners.click();
+    const selectedCompany = find(form, node => node.name === 'profile-companies' && node.value === 'hanwha-systems'); selectedCompany.checked = true; selectedCompany.listeners.change();
     form.listeners.submit({ preventDefault() {} });
     assert.equal(getVisitorType(), type);
     const reloaded = await import('../ai-expo/src/visitor-ticket.js?2f-reload=' + type);

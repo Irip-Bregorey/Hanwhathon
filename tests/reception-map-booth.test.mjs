@@ -115,6 +115,11 @@ test('empty/default-only information cannot open the exhibition; preferences plu
   const depth = all(root).find(n => n.name === 'profile-reading-level'); depth.value = 'detail'; depth.listeners.change();
   submit(); locked(); assert.equal(issued, 0);
   const interest = all(root).find(n => n.name === 'profile-roles' && n.value === 'research'); interest.checked = true; interest.listeners.change();
+  assert.equal(all(root).find(n => n.type === 'submit').disabled, true); submit(); locked(); assert.equal(issued, 0);
+  all(root).find(n => n.name === 'profile-major-search').listeners.click();
+  all(root).find(n => n.tagName === 'button' && n.textContent === '컴퓨터공학').listeners.click();
+  assert.equal(all(root).find(n => n.type === 'submit').disabled, true); submit(); locked(); assert.equal(issued, 0);
+  const company = all(root).find(n => n.name === 'profile-companies' && n.value === 'hanwha-systems'); company.checked = true; company.listeners.change();
   assert.equal(all(root).find(n => n.type === 'submit').disabled, false); locked();
   submit(); assert.equal(issued, 1); assert.equal(closed, 1); assert.equal(room.admission.canEnter(8, .32), true); assert.equal(room.admission.allowsInteraction(room.elevator), true);
   room = createSharedRoom('1f', floor); root = render(); locked();
