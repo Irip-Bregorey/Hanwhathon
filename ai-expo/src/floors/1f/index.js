@@ -1,7 +1,6 @@
 import { photoExperience } from './photo-activity.js';
 import { ticketActivity } from './activities.js';
 import { floorMapBooth } from './map-booth.js';
-import { receptionSlides, receptionVisitorSlides } from './slides.js';
 import { decorateWelcomeFloor } from './exhibition.js';
 import { createHdnaExperience } from './h-dna/ui.js';
 import { bensonExperience } from './benson.js';
@@ -17,12 +16,12 @@ export default {
     return decorateWelcomeFloor(context);
   },
   booths: [
-    // Reception remains first because the entrance and existing decorators use its slot.
+    // The ticket office keeps the admission checkpoint ID.
     {
       id: 'reception',
-      name: '리셉션 데스크',
-      slides: receptionSlides,
-      slidesByVisitorType: receptionVisitorSlides,
+      name: '매표소',
+      standing: true,
+      openLabel: '디지털 입장권 받기',
       activity: ticketActivity,
     },
     {

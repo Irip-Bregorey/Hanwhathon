@@ -120,7 +120,7 @@ test('2F direct entry and invalid ticket IDs keep common descriptions with the 1
       const slides = resolveVisitorSlides(booth, type);
       assert.equal(slides.length, 5);
       assert.equal(slides[0].title, booth.name);
-      assert.match(slides[0].note, /1F 리셉션/);
+      assert.match(slides[0].note, /1F 매표소/);
     }
     assert.equal(new Set(Object.values(booth.slidesByVisitorType).map(slides => slides[0].title)).size, 4);
   }

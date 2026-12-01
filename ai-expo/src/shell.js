@@ -288,7 +288,7 @@ function updatePosition(position, walking) {
   const boothLabel = nearbyBooth?.openLabel ?? (nearbyBooth?.standing ? '체험 열기' : '부스 보기');
   if (boothButton.textContent !== boothLabel) boothButton.textContent = boothLabel;
   const controls = '바닥 클릭 이동 · 드래그 회전 · 휠 확대/축소';
-  const message = travelError || liftError || current.room.statusMessage?.() || (!admitted ? '리셉션으로 이동하는 중…' :
+  const message = travelError || liftError || current.room.statusMessage?.() || (!admitted ? '매표소로 이동하는 중…' :
     nearbyTravel ? `E · ${nearbyTravel.name} 포털 이용 | ${controls}` :
     !liftPrompt.hidden ? `E · 엘리베이터 탑승 | ${controls}` :
     !adoptionButton.hidden ? `E · 동행 로봇 분양 | ${controls}` : nearbyBooth ? `E · ${nearbyBooth.name} 보기 | ${controls}` : controls);
@@ -476,14 +476,16 @@ function sitAtBooth(booth = portalBooth) {
 
 function openBooth(booth = nearbyBooth, trigger = document.activeElement) {
   if (!booth || panel.open || seating || moving) return;
-  if (!admitted) {
-    if (booth.id !== 'reception') return;
-    hint.textContent = '관심 정보와 설명 깊이를 설정하고 입장권을 발급받으세요.';
-    openPanel(booth.name);
-    body.append(booth.activity.render({ visitorTicket, admission: true, closeBooth: () => panel.close() }));
+  if (booth.id === 'reception') {
+    dismissedBooth = booth;
+    if (!admitted) hint.textContent = '매표소에서 디지털 입장권을 받고 입장하세요.';
+    openPanel(booth.activity.slide.title);
+    panelTrigger = trigger;
+    body.append(booth.activity.render({ visitorTicket, admission: !admitted, closeBooth: () => panel.close() }));
     (body.querySelector('input:checked') ?? body.querySelector('input'))?.focus();
     return;
   }
+  if (!admitted) return;
   if (booth.id === 'floor-map-guide') {
     dismissedBooth = booth;
     showFloorMap(trigger);

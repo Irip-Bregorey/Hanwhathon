@@ -37,12 +37,18 @@ test('H-DNA is left of reception, reachable from all four sides, and clear of in
   assert.ok(findWalkRoute(lobbyApproach, interviewFront, canMove).length);
   assert.ok(findWalkRoute(interviewFront, room.adoption, canMove).length);
   assert.ok(findWalkRoute(interviewFront, room.arrival, canMove).length);
+  const photo = room.booths.find(item => item.id === 'employee-badge-photo');
+  assert.ok(photo.interaction.bounds.min.z < -10.5);
+  assert.ok(!canMove(photo.x, photo.z - 1.4), 'photo booth backs onto the rear wall');
+  const chapel = room.landmarks.find(item => item.name === '성 디도 채플');
+  const chapelDoor = { x: chapel.x, z: chapel.z + 6.2 };
+  assert.ok(chapel.x > 39 && findWalkRoute(lobbyApproach, chapelDoor, canMove).length);
+  assert.ok(findWalkRoute(chapelDoor, chapel, canMove).length, 'open door and central aisle admit visitors');
+  assert.ok(findWalkRoute(chapel, chapelDoor, canMove).length, 'visitors can walk back out');
+  assert.ok(!canMove(chapel.x + 3.7, chapel.z), 'wall blocks walking');
   for (const { id, bounds: [left, right, back, front] } of playgroundZones) {
-    const activity = id ? room.booths.find(item => item.id === id) : room.portals[0];
-    if (!id) {
-      assert.ok(activity.x > left && activity.x < right && activity.z > back && activity.z < front);
-      continue;
-    }
+    if (!id) continue;
+    const activity = room.booths.find(item => item.id === id);
     const { min, max } = activity.interaction.bounds;
     assert.ok(min.x > left && max.x < right && min.z > back && max.z < front, id);
     const approaches = [

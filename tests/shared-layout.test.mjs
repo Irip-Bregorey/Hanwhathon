@@ -26,13 +26,14 @@ test('1F has a continuous pedestrian gate and rejects shortcuts and the outer ed
   assert.equal(canWalk(areas, -21.4, 2, radius), false);
   assert.equal(canWalk(areas, -26, 2, radius), false);
   assert.deepEqual(playgroundZones.map(zone => zone.bounds), [
-    [19, 29, -11, 0], [29, 39, -11, 0], [19, 29, 0, 11], [29, 39, 0, 11],
+    [19, 29, -11, 0], [29, 39, -11, 0], [19, 29, 0, 11], [29, 39, 0, 11], [39, 52, -11, 11],
   ]);
-  assert.deepEqual(playgroundZones.map(zone => area(zone.bounds)), [110, 110, 110, 110]);
+  assert.deepEqual(playgroundZones.map(zone => area(zone.bounds)), [110, 110, 110, 110, 286]);
   assert.equal(canWalk(areas, -10, 2, radius), true);
   for (let x = 18; x <= 20; x += .05) assert.ok(canWalk(areas, x, 2, radius));
   assert.equal(canWalk(areas, 19, 8, radius), false);
-  assert.equal(canWalk(areas, 39, 2, radius), false);
+  assert.equal(canWalk(areas, 39, 2, radius), true);
+  assert.equal(canWalk(areas, 52, 2, radius), false);
 });
 
 test('six kiosks fit with aisle clearance and keep the elevator corridor free', () => {

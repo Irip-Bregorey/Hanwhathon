@@ -10,9 +10,11 @@ import { addReceptionEntry, lobbyEdge } from './reception-entry.js';
 import { addTravelPortal, ballparkPortal, playgroundPortal } from '../../travel-portal.js';
 import { lobbyBounds, playgroundZones } from '../../layout.js';
 import { addFloorMapStand } from './map-booth.js';
+import { addDidoChapel } from './dido-chapel.js';
 
 const receptionPosition = { x: .85, z: 8.3 };
 const interviewPosition = { x: 2.55, z: -9.05 };
+const playgroundRearWallZ = -10.7;
 
 const ivory = '#fff3e6';
 const navy = '#172a43';
@@ -58,7 +60,7 @@ function playground(group, block) {
   for (const z of [.65, 3.35]) box(23, .004, z, 8.8, .012, .045, '#77a6d2', group);
   for (const z of [-.05, 4.05]) block(19, 1.6, z, .2, 3.2, .2, gold);
   box(19, 3.18, 2, .22, .16, 4.2, ivory, group);
-  block(30, 2, -10.7, 17, 4, .22, '#cfdae3');
+  block(30, 2, playgroundRearWallZ, 17, 4, .22, '#cfdae3');
   sign(group, 'Hanwha Playground', 30, 2.55, -10.55, 12, 1, '#d7eafe', navy, ivory);
 }
 
@@ -68,12 +70,22 @@ function describeExhibit(group, booth, name, accent) {
   sign(group, name, x, 2.7, z - .453, 3.1, .37, accent, navy, ivory);
 }
 
-function ticketDisplay(group, { x, z }) {
-  box(x, 1.31, z, 1.5, .22, .85, navy, group);
-  for (const [i, color] of [orange, blue].entries()) {
-    const card = box(x + (i - .5) * .42, 1.64, z, .31, .44, .07, color, group);
-    card.rotation.y = (i - .5) * .18;
+function addTicketOffice(group, block, { x, z }, { width, depth }) {
+  block(x, .55, z, width, 1.1, depth, navy);
+  box(x, 1.13, z, width + .16, .12, depth + .06, ivory, group);
+  box(x, .22, z + depth / 2 + .013, width - .24, .12, .02, orange, group);
+  box(x, 1.99, z - .77, width, 1.65, .15, navy, group);
+  for (const offset of [-1.62, 0, 1.62]) {
+    box(x + offset, 1.96, z + .61, .13, 1.64, .15, '#a76e48', group);
   }
+  for (const offset of [-.82, .82]) {
+    box(x + offset, 2.09, z + .58, 1.48, .92, .065, '#467083', group);
+    box(x + offset, 2.08, z + .62, 1.48, .035, .048, '#a0bfca', group);
+    box(x + offset, 1.24, z + .64, .70, .10, .46, '#343d4c', group);
+    box(x + offset, 1.303, z + .67, .42, .014, .042, orange, group);
+  }
+  box(x, 2.81, z, width + .24, .24, depth + .34, orange, group);
+  sign(group, '디지털 입장권', x, 2.82, z + depth / 2 + .19, 2.15, .20, orange, navy, ivory);
 }
 
 function cameraDisplay(group, { x, z }) {
@@ -94,6 +106,7 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
   const historyWall = lobby(group, block);
   const admission = addReceptionEntry(group);
   playground(group, block);
+  const chapel = addDidoChapel(group, block);
   const [reception, photo, fourCut] = booths;
   const cafe = booths.find(booth => booth.id === 'benson-career-cafe');
   const hdna = booths.find(booth => booth.id === 'h-dna');
@@ -106,6 +119,7 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
     const booth = booths.find(item => item.id === id);
     if (booth) Object.assign(booth, { x: (left + right) / 2, z: (back + front) / 2 });
   }
+  photo.z = playgroundRearWallZ + .11 + kioskSize.depth / 2 + .02;
 
   for (const booth of booths) {
     if (booth.id === 'floor-map-guide') {
@@ -126,12 +140,17 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
     const isInterview = booth === interview;
     const size = isInterview ? { ...kioskSize, depth: 1.3 } : kioskSize;
     const scale = isHdna || isInterview ? 1.3 : 1;
-    const accent = isHdna || isInterview ? orange : isReception ? gold : blue;
+    const accent = isHdna || isInterview ? orange : blue;
     const firstMesh = group.children.length;
+    if (isReception) {
+      addTicketOffice(group, block, booth, kioskSize);
+      addKioskInteraction?.(group, booth, kioskSize, orange, firstMesh);
+      continue;
+    }
     block(x, .55 * scale, z, size.width * scale, 1.1 * scale, size.depth * scale, navy);
     box(x, 1.08, z, size.width, .13, size.depth, ivory, group);
     box(x, .14, z, size.width + .06, .085, size.depth + .06, accent, group);
-    const description = isInterview ? booth.name : isHdna ? 'FIND YOUR H-DNA' : isReception ? '방문 유형 · 입장권' : '아바타 · 기념 사원증';
+    const description = isInterview ? booth.name : isHdna ? 'FIND YOUR H-DNA' : '아바타 · 기념 사원증';
     describeExhibit(group, booth, description, accent);
     if (isHdna) {
       for (let i = 0; i < 12; i++) {
@@ -141,8 +160,7 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
         box(x - offset, height, z, .16, .13, .16, blue, group);
         box(x, height, z, Math.max(.12, Math.abs(offset) * 2), .035, .035, gold, group);
       }
-    } else if (isReception) ticketDisplay(group, booth);
-    else if (isInterview) {
+    } else if (isInterview) {
       box(x, 1.62, z - .27, 1.7, .85, .16, navy, group);
       sign(group, 'AI 모의 면접', x, 1.62, z - .17, 1.58, .72, ivory, navy, ivory);
     } else cameraDisplay(group, booth);
@@ -172,6 +190,7 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
   return {
     admission,
     portals: [parkGate],
+    landmarks: [chapel],
     adoption: decorateRobotAdoption(group, block),
     update: interviews.update,
     view(camera, position, active) {
