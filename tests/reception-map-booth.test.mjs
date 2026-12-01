@@ -7,7 +7,7 @@ import { createSharedRoom } from '../ai-expo/src/shared-room.js';
 import { findWalkRoute } from '../ai-expo/src/navigation.js';
 import { createFloorMap } from '../ai-expo/src/floor-map.js';
 import { getVisitorType, setVisitorType, receptionTicketTypes, resolveVisitorSlides } from '../ai-expo/src/visitor-ticket.js';
-import { getVisitorProfile, setVisitorProfile } from '../ai-expo/src/visitor-profile.js';
+import { getVisitorProfile, setVisitorProfile, hasVisitorSelections } from '../ai-expo/src/visitor-profile.js';
 import { placeDivisionBooths } from '../ai-expo/src/floors/2f/divisions.js';
 import { activateBooth } from '../ai-expo/src/world.js';
 
@@ -46,7 +46,9 @@ test('ticket office opens the digital ticket, supports later edits and preserves
   const render = admission => reception.activity.render({ visitorTicket, admission, closeBooth() { closed++; }, returnToSlides() {} });
   let root = render(true);
   assert.equal(all(root).some(n => n.name === 'visitor-type'), false);
-  for (const [name, value] of [['profile-majors', 'software'], ['profile-roles', 'research'], ['profile-companies', 'hanwha-systems']]) {
+  all(root).find(n => n.name === 'profile-major-search').listeners.click();
+  all(root).find(n => n.tagName === 'button' && n.textContent === '컴퓨터·데이터').listeners.click();
+  for (const [name, value] of [['profile-roles', 'research'], ['profile-companies', 'hanwha-systems']]) {
     const input = all(root).find(n => n.name === name && n.value === value); input.checked = true; input.listeners.change();
   }
   const depth = all(root).find(n => n.name === 'profile-reading-level'); depth.value = 'intro'; depth.listeners.change();
@@ -92,6 +94,33 @@ test('the separate map booth is walkable and clickable on four sides without obs
     room.update(now, { active: true, playerPosition: { x: 14, z: 3 } });
     for (const npc of room.group.children.filter(n => n.name === '1f-interview-npc')) assert.ok(map.interaction.bounds.distanceToPoint(npc.position) > .4);
   }
+});
+
+test('empty/default-only information cannot open the exhibition; preferences plus explicit issuance are required on every entry', t => {
+  setup(t);
+  const reception = floor.booths.find(b => b.id === 'reception');
+  let room = createSharedRoom('1f', floor); let issued = 0; let closed = 0;
+  const visitorTicket = { types: receptionTicketTypes, getType: getVisitorType, getProfile: getVisitorProfile, setProfile: setVisitorProfile,
+    issue(id) { if (!hasVisitorSelections(getVisitorProfile())) return false; setVisitorType(id); issued++; room.admission.setAdmitted(true); return true; } };
+  const render = () => reception.activity.render({ visitorTicket, admission: true, closeBooth() { closed++; } });
+  let root = render();
+  const submit = () => all(root).find(n => n.tagName === 'form').listeners.submit({ preventDefault() {} });
+  const locked = () => {
+    assert.equal(room.admission.canEnter(8, .32), false);
+    assert.equal(room.admission.allowsInteraction(room.elevator), false);
+    assert.equal(room.admission.allowsInteraction(room.booths.find(b => b.id === 'floor-map-guide')), false);
+    assert.equal(room.admission.allowsInteraction(room.portals[0]), false);
+  };
+  assert.equal(all(root).find(n => n.type === 'submit').disabled, true); submit(); locked(); assert.equal(issued, 0); assert.equal(closed, 0);
+  const depth = all(root).find(n => n.name === 'profile-reading-level'); depth.value = 'detail'; depth.listeners.change();
+  submit(); locked(); assert.equal(issued, 0);
+  const interest = all(root).find(n => n.name === 'profile-roles' && n.value === 'research'); interest.checked = true; interest.listeners.change();
+  assert.equal(all(root).find(n => n.type === 'submit').disabled, false); locked();
+  submit(); assert.equal(issued, 1); assert.equal(closed, 1); assert.equal(room.admission.canEnter(8, .32), true); assert.equal(room.admission.allowsInteraction(room.elevator), true);
+  room = createSharedRoom('1f', floor); root = render(); locked();
+  all(root).find(n => n.tagName === 'button' && n.textContent === '관심 선택 초기화').listeners.click();
+  assert.equal(all(root).find(n => n.type === 'submit').disabled, true); submit(); locked(); assert.equal(closed, 1);
+  root = render(); locked(); submit(); assert.equal(issued, 2); assert.equal(closed, 2); assert.equal(room.admission.allowsInteraction(room.elevator), true);
 });
 
 test('clicking the rack opens the map without movement; map navigation preserves ticket and profile', async t => {

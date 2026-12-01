@@ -17,7 +17,7 @@ import { createRobotSession } from './robot-session.js';
 import { createBoothPresentation } from './booth-presentation.js';
 import './booth-info-modal.css';
 import { getVisitorType, receptionTicketTypes, resolveVisitorSlides, setVisitorType, visitorTypes } from './visitor-ticket.js';
-import { getVisitorProfile, setVisitorProfile, profileSignature } from './visitor-profile.js';
+import { getVisitorProfile, setVisitorProfile, profileSignature, hasVisitorSelections } from './visitor-profile.js';
 import { createBoothFavorites, favoriteLimit, canFavoriteFloor } from './booth-favorites.js';
 import { createFavoriteMarkers } from './favorite-markers.js';
 import { createReportDownload } from './report-download.js';
@@ -180,6 +180,7 @@ const visitorTicket = {
     return Object.hasOwn(receptionTicketTypes, type) ? type : null;
   },
   issue(id) {
+    if (!hasVisitorSelections(getVisitorProfile())) return false;
     setVisitorType(id);
     admitted = true;
     current.room.admission?.setAdmitted(true);
@@ -188,6 +189,7 @@ const visitorTicket = {
     guideChat?.refresh();
     const label = body.querySelector('.presentation-visitor');
     if (label) label.textContent = `방문 유형 · ${visitorTypes[id]}`;
+    return true;
   },
 };
 
@@ -319,7 +321,7 @@ panel.addEventListener('close', () => {
   for (const child of body.querySelectorAll('.booth-presentation')) child.dispose?.();
   if (moving || panel.open) return;
   if (!admitted) {
-    openBooth(nearbyBooth);
+    openBooth(current.room.booths.find(booth => booth.id === 'reception'));
     return;
   }
   body.replaceChildren();
@@ -339,7 +341,7 @@ panel.addEventListener('cancel', event => { if (!admitted || moving) event.preve
 closeButton.addEventListener('click', () => { if (admitted && !moving) panel.close(); });
 
 async function boardElevator() {
-  if (liftPrompt.hidden || moving || document.querySelector('dialog[open]')) return;
+  if (!admitted || liftPrompt.hidden || moving || document.querySelector('dialog[open]')) return;
   moving = true;
   liftPrompt.hidden = true;
   liftError = '';
@@ -365,6 +367,7 @@ async function boardElevator() {
 }
 
 function showLiftChoices(message = '') {
+  if (!admitted) return;
   openPanel('이동할 층을 선택하세요');
   const choices = element('div', '', { className: 'lift-grid' });
   const status = element('p', message);
@@ -429,7 +432,7 @@ async function useTravelPortal() {
 }
 
 async function moveFloor(id) {
-  if (!boardedElevator || moving || id === current.id) return;
+  if (!admitted || !boardedElevator || moving || id === current.id) return;
   moving = true;
   const source = current;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;

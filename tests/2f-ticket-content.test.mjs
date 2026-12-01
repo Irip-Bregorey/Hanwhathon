@@ -25,10 +25,11 @@ test('first admission issues a jobseeker ticket without a type selector and keep
   t.after(() => { globalThis.document = savedDocument; });
   globalThis.document = { createElement: tag => new Element(tag) };
   let type = null;
+  let profile = {};
   let admissions = 0;
   const render = () => ticketActivity.render({
     admission: true,
-    visitorTicket: { types: receptionTicketTypes, getType: () => type, getProfile: () => ({}), setProfile() {}, issue: id => { type = id; } },
+    visitorTicket: { types: receptionTicketTypes, getType: () => type, getProfile: () => profile, setProfile: value => { profile = value; }, issue: id => { type = id; } },
     closeBooth() { admissions++; },
   });
   const form = find(render(), node => node.tagName === 'form');
@@ -36,8 +37,13 @@ test('first admission issues a jobseeker ticket without a type selector and keep
   const depth = find(form, node => node.name === 'profile-reading-level');
   assert.deepEqual(depth.children.map(node => node.value), ['intro', 'detail', 'career']);
   assert.equal(depth.value, 'career');
-  assert.equal(find(form, node => node.type === 'submit').disabled, false);
+  assert.equal(find(form, node => node.type === 'submit').disabled, true);
   const event = { preventDefault() {} };
+  form.listeners.submit(event);
+  assert.equal(admissions, 0);
+  const interest = find(form, node => node.name === 'profile-roles' && node.value === 'research');
+  interest.checked = true; interest.listeners.change();
+  assert.equal(find(form, node => node.type === 'submit').disabled, false);
   form.listeners.submit(event);
   assert.equal(type, 'jobseeker');
   assert.equal(admissions, 1);
@@ -65,6 +71,8 @@ test('1F ticket issuance and changes drive all nine cached 2F booth decks and su
     const activity = ticketActivity.render({ visitorTicket: { types: visitorTypes, getType: getVisitorType, issue: setVisitorType },
       returnToSlides() {}, closeBooth() {} });
     const form = find(activity, node => node.tagName === 'form');
+    const interest = find(form, node => node.name === 'profile-roles' && node.value === 'research');
+    interest.checked = true; interest.listeners.change();
     form.listeners.submit({ preventDefault() {} });
     assert.equal(getVisitorType(), type);
     const reloaded = await import('../ai-expo/src/visitor-ticket.js?2f-reload=' + type);
