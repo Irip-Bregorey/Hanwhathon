@@ -291,7 +291,8 @@ function updatePosition(position, walking) {
   });
   if (nearbyBooth !== dismissedBooth) dismissedBooth = null;
   setPortal(admitted && !walking && !moving && !panel.open && !seating && liftPrompt.hidden && nearbyBooth?.interaction && !nearbyBooth.standing && nearbyBooth !== dismissedBooth ? nearbyBooth : null);
-  boothButton.hidden = !admitted || walking || moving || !nearbyBooth || Boolean(nearbyBooth.openOnClick);
+  boothButton.hidden = !admitted || walking || moving || !nearbyBooth || Boolean(nearbyBooth.openOnClick)
+    || supportsCareerConsultation(nearbyBooth);
   const boothLabel = nearbyBooth?.openLabel ?? (nearbyBooth?.standing ? '체험 열기' : '부스 보기');
   if (boothButton.textContent !== boothLabel) boothButton.textContent = boothLabel;
   const controls = '바닥 클릭 이동 · 드래그 회전 · 휠 확대/축소';
@@ -677,8 +678,10 @@ $('#lift-decline').addEventListener('click', () => {
 boothButton.addEventListener('click', enterNearbyBooth);
 addEventListener('keydown', event => {
   if (event.code !== 'KeyE' || event.repeat || event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]') || moving) return;
-  if (nearbyTravel) void useTravelPortal();
-  else if (!liftPrompt.hidden) lift.click();
+  if (!liftPrompt.hidden) {
+    event.preventDefault();
+    void boardElevator();
+  } else if (nearbyTravel) void useTravelPortal();
   else if (!adoptionButton.hidden) openAdoption();
   else enterNearbyBooth();
 });
