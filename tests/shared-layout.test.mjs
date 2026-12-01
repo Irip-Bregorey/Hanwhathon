@@ -20,10 +20,11 @@ test('all six floors reserve a walkable arrival and elevator approach', async ()
 test('1F has a continuous pedestrian gate and rejects shortcuts and the outer edge', () => {
   const areas = walkAreas('1f');
   const area = ([left, right, front, back]) => (right - left) * (back - front);
-  assert.deepEqual(areas[0], [-30.4, 19, -16, 16]);
-  assert.equal(area(areas[0]), 1216 * 1.3);
-  assert.equal(canWalk(areas, -29, 2, radius), true);
-  assert.equal(canWalk(areas, -31, 2, radius), false);
+  assert.deepEqual(areas[0], [-21.4, 19, -16, 16]);
+  assert.equal(area(areas[0]), 1292.8);
+  assert.equal(canWalk(areas, -21, 2, radius), true);
+  assert.equal(canWalk(areas, -21.4, 2, radius), false);
+  assert.equal(canWalk(areas, -26, 2, radius), false);
   assert.deepEqual(playgroundZones.map(zone => zone.bounds), [
     [19, 29, -11, 0], [29, 39, -11, 0], [19, 29, 0, 11], [29, 39, 0, 11],
   ]);

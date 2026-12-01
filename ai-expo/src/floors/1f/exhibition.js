@@ -27,7 +27,7 @@ function lobby(group, block) {
   const width = right - left;
   const centre = (left + right) / 2;
   box(centre, -.105, floorCenter, width, .21, floorDepth, '#eee4d8', group);
-  for (const x of [-26, -20, -14, -8, -2, 4, 10, 16]) {
+  for (let x = 16; x > left; x -= 6) {
     box(x, .002, floorCenter, .022, .004, floorDepth, '#dbcebd', group);
   }
   for (const z of [-12, -6, 0, 6]) {
@@ -47,7 +47,7 @@ function lobby(group, block) {
     box(x, 2.9, wallFaceZ + .07, .045, 4.4, .05, '#f9eee2', group);
   }
   addRibbonSculpture(group, block);
-  return addHistoryWall(group, wallFaceZ);
+  return addHistoryWall(group, block, wallFaceZ);
 }
 
 function playground(group, block) {
@@ -97,7 +97,7 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
   const [reception, photo, fourCut] = booths;
   const cafe = booths.find(booth => booth.id === 'benson-career-cafe');
   const hdna = booths.find(booth => booth.id === 'h-dna');
-  if (hdna) Object.assign(hdna, { x: (-15.5 + receptionPosition.x) / 2, z: (6.8 + receptionPosition.z) / 2 });
+  if (hdna) Object.assign(hdna, { x: -6.925, z: 7.55 });
   const interview = booths.find(booth => booth.id === 'interview-booth');
   if (interview) Object.assign(interview, interviewPosition);
   Object.assign(reception, receptionPosition);
@@ -125,9 +125,10 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
     const isHdna = booth === hdna;
     const isInterview = booth === interview;
     const size = isInterview ? { ...kioskSize, depth: 1.3 } : kioskSize;
+    const scale = isHdna || isInterview ? 1.3 : 1;
     const accent = isHdna || isInterview ? orange : isReception ? gold : blue;
     const firstMesh = group.children.length;
-    block(x, .55, z, size.width, 1.1, size.depth, navy);
+    block(x, .55 * scale, z, size.width * scale, 1.1 * scale, size.depth * scale, navy);
     box(x, 1.08, z, size.width, .13, size.depth, ivory, group);
     box(x, .14, z, size.width + .06, .085, size.depth + .06, accent, group);
     const description = isInterview ? booth.name : isHdna ? 'FIND YOUR H-DNA' : isReception ? '방문 유형 · 입장권' : '아바타 · 기념 사원증';
@@ -150,6 +151,17 @@ export function decorateWelcomeFloor({ group, booths, block, kioskSize, addKiosk
     } else {
       // Keep the common slide deck discoverable on main while the integration PR is reviewed.
       sign(group, booth === photo ? '한화인 사원증 포토부스' : booth.name, x, 3.65, z + .5, 3.8, .65, accent, navy, ivory);
+    }
+    if (scale !== 1) {
+      const origin = new THREE.Vector3(x, 0, z);
+      // The base was already sized when registering its collider.
+      for (const part of group.children.slice(firstMesh + 1)) {
+        part.position.sub(origin).multiplyScalar(scale).add(origin);
+        part.scale.multiplyScalar(scale);
+      }
+      const bounds = booth.interaction?.bounds;
+      bounds?.min.sub(origin).multiplyScalar(scale).add(origin);
+      bounds?.max.sub(origin).multiplyScalar(scale).add(origin);
     }
   }
   const interviews = addInterviewNpcs(group);
