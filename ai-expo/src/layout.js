@@ -2,14 +2,24 @@ import contract from '../../config/floor-contract.json' with { type: 'json' };
 
 export { contract };
 export const kioskSize = { width: 3.5, depth: 2 };
-export const lobbyBounds = [-19, 19, -16, 16];
+export const lobbyBounds = [-30.4, 19, -16, 16];
+const playgroundBounds = [19, 39, -11, 11];
+const [west, east, north, south] = playgroundBounds;
+const middleX = (west + east) / 2;
+const middleZ = (north + south) / 2;
+export const playgroundZones = [
+  { id: 'interview-booth', bounds: [west, middleX, north, middleZ], color: '#ecd6c9', offsetZ: -1.9 },
+  { id: 'benson-career-cafe', bounds: [middleX, east, north, middleZ], color: '#e8d9b9' },
+  { id: 'employee-badge-photo', bounds: [west, middleX, middleZ, south], color: '#cfdfec' },
+  { id: 'hanwha-four-cut', bounds: [middleX, east, middleZ, south], color: '#e8d5df' },
+];
 export const lobbyElevator = contract.elevator;
 
 export function walkAreas(id) {
   if (id === '1f') return [
     lobbyBounds,
     [18, 20, 0.2, 3.8],
-    [19, 39, -11, 11],
+    playgroundBounds,
   ];
   return id === 'roof' ? [[-17, 17, -12, 12]] : [[-16, 16, -14, 14]];
 }

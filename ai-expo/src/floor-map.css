@@ -7,7 +7,6 @@
 .floor-map-figure figcaption { margin:.35rem 0; color:#235b84; font-size:.82rem; }
 .floor-map-board { position:relative; background:#f1f5fa; border:1px solid #d4dfea; border-radius:.45rem; }
 .floor-map-area { position:absolute; background:#dde7ef; border:1px solid #91a9be; }
-.floor-map-area:nth-child(3) { background:#ffe6cf; }
 .floor-map-pin,.floor-map-here { position:absolute; display:grid; place-items:center; transform:translate(-50%,-50%); border-radius:50%; }
 .floor-map-pin { z-index:1; width:1.22rem; height:1.22rem; background:#253746; color:white; font-size:.68rem; }
 .floor-map-here { z-index:2; width:.72rem; height:.72rem; background:#179ce5; border:2px solid white; box-shadow:0 0 0 1px #235b84; }

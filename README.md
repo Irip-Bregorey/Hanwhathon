@@ -33,7 +33,7 @@ Codex에는 “난 3층 담당이야. A·B·C 회사 부스를 만들고 각 부
 
 1F 로비 왼쪽의 **한화의 역사와 미래** 역사월에서 두 체험을 열 수 있습니다. [1F 체험 안내](docs/booths/1f/time-travel-dream-wall.md)
 
-역사월과 **1F 웰컴 로비** 사인 사이의 **면접부스**에서는 다섯 문항을 연습하고 결과를 한글 PDF로 받을 수 있습니다. 로컬 개발 서버의 `/interview.html`에서도 열 수 있습니다. 부스에 들어가면 리셉션의 관심 직무를 바탕으로 첫 질문을 자동으로 준비합니다. 선택한 직무가 없으면 공통 질문을 보여줍니다.
+**Hanwha Playground**의 **면접부스**에서는 다섯 문항을 연습하고 결과를 한글 PDF로 받을 수 있습니다. 로컬 개발 서버의 `/interview.html`에서도 열 수 있습니다. 부스에 들어가면 리셉션의 관심 직무를 바탕으로 첫 질문을 자동으로 준비합니다. 선택한 직무가 없으면 공통 질문을 보여줍니다.
 
 면접 AI와 한국어 음성 변환은 서버의 `OPENAI_API_KEY`를 사용합니다. 기존 `OPENAI_MODEL`과 별도로 음성 모델은 `OPENAI_INTERVIEW_STT_MODEL`로 설정할 수 있습니다(기본 `gpt-transcribe`). 키 없이 실행하면 텍스트와 질문 템플릿을 사용하는 기본 연습 모드가 열립니다. 질문 자료는 [면접 참고 자료](docs/booths/1f/interview-reference.md)에서 교체할 수 있습니다. 결과는 브라우저 쿠키 기준으로 조회하며 SQLite 기본 경로는 `ai-expo/.data/interview.sqlite`입니다. 영속 볼륨을 사용하는 환경에서는 `INTERVIEW_DATABASE_PATH`로 저장 경로를 지정하세요. 면접 API에는 Vite 개발 또는 프리뷰 서버가 필요합니다.
 
